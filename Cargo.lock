@@ -9694,6 +9694,7 @@ dependencies = [
  "veyvox-domain",
  "veyvox-film",
  "veyvox-link",
+ "veyvox-platform",
  "veyvox-protocol",
  "veyvox-rtc",
  "veyvox-video",

@@ -476,7 +476,9 @@ fn incoming(mid: &str, is_sound: bool) -> Parameters {
 #[test]
 fn what_comes_is_offered_with_its_numbers() {
     let mut receiving = Receiving::new(options());
-    let mid = receiving.add("consumer", &incoming("4", false)).unwrap();
+    let mid = receiving
+        .add("consumer", Source::Screen, &incoming("4", false))
+        .unwrap();
 
     assert_eq!(mid, "4");
     let offer = track(&receiving.offer(), 0);
@@ -484,7 +486,7 @@ fn what_comes_is_offered_with_its_numbers() {
         "m=video 7 UDP/TLS/RTP/SAVPF 101 102",
         "a=setup:actpass",
         "a=sendonly",
-        "a=msid:alice consumer",
+        "a=msid:alice-screen consumer",
         "a=ssrc-group:FID 5 6",
         "a=ssrc:5 cname:alice",
         "a=ssrc:6 cname:alice",
@@ -495,15 +497,47 @@ fn what_comes_is_offered_with_its_numbers() {
 }
 
 #[test]
+fn a_shared_screen_keeps_time_with_what_is_heard_on_it() {
+    let group = |source: Source, is_sound: bool| {
+        let mut receiving = Receiving::new(options());
+        receiving
+            .add("id", source, &incoming("0", is_sound))
+            .unwrap();
+        let offer = track(&receiving.offer(), 0);
+        let group = offer.lines().find_map(|line| line.strip_prefix("a=msid:"));
+        group.unwrap().to_owned()
+    };
+
+    let screen = group(Source::Screen, false);
+    assert_eq!(screen, group(Source::ScreenAudio, true));
+    assert_ne!(screen, group(Source::Microphone, true));
+    assert_eq!(
+        group(Source::Camera, false),
+        group(Source::Microphone, true)
+    );
+}
+
+#[test]
 fn a_place_is_only_used_again_for_the_same_kind() {
     let mut receiving = Receiving::new(options());
     for (mid, is_sound) in [("0", true), ("1", true), ("2", false)] {
-        receiving.add(mid, &incoming(mid, is_sound)).unwrap();
+        let source = if is_sound {
+            Source::Microphone
+        } else {
+            Source::Camera
+        };
+        receiving
+            .add(mid, source, &incoming(mid, is_sound))
+            .unwrap();
     }
     receiving.close("1");
     receiving.agreed();
-    receiving.add("3", &incoming("3", false)).unwrap();
-    receiving.add("4", &incoming("4", true)).unwrap();
+    receiving
+        .add("3", Source::Screen, &incoming("3", false))
+        .unwrap();
+    receiving
+        .add("4", Source::Microphone, &incoming("4", true))
+        .unwrap();
 
     assert_eq!(offered(&mut receiving), ["0", "4", "2", "3"]);
 }
@@ -512,19 +546,27 @@ fn a_place_is_only_used_again_for_the_same_kind() {
 fn a_place_is_not_used_again_before_webrtc_knows_that_it_is_free() {
     let mut receiving = Receiving::new(options());
     for mid in ["0", "1"] {
-        receiving.add(mid, &incoming(mid, true)).unwrap();
+        receiving
+            .add(mid, Source::Microphone, &incoming(mid, true))
+            .unwrap();
     }
     receiving.agreed();
     receiving.close("1");
-    receiving.add("2", &incoming("2", true)).unwrap();
+    receiving
+        .add("2", Source::Microphone, &incoming("2", true))
+        .unwrap();
     assert_eq!(offered(&mut receiving), ["0", "1", "2"]);
 
     // What WebRTC did not take is as good as never offered.
     receiving.close("2");
-    receiving.add("3", &incoming("3", true)).unwrap();
+    receiving
+        .add("3", Source::Microphone, &incoming("3", true))
+        .unwrap();
     assert_eq!(offered(&mut receiving), ["0", "1", "2", "3"]);
     receiving.agreed();
-    receiving.add("4", &incoming("4", true)).unwrap();
+    receiving
+        .add("4", Source::Microphone, &incoming("4", true))
+        .unwrap();
     assert_eq!(offered(&mut receiving), ["0", "4", "2", "3"]);
 }
 
@@ -539,7 +581,9 @@ fn offered(receiving: &mut Receiving) -> Vec<String> {
 #[test]
 fn two_channels_are_asked_for_where_they_are_offered() {
     let mut receiving = Receiving::new(options());
-    receiving.add("a", &incoming("0", true)).unwrap();
+    receiving
+        .add("a", Source::Microphone, &incoming("0", true))
+        .unwrap();
     let answer = "v=0\r\nm=audio 9 UDP/TLS/RTP/SAVPF 100\r\na=mid:0\r\na=rtpmap:100 opus/48000/2\r\n\
                   a=fmtp:100 minptime=10;useinbandfec=1\r\n";
 

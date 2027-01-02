@@ -33,7 +33,7 @@ use windows::{
 };
 
 use super::{
-    card::Card,
+    card::{Card, hurry},
     colour,
     convert::Converter,
     sources::{self, Place},
@@ -162,6 +162,7 @@ impl Capture {
     }
 
     fn work(&mut self, work: &Work, opened: &mut dyn FnMut()) -> std::result::Result<(), Problem> {
+        hurry();
         let start = Instant::now();
         loop {
             let look = Instant::now() + LOOK;

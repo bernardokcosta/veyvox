@@ -9,7 +9,7 @@
 use std::{
     collections::{BTreeSet, HashMap},
     sync::{
-        Arc, LazyLock, Mutex,
+        Arc, LazyLock, Mutex, OnceLock,
         atomic::{AtomicBool, Ordering},
     },
     thread,
@@ -20,7 +20,8 @@ use serde_json::Value;
 use tokio::{sync::mpsc, time::timeout};
 use veyvox_call::{
     engine::{
-        CaptureNews, Counters, EngineNews, EngineOrder, Link as Media, LinkNews, Report, Setup,
+        CaptureNews, Counters, EngineNews, EngineOrder, Link as Media, LinkNews, Report,
+        ScreenSetup, Setup,
     },
     quality::ScreenCodec,
     session::{Action, Session, Surroundings},
@@ -75,12 +76,38 @@ pub struct Came {
     pub brightness: u8,
 }
 
+/// When something came, and what it was.
+#[derive(Debug, Clone, Copy)]
+pub struct Arrival {
+    pub at: Instant,
+    pub remote: Remote,
+    /// Of a picture.
+    pub size: Option<Size>,
+    /// Bright in the middle, or loud.
+    pub is_signal: bool,
+}
+
 #[derive(Default)]
-pub struct Room(pub Mutex<HashMap<Remote, Came>>);
+pub struct Room(pub Mutex<HashMap<Remote, Came>>, pub Mutex<Vec<Arrival>>);
 
 struct Witness(Arc<Room>, Remote);
 
 impl Room {
+    /// Writes down that something came. Old ones go when there are very many.
+    fn note(&self, remote: Remote, size: Option<Size>, is_signal: bool) {
+        const MOST: usize = 50_000;
+
+        let mut all = self.1.lock().unwrap();
+        if all.len() < MOST {
+            all.push(Arrival {
+                at: Instant::now(),
+                remote,
+                size,
+                is_signal,
+            });
+        }
+    }
+
     pub fn of(&self, remote: Remote) -> Came {
         let all = self.0.lock().unwrap();
         all.get(&remote).copied().unwrap_or_default()
@@ -113,7 +140,10 @@ impl SoundSink for Witness {
         let came = all.entry(self.1).or_default();
         came.pieces += 1;
         came.loudness = left.iter().fold(0.0, |most, one| one.abs().max(most));
+        let is_loud = came.loudness > LOUDNESS / 2.0;
         came.crossings += left.windows(2).filter(|two| two[0] * two[1] < 0.0).count();
+        drop(all);
+        self.0.note(self.1, None, is_loud);
     }
 }
 
@@ -128,6 +158,8 @@ impl PictureSink for Witness {
         came.pictures += 1;
         came.size = Some(size);
         came.brightness = brightness;
+        drop(all);
+        self.0.note(self.1, Some(size), brightness > 128);
     }
 }
 
@@ -146,8 +178,32 @@ impl Teller for Told {
     }
 }
 
+/// What is on a screen at a time, in pieces of 10 ms, if it is another picture than before. Also
+/// gets how large it may be.
+pub type Show = dyn Fn(u32, Size) -> Option<Arc<dyn Picture>> + Send + Sync;
+/// Whether a screen can be heard at that time.
+pub type Sound = dyn Fn(u32) -> bool + Send + Sync;
+
+/// Something else on a screen than the usual picture.
+pub struct Film {
+    pub size: Size,
+    pub show: Box<Show>,
+    pub sound: Box<Sound>,
+}
+
+impl Film {
+    /// How large it is captured.
+    fn size_in(&self, screen: &ScreenSetup) -> Size {
+        screen.capture.size.map_or(self.size, |(width, height)| {
+            self.size.fit_into(Size::new(width, height))
+        })
+    }
+}
+
 /// Devices that give a tone and a picture.
 struct Devices {
+    film: Arc<OnceLock<Film>>,
+    start: Instant,
     setup: Arc<Mutex<Setup>>,
     ends: Arc<AtomicBool>,
 }
@@ -157,8 +213,10 @@ impl Devices {
         let setup = Arc::new(Mutex::new(Setup::default()));
         let ends = Arc::new(AtomicBool::new(false));
         let (wanted, is_over) = (Arc::clone(&setup), Arc::clone(&ends));
+        let film = Arc::new(OnceLock::<Film>::new());
+        let of_thread = Arc::clone(&film);
+        let start = Instant::now();
         thread::spawn(move || {
-            let start = Instant::now();
             for piece in 0_u32.. {
                 if is_over.load(Ordering::Relaxed) {
                     break;
@@ -177,7 +235,17 @@ impl Devices {
                     feeds.microphone.push(&tone(piece, loudness));
                 }
                 let at = i64::from(piece) * 10_000 + 1;
-                if wanted.screen.is_some() && piece % 3 == 0 {
+                if let Some(film) = of_thread.get() {
+                    let Some(screen) = &wanted.screen else {
+                        continue;
+                    };
+                    if let Some(picture) = (film.show)(piece, film.size_in(screen)) {
+                        feeds.screen.push(&picture, at);
+                    }
+                    let loudness = if (film.sound)(piece) { LOUDNESS } else { 0.0 };
+                    let both = tone(piece, loudness).into_iter().flat_map(|one| [one; 2]);
+                    feeds.screen_sound.push(&both.collect::<Vec<_>>());
+                } else if wanted.screen.is_some() && piece % 3 == 0 {
                     feeds
                         .screen
                         .push(&(picture(piece, SCREEN) as Arc<dyn Picture>), at);
@@ -189,7 +257,12 @@ impl Devices {
                 }
             }
         });
-        Self { setup, ends }
+        Self {
+            film,
+            start,
+            setup,
+            ends,
+        }
     }
 }
 
@@ -259,6 +332,7 @@ impl Person {
         let saw = Arc::new(Room::default());
         let mut settings = CallSettings::default();
         settings.screen.codec = codec;
+        settings.screen.share_audio = true;
         Self {
             id: serde_json::from_value(account["user"]["id"].clone()).unwrap(),
             session: Session::new(settings),
@@ -278,6 +352,12 @@ impl Person {
             start: Instant::now(),
             counters: None,
         }
+    }
+
+    /// Has something else on the screen. Says when its time began.
+    pub fn show(&self, film: Film) -> Instant {
+        assert!(self.devices.film.set(film).is_ok(), "there is one");
+        self.devices.start
     }
 
     pub fn act(&mut self, act: impl FnOnce(&mut Session, Duration)) {
@@ -319,15 +399,22 @@ impl Person {
                 height,
             });
         }
-        if let Some(turn) = setup.screen.as_ref().map(|it| it.turn)
-            && old.screen.is_none_or(|old| old.turn != turn)
-        {
-            let (width, height) = (SCREEN.width, SCREEN.height);
-            news.push(CaptureNews::ScreenOpened {
-                turn,
-                width,
-                height,
-            });
+        if let Some(screen) = &setup.screen {
+            let film = self.devices.film.get();
+            let size = |screen| film.map_or(SCREEN, |film| film.size_in(screen));
+            let turn = screen.turn;
+            let old = old.screen.as_ref().filter(|old| old.turn == turn);
+            if old.is_none_or(|old| size(old) != size(screen)) {
+                let Size { width, height } = size(screen);
+                news.push(CaptureNews::ScreenOpened {
+                    turn,
+                    width,
+                    height,
+                });
+            }
+            if screen.has_sound && old.is_none_or(|old| !old.has_sound) {
+                news.push(CaptureNews::SoundOpened { turn });
+            }
         }
         for news in news {
             let now = self.start.elapsed();

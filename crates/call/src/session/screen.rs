@@ -50,6 +50,8 @@ struct Share {
     is_started: bool,
     /// What was settled when it was sent: the codec and the number of sizes.
     sent: Option<(Codec, usize)>,
+    /// Pictures per second it may have at most.
+    framerate: Option<u32>,
     /// Somebody who watches cannot play H.265, so it is not used for this share any more.
     is_for_everybody: bool,
     sound: SoundState,
@@ -122,6 +124,7 @@ impl Session {
             size: None,
             is_started: false,
             sent: None,
+            framerate: None,
             is_for_everybody: false,
             sound: SoundState::Off,
             governor: Governor::default(),
@@ -382,6 +385,7 @@ impl Session {
             return;
         };
         let outgoing = self.effort.ease(screen_outgoing(size, &plan, limit));
+        share.framerate = outgoing.layers.last().and_then(|layer| layer.max_framerate);
         // Only these two are settled when a picture starts. The capture goes on.
         let settled = (plan.codec, outgoing.sizes.len());
         if call.media.sends(Source::Screen) && share.sent == Some(settled) {
@@ -414,6 +418,9 @@ impl Session {
                     upload_kbps: counters.upload_kbps,
                     sent_kbps: before.as_ref().and_then(|(at, it)| {
                         kbps((*at, it.picture_bytes), (now, counters.picture_bytes))
+                    }),
+                    shown: before.as_ref().and_then(|(at, it)| {
+                        shown(it, counters, now.saturating_sub(*at), share.framerate)
                     }),
                     is_beside_game,
                 };
@@ -451,6 +458,27 @@ fn encode_ms(before: &Counters, after: &Counters) -> Option<f64> {
     let took = after.share_encode_ms.checked_sub(before.share_encode_ms)?;
     let pictures = u32::try_from(pictures).ok().filter(|it| *it > 0)?;
     Some(f64::from(u32::try_from(took).ok()?) / f64::from(pictures))
+}
+
+/// How many of the pictures that could have been seen since then were encoded, 1 is all. `None`
+/// with so few that it says nothing, and while nobody watches.
+fn shown(
+    before: &Counters,
+    after: &Counters,
+    time: Duration,
+    framerate: Option<u32>,
+) -> Option<f64> {
+    /// Pictures per second from which it is something that moves.
+    const MOVES: f64 = 10.0;
+
+    let count = |before: u64, after: u64| {
+        let count = u32::try_from(after.checked_sub(before)?).ok()?;
+        Some(f64::from(count)).filter(|count| *count > 0.0)
+    };
+    let given = count(before.share_given, after.share_given)?;
+    let shown = count(before.share_shown, after.share_shown)?;
+    let most = framerate.map_or(f64::INFINITY, |rate| f64::from(rate) * time.as_secs_f64());
+    (given >= MOVES * time.as_secs_f64()).then(|| shown / given.min(most))
 }
 
 /// `None` if fewer bytes were sent than before: a track went away, or the connection is new.

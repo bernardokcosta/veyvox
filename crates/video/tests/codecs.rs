@@ -14,8 +14,8 @@ use std::{
 use parking_lot::Mutex;
 use rstest::rstest;
 use veyvox_video::{
-    Codecs, DecoderOutput, Encoded, EncoderOutput, EncoderSetup, MemoryPicture, Part, Picture,
-    Profile, Size, Stamp, codecs,
+    Codecs, DecoderOutput, Encoded, Encoder, EncoderOutput, EncoderSetup, MemoryPicture, Part,
+    Picture, Profile, Size, Stamp, codecs,
 };
 
 const LONG: Duration = Duration::from_secs(5);
@@ -255,6 +255,53 @@ fn how_fast_and_how_large(#[case] size: Size, #[case] rate: u32, #[case] profile
     );
 }
 
+/// Not a check, but something to run beside one: keeps the video part of the card as busy as a
+/// browser does that plays a film in 4K, for so many seconds (`VEYVOX_BUSY`).
+#[test]
+#[ignore = "only makes work"]
+fn busy() {
+    const COUNT: u32 = 24;
+    let seconds = std::env::var("VEYVOX_BUSY").map_or(10, |it| it.parse().unwrap());
+    let size = Size::new(3840, 2160);
+    let codecs = codecs();
+    let profile = Profile::Hevc;
+    let (Some(mut encoder), Some(mut decoder)) = (codecs.encoder(profile), codecs.decoder(profile))
+    else {
+        return;
+    };
+    let setup = EncoderSetup {
+        bitrate: 40_000_000,
+        ..setup(size, profile)
+    };
+    let (tell, packets) = channel();
+    encoder
+        .start(&setup, Arc::new(Packets(Mutex::new(tell))))
+        .unwrap();
+    let film: Vec<_> = (0..COUNT)
+        .map(|number| {
+            encoder
+                .encode(noise(size, number % 4), stamp(number), false)
+                .unwrap();
+            next(&packets)
+        })
+        .collect();
+    drop(encoder);
+
+    let (tell, pictures) = channel();
+    decoder.start(Arc::new(Pictures(Mutex::new(tell)))).unwrap();
+    let start = Instant::now();
+    for number in 0..seconds * 60 {
+        let due = start + Duration::from_secs_f64(f64::from(number) / 60.0);
+        std::thread::sleep(due.saturating_duration_since(Instant::now()));
+        let packet = &film[(number % COUNT) as usize];
+        decoder
+            .decode(&packet.bytes, number * 1500, packet.is_key)
+            .unwrap();
+        pictures.recv_timeout(LONG).unwrap();
+    }
+    println!("busy for {:?} instead of {seconds} s", start.elapsed());
+}
+
 /// Not a check, but how much of a picture is left at a bitrate, see above for how to run it.
 /// More decibels are better; from about 40 on nobody sees a difference.
 #[rstest]
@@ -411,4 +458,93 @@ fn noise(size: Size, number: u32) -> Arc<dyn Picture> {
         *pixel = u8::try_from(40 + bar + random % 32).unwrap();
     }
     Arc::new(picture)
+}
+
+/// What came before says how much room there is for a picture, and the encoder is told so together
+/// with the wish for a key frame.
+#[rstest]
+fn a_key_frame_comes_whatever_was_before_it(
+    #[values(Profile::High, Profile::Hevc)] profile: Profile,
+    #[values(1, 2, 60)] pause: u32,
+) {
+    let codecs = codecs();
+    let Some(mut encoder) = codecs.encoder(profile) else {
+        return;
+    };
+    let size = Size::new(1920, 1080);
+    let (tell, packets) = channel();
+    encoder
+        .start(&setup(size, profile), Arc::new(Packets(Mutex::new(tell))))
+        .unwrap();
+    encoder.set_rate(3_000_000, 60.0);
+    let mut at = 0;
+    for number in 0..12 {
+        let is_key = number % 4 == 3;
+        at += if is_key { pause } else { 1 };
+        encoder
+            .encode(noise(size, number), stamp(at), is_key)
+            .unwrap();
+        let packet = packets.recv_timeout(LONG).unwrap();
+        let came = packet.map(|packet| packet.is_key);
+        assert!(!is_key || came == Some(true), "{number}: {came:?}");
+    }
+}
+
+/// A screen on which nothing happened begins to move, as when somebody scrolls. Until whoever
+/// sends it has counted the pictures again, which takes WebRTC up to a second, the encoder
+/// still believes that there are few. What it makes has to fit through all the same: what does
+/// not waits in front of everything that follows, and the picture stands still.
+#[rstest]
+fn a_screen_that_begins_to_move_takes_no_more_than_there_is(
+    #[values(Profile::High, Profile::Hevc)] profile: Profile,
+) {
+    const BITRATE: u32 = 8_000_000;
+    const RATE: u32 = 60;
+    const MOVING: u32 = 45;
+
+    let codecs = codecs();
+    let Some(mut encoder) = codecs.encoder(profile) else {
+        return;
+    };
+    let size = Size::new(1920, 1080);
+    let world = World::new();
+    let (tell, packets) = channel();
+    let setup = EncoderSetup {
+        bitrate: BITRATE,
+        ..setup(size, profile)
+    };
+    encoder
+        .start(&setup, Arc::new(Packets(Mutex::new(tell))))
+        .unwrap();
+    encoder.set_rate(BITRATE, f64::from(RATE));
+    let encode = |encoder: &mut Box<dyn Encoder>, seen: u32, at: u32| {
+        encoder
+            .encode(world.seen(size, seen), stamp(at), false)
+            .unwrap();
+        next(&packets).bytes.len()
+    };
+    for number in 0..RATE {
+        encode(&mut encoder, number, number);
+    }
+    // One picture a second, and nothing in it changes.
+    encoder.set_rate(BITRATE, 1.0);
+    for number in 1..=4 {
+        encode(&mut encoder, RATE, number * RATE + RATE);
+    }
+
+    let began = 5 * RATE + RATE;
+    let sizes: Vec<usize> = (0..MOVING)
+        .map(|number| encode(&mut encoder, RATE + 10 + number, began + number))
+        .collect();
+    let bits = f64::from(u32::try_from(sizes.iter().sum::<usize>()).unwrap()) * 8.0;
+    let agreed = f64::from(BITRATE) * f64::from(MOVING) / f64::from(RATE);
+    println!(
+        "{profile:?}: {:.2} of what was agreed, {sizes:?}",
+        bits / agreed
+    );
+    assert!(
+        bits < agreed * 1.5,
+        "{:.2} of what was agreed",
+        bits / agreed
+    );
 }

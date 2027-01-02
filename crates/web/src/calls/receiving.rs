@@ -136,7 +136,9 @@ impl ReceiveSide {
 
     fn take(&mut self, offered: &Offered) -> Result<String, RtcError> {
         let parameters: Parameters = serde_json::from_value(offered.parameters.clone())?;
-        Ok(self.negotiation.add(&offered.id, &parameters)?)
+        Ok(self
+            .negotiation
+            .add(&offered.id, offered.remote.source, &parameters)?)
     }
 
     fn refuse(&self, track: String, error: &RtcError) {

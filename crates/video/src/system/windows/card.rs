@@ -7,6 +7,9 @@ use std::{
 
 use parking_lot::Mutex;
 use windows::{
+    Wdk::Graphics::Direct3D::{
+        D3DKMT_SCHEDULINGPRIORITYCLASS_ABOVE_NORMAL, D3DKMTSetProcessSchedulingPriorityClass,
+    },
     Win32::{
         Foundation::HMODULE,
         Graphics::{
@@ -18,7 +21,10 @@ use windows::{
                 ID3D11Device, ID3D11DeviceContext, ID3D11Multithread, ID3D11Texture2D,
                 ID3D11VideoContext1, ID3D11VideoDevice,
             },
-            Dxgi::Common::{DXGI_FORMAT, DXGI_SAMPLE_DESC},
+            Dxgi::{
+                Common::{DXGI_FORMAT, DXGI_SAMPLE_DESC},
+                IDXGIDevice,
+            },
         },
         Media::MediaFoundation::{
             IMFDXGIDeviceManager, MF_VERSION, MFCreateDXGIDeviceManager, MFSTARTUP_LITE, MFStartup,
@@ -26,6 +32,10 @@ use windows::{
         System::{
             Com::CoIncrementMTAUsage,
             LibraryLoader::{LOAD_LIBRARY_SEARCH_SYSTEM32, LoadLibraryExW},
+            Threading::{
+                GetCurrentProcess, GetCurrentThread, SetThreadPriority,
+                THREAD_PRIORITY_ABOVE_NORMAL,
+            },
         },
     },
     core::{Error, Interface as _, PCWSTR, Result, w},
@@ -92,6 +102,37 @@ impl About {
     }
 }
 
+/// Goes before others on the card.
+///
+/// What is done for a picture of a share takes a millisecond. Behind the pictures of a game that
+/// has the card for itself it waits for tens of them, and who watches sees a few a second. A
+/// higher class made no difference when it was measured.
+fn go_first(device: &ID3D11Device) -> Result<()> {
+    /// Of -7 to 7.
+    const FIRST: i32 = 7;
+
+    // SAFETY: the handle is this process itself and always there.
+    let status = unsafe {
+        D3DKMTSetProcessSchedulingPriorityClass(
+            GetCurrentProcess(),
+            D3DKMT_SCHEDULINGPRIORITYCLASS_ABOVE_NORMAL,
+        )
+    };
+    let device: IDXGIDevice = device.cast()?;
+    // SAFETY: it takes a number.
+    unsafe { device.SetGPUThreadPriority(FIRST)? };
+    status.ok()
+}
+
+/// Lets this thread go before others on the processor, for as long as it runs.
+pub(super) fn hurry() {
+    // SAFETY: the handle is this thread itself and always there.
+    let result = unsafe { SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_ABOVE_NORMAL) };
+    if let Err(error) = result {
+        tracing::debug!(%error, "a thread for pictures is like all others");
+    }
+}
+
 impl Card {
     fn open() -> Result<Arc<Self>> {
         use_com()?;
@@ -112,6 +153,9 @@ impl Card {
         }
         let device = device.ok_or_else(Error::empty)?;
         let context = context.ok_or_else(Error::empty)?;
+        if let Err(error) = go_first(&device) {
+            tracing::debug!(%error, "pictures wait like all others on the card");
+        }
 
         let turn: ID3D11Multithread = context.cast()?;
         // SAFETY: it takes nothing of ours.
@@ -227,4 +271,34 @@ pub(super) fn use_media() -> Result<()> {
         unsafe { MFStartup(MF_VERSION, MFSTARTUP_LITE) }
     })
     .clone()
+}
+
+#[cfg(test)]
+mod tests {
+    use windows::Wdk::Graphics::Direct3D::{
+        D3DKMT_SCHEDULINGPRIORITYCLASS, D3DKMTGetProcessSchedulingPriorityClass,
+    };
+
+    use super::*;
+
+    #[test]
+    fn the_card_takes_what_is_shared_before_other_things() {
+        // Computers without a card have nothing to prefer.
+        let Ok(card) = Card::get() else {
+            return;
+        };
+        let device: IDXGIDevice = card.device.cast().unwrap();
+        let mut class = D3DKMT_SCHEDULINGPRIORITYCLASS::default();
+        // SAFETY: the handle is this process, and the place lives until the call returns.
+        let (priority, status) = unsafe {
+            (
+                device.GetGPUThreadPriority().unwrap(),
+                D3DKMTGetProcessSchedulingPriorityClass(GetCurrentProcess(), &raw mut class),
+            )
+        };
+
+        assert_eq!(priority, 7);
+        assert!(status.is_ok());
+        assert_eq!(class, D3DKMT_SCHEDULINGPRIORITYCLASS_ABOVE_NORMAL);
+    }
 }

@@ -37,6 +37,10 @@ fn main() -> Result<()> {
         return make_lighter(from.as_ref(), to.as_ref());
     }
 
+    // A game that is shared takes all there is. Without this the pictures and the sound of the
+    // call wait behind it, for everybody in the call.
+    veyvox_platform::power::raise_priority();
+
     let runtime = runtime::Builder::new_multi_thread()
         .worker_threads(THREADS)
         .enable_all()

@@ -185,7 +185,7 @@ class ExternalEncoder final : public webrtc::VideoEncoder {
     info.supports_native_handle = true;
     info.implementation_name = std::string(encoder_->implementation());
     info.is_hardware_accelerated = encoder_->is_hardware();
-    info.has_trusted_rate_controller = false;
+    info.has_trusted_rate_controller = encoder_->holds_rate();
     info.supports_simulcast = false;
     info.requested_resolution_alignment = kAlignment;
     info.apply_alignment_to_all_simulcast_layers = true;

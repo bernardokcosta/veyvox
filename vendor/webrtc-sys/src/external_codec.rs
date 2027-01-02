@@ -112,6 +112,7 @@ pub mod ffi {
         fn exists(self: &EncoderHandle) -> bool;
         fn implementation(self: &EncoderHandle) -> String;
         fn is_hardware(self: &EncoderHandle) -> bool;
+        fn holds_rate(self: &EncoderHandle) -> bool;
         fn init(
             self: &mut EncoderHandle,
             settings: &ExternalEncoderSettings,
@@ -182,6 +183,8 @@ pub enum Frame {
 pub trait Encoder: Send {
     fn implementation(&self) -> String;
     fn is_hardware(&self) -> bool;
+    /// Whether libwebrtc can leave it to the encoder to spend no more bits than there are.
+    fn holds_rate(&self) -> bool;
     /// False if it cannot be used, and libwebrtc is to use its own.
     fn init(
         &mut self,
@@ -306,6 +309,10 @@ impl EncoderHandle {
 
     fn is_hardware(&self) -> bool {
         self.0.as_ref().is_some_and(|encoder| encoder.is_hardware())
+    }
+
+    fn holds_rate(&self) -> bool {
+        self.0.as_ref().is_some_and(|encoder| encoder.holds_rate())
     }
 
     fn init(

@@ -7,8 +7,13 @@
 
 use std::time::Duration;
 
-/// How many reads in a row have to be bad: a loading screen is not a trend.
-const SHORT_READS: u8 = 3;
+/// How much has to come together, without a good read in between: a loading screen is not a
+/// trend.
+const ENOUGH: u8 = 6;
+/// What a read adds to it in which something was short.
+const SHORT: u8 = 2;
+/// What one adds in which hardly anything came through. Who watches sees it stand still.
+const BAD: u8 = 3;
 /// How long it has to go well before the next step up is tried; doubles each time that fails.
 const RECOVERY: Duration = Duration::from_secs(60);
 const MOST_RECOVERY: Duration = Duration::from_mins(15);
@@ -20,6 +25,8 @@ const FAILED_RECOVERY: Duration = Duration::from_secs(60);
 pub struct Strain {
     /// Something was not enough for it.
     pub is_short: bool,
+    /// It was by far not enough.
+    pub is_bad: bool,
     /// The step above could be enough now.
     pub may_rise: bool,
 }
@@ -48,7 +55,7 @@ impl Default for Governor {
 
 impl Governor {
     /// How often it wants to know how the share does.
-    pub const READ_EVERY: Duration = Duration::from_secs(4);
+    pub const READ_EVERY: Duration = Duration::from_secs(2);
 
     /// How many steps below the first it is. Zero while everything is as it was chosen.
     #[must_use]
@@ -62,18 +69,20 @@ impl Governor {
         let before = self.step;
         // Another choice can have fewer of them.
         self.step = before.min(steps.saturating_sub(1));
-        if strain.is_short {
-            self.short(steps, now);
+        if strain.is_bad {
+            self.short(BAD, steps, now);
+        } else if strain.is_short {
+            self.short(SHORT, steps, now);
         } else {
             self.healthy(strain.may_rise, now);
         }
         self.step != before
     }
 
-    fn short(&mut self, steps: usize, now: Duration) {
+    fn short(&mut self, weight: u8, steps: usize, now: Duration) {
         self.healthy_since = None;
-        self.short += 1;
-        if self.short < SHORT_READS {
+        self.short += weight;
+        if self.short < ENOUGH {
             return;
         }
         self.short = 0;
@@ -108,10 +117,16 @@ mod tests {
 
     const SHORT: Strain = Strain {
         is_short: true,
+        is_bad: false,
         may_rise: false,
+    };
+    const BAD: Strain = Strain {
+        is_bad: true,
+        ..SHORT
     };
     const WELL: Strain = Strain {
         is_short: false,
+        is_bad: false,
         may_rise: true,
     };
 
@@ -152,13 +167,22 @@ mod tests {
     }
 
     #[test]
+    fn a_share_that_stands_still_does_not_wait_as_long() {
+        let mut reads = Reads::of(3);
+        assert_eq!(reads.read(BAD, 1), 0);
+        assert_eq!(reads.read(WELL, 1), 0);
+        assert_eq!(reads.read(BAD, 2), 1);
+        assert_eq!(reads.read(BAD, 2), 2);
+    }
+
+    #[test]
     fn it_goes_back_step_by_step_and_waits_longer_after_a_failure() {
         let mut reads = Reads::of(3);
         assert_eq!(reads.read(SHORT, 6), 2);
-        assert_eq!(reads.read(WELL, 16), 1);
+        assert_eq!(reads.read(WELL, 31), 1);
         assert_eq!(reads.read(SHORT, 3), 2);
-        assert_eq!(reads.read(WELL, 16), 2);
-        assert_eq!(reads.read(WELL, 15), 1);
+        assert_eq!(reads.read(WELL, 31), 2);
+        assert_eq!(reads.read(WELL, 30), 1);
     }
 
     #[test]

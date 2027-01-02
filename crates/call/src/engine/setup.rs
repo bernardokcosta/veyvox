@@ -162,4 +162,8 @@ pub struct Counters {
     pub share_pictures: u64,
     /// How long all of them took together, in milliseconds.
     pub share_encode_ms: u64,
+    /// Pictures of the shared screen that there were to encode.
+    pub share_given: u64,
+    /// How many of those were encoded in the size that has most of them.
+    pub share_shown: u64,
 }

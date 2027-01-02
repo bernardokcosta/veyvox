@@ -22,7 +22,6 @@ use crate::{
     CodecError, Encoded, Encoder, EncoderOutput, EncoderSetup, MemoryPicture, Part, Picture,
     Profile, Size, Stamp,
     inbox::{Inbox, Task, Waiting},
-    steady::for_steady_pictures,
 };
 
 /// Encoders of phones work on more than one picture at a time, and give nothing before.
@@ -54,8 +53,6 @@ impl PhoneEncoder {
 struct Running {
     inbox: Arc<Inbox>,
     output: Arc<dyn EncoderOutput>,
-    /// Pictures per second it was made for.
-    rate: u32,
     thread: Option<JoinHandle<()>>,
 }
 
@@ -66,6 +63,10 @@ impl Encoder for PhoneEncoder {
 
     fn is_hardware(&self) -> bool {
         self.codec.is_hardware
+    }
+
+    fn holds_rate(&self) -> bool {
+        true
     }
 
     fn start(
@@ -83,7 +84,7 @@ impl Encoder for PhoneEncoder {
             return Err(CodecError::Unsupported("a picture with an odd side"));
         }
 
-        let inbox = Arc::new(Inbox::default());
+        let inbox = Arc::new(Inbox::new(&setup));
         let (tell, told) = mpsc::sync_channel(1);
         let (codec, of_thread) = (
             self.codec.clone(),
@@ -109,7 +110,6 @@ impl Encoder for PhoneEncoder {
         self.running = Some(Running {
             inbox,
             output,
-            rate: setup.rate,
             thread: Some(thread),
         });
         let opened = opened.unwrap_or_else(|_| Err(CodecError::Failed("it ended".into())));
@@ -137,11 +137,9 @@ impl Encoder for PhoneEncoder {
         Ok(())
     }
 
-    fn set_rate(&mut self, bitrate: u32, rate: f64) {
+    fn set_rate(&mut self, bitrate: u32, _rate: f64) {
         if let Some(running) = &self.running {
-            running
-                .inbox
-                .set_rate(for_steady_pictures(bitrate, rate, running.rate));
+            running.inbox.set_rate(bitrate);
         }
     }
 
@@ -258,12 +256,15 @@ impl Session {
     fn work(&mut self, inbox: &Inbox, output: &dyn EncoderOutput) -> Result<(), CodecError> {
         loop {
             match inbox.wait(MOST_INSIDE) {
-                Task::Take => self.take(output)?,
-                Task::Give(waiting) => self.give(waiting)?,
-                Task::Rate(bitrate) => {
-                    let mut change = MediaFormat::new();
-                    change.set_i32("video-bitrate", number(bitrate));
-                    self.codec.set_parameters(change).map_err(failed)?;
+                Task::Take => self.take(inbox, output)?,
+                Task::LeaveOut(stamp) => output.dropped(stamp),
+                Task::Give(waiting, bitrate) => {
+                    if let Some(bitrate) = bitrate {
+                        let mut change = MediaFormat::new();
+                        change.set_i32("video-bitrate", number(bitrate));
+                        self.codec.set_parameters(change).map_err(failed)?;
+                    }
+                    self.give(waiting)?;
                 }
                 Task::Stop => {
                     // What is inside is not encoded any more.
@@ -310,7 +311,7 @@ impl Session {
             .map_err(failed)
     }
 
-    fn take(&mut self, output: &dyn EncoderOutput) -> Result<(), CodecError> {
+    fn take(&mut self, inbox: &Inbox, output: &dyn EncoderOutput) -> Result<(), CodecError> {
         loop {
             let Some(made) = self.told.lock().made.pop_front() else {
                 return Ok(());
@@ -325,11 +326,15 @@ impl Session {
                 let of = |it: &(i64, Stamp)| it.0 * 1_000_000 / i64::from(self.rate);
                 while self.inside.front().is_some_and(|it| of(it) < made.number) {
                     if let Some((_, stamp)) = self.inside.pop_front() {
+                        inbox.spent(0);
                         output.dropped(stamp);
                     }
                 }
                 let stamp = self.inside.pop_front().map(|(_, stamp)| stamp);
                 let is_key = made.flags & IS_KEY != 0;
+                if stamp.is_some() {
+                    inbox.spent(bytes.map_or(0, <[u8]>::len));
+                }
                 match (bytes.filter(|bytes| !bytes.is_empty()), stamp) {
                     (Some(bytes), Some(stamp)) => {
                         let whole;

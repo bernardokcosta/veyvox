@@ -33,6 +33,7 @@ veyvox-client.workspace = true
 veyvox-domain.workspace = true
 veyvox-film.workspace = true
 veyvox-link.workspace = true
+veyvox-platform.workspace = true
 veyvox-protocol.workspace = true
 veyvox-rtc.workspace = true
 veyvox-video.workspace = true

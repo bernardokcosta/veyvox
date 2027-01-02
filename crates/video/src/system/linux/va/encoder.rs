@@ -9,7 +9,6 @@ use super::{display::Refused, session::Session};
 use crate::{
     CodecError, Encoded, Encoder, EncoderOutput, EncoderSetup, Picture, Profile, Stamp,
     inbox::{Inbox, Task, Waiting},
-    steady::for_steady_pictures,
 };
 
 /// Pictures are encoded one by one: an encoder takes a few milliseconds for each.
@@ -24,8 +23,6 @@ pub(super) struct CardEncoder {
 struct Running {
     inbox: Arc<Inbox>,
     output: Arc<dyn EncoderOutput>,
-    /// Pictures per second it was made for.
-    rate: u32,
     thread: Option<JoinHandle<()>>,
 }
 
@@ -48,6 +45,10 @@ impl Encoder for CardEncoder {
         true
     }
 
+    fn holds_rate(&self) -> bool {
+        true
+    }
+
     fn start(
         &mut self,
         setup: &EncoderSetup,
@@ -63,7 +64,7 @@ impl Encoder for CardEncoder {
             return Err(CodecError::Unsupported("a picture with an odd side"));
         }
 
-        let inbox = Arc::new(Inbox::default());
+        let inbox = Arc::new(Inbox::new(&setup));
         let (tell, told) = mpsc::sync_channel(1);
         let of_thread = (Arc::clone(&inbox), Arc::clone(&output));
         let thread = thread::Builder::new()
@@ -86,7 +87,6 @@ impl Encoder for CardEncoder {
         self.running = Some(Running {
             inbox,
             output,
-            rate: setup.rate,
             thread: Some(thread),
         });
         let opened = opened.unwrap_or_else(|_| Err(Refused::new("the encoder", "it ended")));
@@ -117,11 +117,9 @@ impl Encoder for CardEncoder {
         Ok(())
     }
 
-    fn set_rate(&mut self, bitrate: u32, rate: f64) {
+    fn set_rate(&mut self, bitrate: u32, _rate: f64) {
         if let Some(running) = &self.running {
-            running
-                .inbox
-                .set_rate(for_steady_pictures(bitrate, rate, running.rate));
+            running.inbox.set_rate(bitrate);
         }
     }
 
@@ -150,13 +148,21 @@ fn work(mut session: Session, setup: &EncoderSetup, inbox: &Inbox, output: &dyn 
                 inbox.want();
                 continue;
             }
-            Task::Rate(bitrate) => {
-                session.set_rate(bitrate);
+            Task::LeaveOut(stamp) => {
+                output.dropped(stamp);
                 continue;
             }
-            Task::Give(waiting) => waiting,
+            Task::Give(waiting, bitrate) => {
+                if let Some(bitrate) = bitrate {
+                    session.set_rate(bitrate);
+                }
+                waiting
+            }
         };
-        match session.encode(&waiting.picture, waiting.is_key) {
+        let made = session.encode(&waiting.picture, waiting.is_key);
+        let bytes = made.as_ref().ok().and_then(Option::as_ref);
+        inbox.spent(bytes.map_or(0, |made| made.bytes.len()));
+        match made {
             Ok(Some(made)) => output.encoded(Encoded {
                 stamp: waiting.stamp,
                 size: setup.size,

@@ -13,8 +13,8 @@ use crate::Remote;
 
 /// What the connection for sending says.
 pub(crate) fn sent(counters: &mut Counters, stats: &[RtcStats], names: &HashMap<String, Source>) {
-    for stats in stats {
-        match stats {
+    for one in stats {
+        match one {
             RtcStats::CandidatePair(pair) if pair.candidate_pair.nominated => {
                 let pair = &pair.candidate_pair;
                 if pair.responses_received > 0 {
@@ -42,11 +42,24 @@ pub(crate) fn sent(counters: &mut Counters, stats: &[RtcStats], names: &HashMap<
                     let took = took.unwrap_or_default().as_millis();
                     counters.share_pictures += u64::from(outbound.outbound.frames_encoded);
                     counters.share_encode_ms += u64::try_from(took).unwrap_or(0);
+                    let shown = u64::from(outbound.outbound.frames_encoded);
+                    counters.share_shown = counters.share_shown.max(shown);
+                    let given = given(stats, &outbound.outbound.media_source_id);
+                    counters.share_given = counters.share_given.max(given.into());
                 }
             }
             _ => {}
         }
     }
+}
+
+/// How many pictures a source has had so far.
+fn given(stats: &[RtcStats], id: &str) -> u32 {
+    let source = stats.iter().find_map(|it| match it {
+        RtcStats::MediaSource(source) if source.rtc.id == id => Some(source.video.frames),
+        _ => None,
+    });
+    source.unwrap_or_default()
 }
 
 /// What the connection for receiving says.
