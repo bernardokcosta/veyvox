@@ -1,6 +1,10 @@
 //! Where releases are, and how their files get here.
 
-use std::{io::SeekFrom, path::Path, time::Duration};
+use std::{
+    io::{ErrorKind, SeekFrom},
+    path::Path,
+    time::Duration,
+};
 
 use reqwest::{
     Client, Response, StatusCode, Url,
@@ -50,6 +54,10 @@ const LIST: Duration = Duration::from_mins(1);
 const TRIES: u32 = 5;
 /// Before going on. Doubles each time.
 const FIRST_WAIT: Duration = Duration::from_secs(1);
+/// How often to try to remove a file, for a second and a half altogether.
+const TRIES_TO_REMOVE: u32 = 8;
+/// Before trying to remove it again. Doubles each time.
+const FIRST_WAIT_TO_REMOVE: Duration = Duration::from_millis(12);
 
 /// What there is to know about the newest release.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -201,8 +209,7 @@ impl Source {
             };
             tracing::info!(error = %trouble, "a new version is not here yet");
             if !trouble.keeps_part() {
-                // An error only says that it is gone already.
-                drop(fs::remove_file(&part).await);
+                remove(&part).await?;
             }
             // What was here from before can have been the beginning of something else.
             if matches!(trouble, Trouble::Damaged) && before > 0 {
@@ -275,6 +282,20 @@ impl Source {
             status => Err(Trouble::Status(status.as_u16())),
         }
     }
+}
+
+/// Removes a file. A virus scanner may hold for a moment what was only just written.
+async fn remove(path: &Path) -> std::io::Result<()> {
+    let mut wait = FIRST_WAIT_TO_REMOVE;
+    for _ in 1..TRIES_TO_REMOVE {
+        match fs::remove_file(path).await {
+            Err(error) if error.kind() == ErrorKind::NotFound => return Ok(()),
+            Err(_) => sleep(wait).await,
+            Ok(()) => return Ok(()),
+        }
+        wait *= 2;
+    }
+    fs::remove_file(path).await
 }
 
 /// Every version whose address is in a text.

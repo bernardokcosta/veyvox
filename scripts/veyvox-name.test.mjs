@@ -30,7 +30,7 @@ const MAY_SAY_IT = [
   'crates/web/page/start.js',
   // The key on the keyboard.
   /^crates\/locale\/texts\/\w[\w-]*\/voice\.json$/,
-  'scripts/i18n-allowlist.json', 'docs/systems/localization.md',
+  'docs/systems/localization.md',
   'crates/android/src/keys.rs', 'crates/embed/src/input.rs', 'crates/embed/src/keys.rs', 'crates/platform/src/keys/places.rs', 'crates/ui/src/adoption/mod.rs', 'crates/ui/src/soundboard/card.rs', 'crates/ui/src/soundboard/kept.rs',
   'vendor/blitz-dom/src/events/keyboard.rs', 'vendor/blitz-dom/src/node/text.rs',
 ];

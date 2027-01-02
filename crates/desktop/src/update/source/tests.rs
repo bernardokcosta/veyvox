@@ -221,6 +221,33 @@ async fn a_package_that_is_another_file_is_refused_and_removed() {
     assert_eq!(visit.shop.asked(NAME), [None, None]);
 }
 
+/// As a virus scanner does with what was only just written.
+#[cfg(windows)]
+#[tokio::test]
+async fn a_file_that_another_program_holds_is_removed_when_it_lets_go() {
+    use std::os::windows::fs::OpenOptionsExt as _;
+
+    const READ_AND_WRITE: u32 = 3;
+    let folder = tempfile::tempdir().unwrap();
+    let path = folder.path().join(NAME);
+    fs::write(&path, b"abc").unwrap();
+    let held = fs::OpenOptions::new()
+        .read(true)
+        .share_mode(READ_AND_WRITE)
+        .open(&path)
+        .unwrap();
+    assert!(fs::remove_file(&path).is_err());
+
+    let letting_go = async {
+        sleep(Duration::from_millis(40)).await;
+        drop(held);
+    };
+    let (removed, ()) = tokio::join!(remove(&path), letting_go);
+
+    assert!(removed.is_ok());
+    assert!(!path.exists());
+}
+
 #[tokio::test]
 async fn nobody_asks_for_a_package_that_is_far_too_large() {
     let visit = Visit::begin().await;
