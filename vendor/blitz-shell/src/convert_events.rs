@@ -41,12 +41,22 @@ pub(crate) fn winit_ime_to_blitz(event: Ime) -> BlitzImeEvent {
     }
 }
 
+/// Veyvox: what a key writes, if that is another thing than what stands on it. After an accent that
+/// waits for its letter the space bar writes the accent, the same key a second time writes both,
+/// and a letter that has no such accent writes the two. Winit says so only in `text`.
+fn typed(event: &WinitKeyEvent) -> Option<Key> {
+    let writes = matches!(event.logical_key, WinitKey::Character(_) | WinitKey::Dead(_));
+    let text = event.text.as_ref()?;
+    let is_text = !text.is_empty() && !text.chars().any(char::is_control);
+    (event.state.is_pressed() && writes && is_text).then(|| Key::Character(text.to_string()))
+}
+
 pub(crate) fn winit_key_event_to_blitz(
     event: &WinitKeyEvent,
     mods: WinitModifiers,
 ) -> BlitzKeyEvent {
     BlitzKeyEvent {
-        key: winit_key_to_kbt_key(&event.logical_key),
+        key: typed(event).unwrap_or_else(|| winit_key_to_kbt_key(&event.logical_key)),
         code: winit_physical_key_to_kbt_code(&event.physical_key),
         modifiers: winit_modifiers_to_kbt_modifiers(mods),
         location: event.location,
@@ -219,7 +229,43 @@ pub(crate) fn winit_key_to_kbt_key(winit_key: &WinitKey) -> Key {
 
 #[cfg(test)]
 mod tests {
+    use winit::keyboard::KeyLocation;
+
     use super::*;
+
+    fn key(logical_key: WinitKey, text: Option<&str>) -> Key {
+        let event = WinitKeyEvent {
+            physical_key: WinitPhysicalKey::Code(Code::Quote),
+            logical_key: logical_key.clone(),
+            text: text.map(Into::into),
+            location: KeyLocation::Standard,
+            state: ElementState::Pressed,
+            repeat: false,
+            text_with_all_modifiers: None,
+            key_without_modifiers: logical_key,
+        };
+        winit_key_event_to_blitz(&event, WinitModifiers::empty()).key
+    }
+
+    #[test]
+    fn an_accent_that_waited_is_written() {
+        let letter = |it: &str| WinitKey::Character(it.into());
+        let accent = WinitKey::Dead(Some('\''));
+
+        assert_eq!(key(accent.clone(), None), Key::Named(NamedKey::Dead));
+        assert_eq!(key(letter("á"), Some("á")), Key::Character("á".into()));
+        assert_eq!(key(letter(" "), Some("'")), Key::Character("'".into()));
+        assert_eq!(key(accent, Some("''")), Key::Character("''".into()));
+        assert_eq!(key(letter("x"), Some("'x")), Key::Character("'x".into()));
+    }
+
+    #[test]
+    fn a_key_that_writes_nothing_stays_what_it_is() {
+        let enter = WinitKey::Named(NamedKey::Enter);
+
+        assert_eq!(key(enter, Some("\r")), Key::Named(NamedKey::Enter));
+        assert_eq!(key(WinitKey::Character("c".into()), None), Key::Character("c".into()));
+    }
 
     #[test]
     fn pointer_ids_are_stable_while_active_and_fresh_after_leaving() {

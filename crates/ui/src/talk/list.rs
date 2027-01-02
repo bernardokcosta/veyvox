@@ -336,6 +336,7 @@ pub(super) fn List() -> Element {
             div {
                 class: "h-full overflow-y-auto overflow-x-hidden no-scrollbar",
                 "data-scroll-anchor": if shown.is_present { "end" } else { "row" },
+                "data-selects-around": "",
                 onmounted: move |event| {
                     held.set(host.hold_list(&event));
                     frame.set(Some(event.data()));

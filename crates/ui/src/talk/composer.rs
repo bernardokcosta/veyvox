@@ -83,9 +83,13 @@ pub(super) fn below(layout: Layout, height: f64) -> &'static str {
 }
 
 /// The field, over the end of the messages. Says in `clearance` how much room they need, not
-/// counting what is [below] it.
+/// counting what is [below] it, and in `typing` how much more while others write.
 #[component]
-pub(super) fn Composer(placeholder: String, clearance: Signal<f64>) -> Element {
+pub(super) fn Composer(
+    placeholder: String,
+    clearance: Signal<f64>,
+    typing: Signal<f64>,
+) -> Element {
     let texts = use_texts();
     let talk = use_talk();
     let (layout, layers) = (use_layout(), use_layers());
@@ -119,7 +123,7 @@ pub(super) fn Composer(placeholder: String, clearance: Signal<f64>) -> Element {
                 }
             },
             if can_send {
-                Typing {}
+                Typing { room: typing }
                 Reply {}
                 Writer { placeholder, whole }
             } else {

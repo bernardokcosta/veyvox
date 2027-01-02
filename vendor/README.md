@@ -36,6 +36,9 @@ the patch.
   candidates of an input method.
 - **Undo and redo** in text fields (`node/history.rs`). The second button of the mouse keeps what is
   selected, and a finger that rests on a word of a field selects it.
+- **Selecting** (`selecting.rs`) follows the pointer wherever it goes, also in a field, and not only
+  over text. In an element with `data-selects-around` it can begin beside the text. What has
+  `user-select: none` stays out, and a copy has a line for each block.
 - **`::selection`** colours what is behind selected text.
 - **Keys on macOS** act once in a text field: as the command that the system makes of them, or,
   if that says nothing, as the key. Blitz did both.
@@ -77,6 +80,10 @@ the patch.
 - What somebody asks for who uses a screen reader is done, and Android can have one
   (`set_screen_reader`), with a frame around what it reads.
 - No shortcuts of its own for zooming and debugging.
+- Text can be copied and pasted by somebody else than winit (`TextClipboard`): Windows lets only one
+  at a time look at what was copied.
+- A key writes what the system says that it writes: an accent followed by a space, by itself or by
+  a letter that cannot have it is not lost.
 - The place of the caret is told to input methods that did not ask for it.
 
 ### anyrender_skia
@@ -90,7 +97,8 @@ the patch.
 ### libwebrtc and webrtc-sys
 
 - **Codecs from outside** (`external_codec`): the hardware encoders and decoders of
-  `veyvox-video`.
+  `veyvox-video`. One that keeps to the bitrate by itself can say so (`holds_rate`), and WebRTC
+  leaves out no picture of it.
 - **Its own encoders** (`builtin_encoder`), for films that are made lighter where no graphics card
   does it: OpenH264, and VideoToolbox on macOS.
 - **Films** (`media_file`): the FFmpeg that is in libwebrtc opens files for the player. Its

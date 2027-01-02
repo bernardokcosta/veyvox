@@ -64,6 +64,16 @@ impl<Rend: WindowRenderer> BlitzApplication<Rend> {
         self.pending_windows.push(window_config);
     }
 
+    fn paste(&mut self, window_id: WindowId, text: String) {
+        if let Some(window) = self.windows.get_mut(&window_id) {
+            window
+                .doc
+                .handle_ui_event(blitz_traits::events::UiEvent::Paste(text));
+            window.request_redraw();
+            self.proxy.send_event(BlitzShellEvent::Poll { window_id });
+        }
+    }
+
     fn window_mut_by_doc_id(&mut self, doc_id: usize) -> Option<&mut View<Rend>> {
         self.windows
             .values_mut()
@@ -77,6 +87,10 @@ impl<Rend: WindowRenderer> BlitzApplication<Rend> {
     ) {
         match event {
             BlitzShellEvent::SetClipboardText { text } => {
+                if let Some(clipboard) = crate::TEXT_CLIPBOARD.get() {
+                    clipboard.write(text);
+                    return;
+                }
                 let data = DataTransferSendBuilder::new(text)
                     .with_type(TypeHint::Plaintext, |text, _| Some(text.clone()))
                     .build();
@@ -86,12 +100,20 @@ impl<Rend: WindowRenderer> BlitzApplication<Rend> {
                 }
             }
             BlitzShellEvent::RequestClipboardText { window_id } => {
+                if let Some(clipboard) = crate::TEXT_CLIPBOARD.get() {
+                    let proxy = self.proxy.clone();
+                    clipboard.read(Box::new(move |text| {
+                        proxy.send_event(BlitzShellEvent::Pasted { window_id, text });
+                    }));
+                    return;
+                }
                 if let Ok(Some(id)) = event_loop.clipboard()
                     && let Ok(serial) = event_loop.fetch_data_transfer(id, &TypeHint::Plaintext)
                 {
                     self.pending_clipboard.insert(serial, window_id);
                 }
             }
+            BlitzShellEvent::Pasted { window_id, text } => self.paste(window_id, text),
             BlitzShellEvent::Poll { window_id } => {
                 if let Some(window) = self.windows.get_mut(&window_id) {
                     window.poll();
@@ -226,16 +248,8 @@ impl<Rend: WindowRenderer> ApplicationHandler for BlitzApplication<Rend> {
                 return;
             }
             self.pending_clipboard.remove(serial);
-            if let Ok(text) = result
-                && let Some(window) = self.windows.get_mut(&requesting_window)
-            {
-                window
-                    .doc
-                    .handle_ui_event(blitz_traits::events::UiEvent::Paste(text));
-                window.request_redraw();
-                self.proxy.send_event(BlitzShellEvent::Poll {
-                    window_id: requesting_window,
-                });
+            if let Ok(text) = result {
+                self.paste(requesting_window, text);
             }
             return;
         }

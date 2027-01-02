@@ -71,7 +71,8 @@ not a field that grows. Nobody else may set the offset of the list.
 
 **The end is not covered.** The field to write in floats over the list. It measures itself and says in
 `--composer-clearance` how much room it takes with 12 pixels above it. The list has that as its padding at
-the end, so growing the field moves the messages like any other change.
+the end, so growing the field moves the messages like any other change. The line that says who is writing adds its height
+while it is there: the messages go up for it and down again after it.
 
 ## Where a conversation opens
 

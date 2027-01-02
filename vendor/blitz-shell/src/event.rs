@@ -16,6 +16,11 @@ pub enum BlitzShellEvent {
     RequestClipboardText {
         window_id: WindowId,
     },
+    /// Veyvox: what the [`TextClipboard`](crate::TextClipboard) had.
+    Pasted {
+        window_id: WindowId,
+        text: String,
+    },
     Poll {
         window_id: WindowId,
     },

@@ -59,6 +59,7 @@ mod resolved_style;
 /// Scrolling of nodes and the viewport, and scroll animations.
 mod scroll_anchor;
 mod scrolling;
+mod selecting;
 mod selection;
 /// Implementations that interact with servo's style engine
 mod stylo;
