@@ -59,7 +59,7 @@ impl Reader {
             news: Rc::new(Turn::new(news)),
             easel: Rc::new(RefCell::new(Easel::new(gallery.clone(), give_up_card))),
             gallery,
-            hands: Hands::new(move |order| give(&of_hands, order)),
+            hands: Hands::new(move |told| give(&of_hands, told)),
             awake: RefCell::default(),
             keeper: tokio::spawn(keeper.keep()),
         }
@@ -79,8 +79,8 @@ impl Reader {
     }
 }
 
-fn give(tell: &mpsc::Sender<Told>, order: PageOrder) {
-    if tell.try_send(Told::Order(order)).is_err() {
+fn give(tell: &mpsc::Sender<Told>, told: Told) {
+    if tell.try_send(told).is_err() {
         tracing::error!("the program for pages takes no orders");
     }
 }
@@ -94,7 +94,7 @@ impl Drop for Reader {
 
 impl Pages for Reader {
     fn order(&self, order: PageOrder) {
-        give(&self.tell, order);
+        give(&self.tell, Told::Order(order));
     }
 
     fn next(&self) -> Wait<PagesNews> {

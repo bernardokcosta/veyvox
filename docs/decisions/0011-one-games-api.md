@@ -56,6 +56,15 @@ nothing else. A package can have 512 MB unpacked.
 with every frame of the screen instead of letting it stand in line. While a game has the mouse, its movements
 come from the sensor and not from the place of the pointer, so Windows does not accelerate them.
 
+With that, on the same computer, from when the app hands the click to the engine until it has the picture:
+
+| | Median | 95 of 100 |
+|---|---|---|
+| at 60, 165 and 300 Hz | 5.9 | 7.4 |
+| at 165 Hz, when the card cannot share pictures | 7.9 | 9.0 |
+
+After that the app draws its window, which waits for the screen once.
+
 ## What else was considered
 
 - **Keeping version 1 for the games there are.** There are three, and we make them.

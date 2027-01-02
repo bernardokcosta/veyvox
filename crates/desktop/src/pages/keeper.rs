@@ -2,6 +2,7 @@
 
 use std::{
     collections::{HashMap, HashSet},
+    num::NonZeroU32,
     pin::pin,
     time::Duration,
 };
@@ -29,10 +30,42 @@ const LINGER: Duration = Duration::from_mins(2);
 /// take its time with one this large.
 const START: Duration = Duration::from_mins(1);
 
+/// The screen that the window is on.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) struct Display {
+    /// What the system calls it.
+    pub(super) number: u64,
+    /// How many pictures it shows in a second.
+    rate: u32,
+}
+
+impl Display {
+    /// With how often it shows something in a thousand seconds, if that is known.
+    pub(super) fn new(number: u64, millihertz: Option<NonZeroU32>) -> Self {
+        const USUAL: u32 = 60_000;
+        let millihertz = millihertz.map_or(USUAL, NonZeroU32::get);
+        Self {
+            number,
+            rate: (millihertz + 500) / 1000,
+        }
+    }
+
+    fn show(self, canvas: PageCanvas) -> PageCanvas {
+        PageCanvas {
+            rate: self.rate,
+            // Elsewhere nobody can wait for it by this number.
+            screen: cfg!(windows).then_some(self.number),
+            ..canvas
+        }
+    }
+}
+
 /// What is told to whoever keeps the program.
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub(super) enum Told {
     Order(PageOrder),
+    /// The window is on this screen now.
+    Display(Display),
     /// The window cannot have pictures from the graphics card.
     GiveUpCard,
 }
@@ -44,6 +77,7 @@ pub(super) struct Keeper {
     shelf: Shelf,
     open: HashSet<PageId>,
     drawn: HashMap<PageId, PageCanvas>,
+    display: Option<Display>,
     /// `None` for the usual ones.
     speakers: Option<String>,
     has_card: bool,
@@ -65,6 +99,7 @@ impl Keeper {
             shelf,
             open: HashSet::new(),
             drawn: HashMap::new(),
+            display: None,
             speakers: None,
             has_card,
             is_mute: !has_card,
@@ -78,6 +113,10 @@ impl Keeper {
             let order = match told {
                 Told::GiveUpCard => {
                     self.has_card = false;
+                    continue;
+                }
+                Told::Display(display) => {
+                    self.display = Some(display);
                     continue;
                 }
                 Told::Order(order) => self.note(order),
@@ -187,6 +226,7 @@ impl Keeper {
     fn pass(&mut self, told: Told, line: &mut Line<PageOrder>) -> bool {
         let orders = match told {
             Told::Order(order) => vec![self.note(order)],
+            Told::Display(display) => self.move_to(display),
             Told::GiveUpCard => self.give_up_card(),
         };
         orders.into_iter().all(|order| line.say(order))
@@ -211,6 +251,7 @@ impl Keeper {
                     in_memory: !self.has_card,
                     ..canvas
                 };
+                let canvas = self.display.map_or(canvas, |it| it.show(canvas));
                 self.drawn.insert(page, canvas);
                 return PageOrder::Draw(page, Some(canvas));
             }
@@ -218,6 +259,16 @@ impl Keeper {
             _ => {}
         }
         order
+    }
+
+    /// Every page is painted with the screen that the window is on.
+    fn move_to(&mut self, display: Display) -> Vec<PageOrder> {
+        self.display = Some(display);
+        let drawn = self.drawn.iter_mut().map(|(page, canvas)| {
+            *canvas = display.show(*canvas);
+            PageOrder::Draw(*page, Some(*canvas))
+        });
+        drawn.collect()
     }
 
     fn give_up_card(&mut self) -> Vec<PageOrder> {
@@ -276,6 +327,7 @@ mod tests {
             height: 300,
             scale: 1.0,
             rate: 60,
+            screen: None,
             in_memory,
         };
         PageOrder::Draw(PAGE, Some(canvas))
@@ -296,6 +348,22 @@ mod tests {
         assert_eq!(keeper.give_up_card(), [draw(true)]);
         assert_eq!(keeper.give_up_card(), []);
         assert_eq!(keeper.note(draw(false)), draw(true));
+    }
+
+    #[test]
+    fn pages_are_painted_with_the_screen_that_the_window_is_on() {
+        let (mut keeper, _said) = keeper();
+        let rate_of = |order: &PageOrder| match order {
+            PageOrder::Draw(PAGE, Some(canvas)) => canvas.rate,
+            _ => panic!("not drawn"),
+        };
+        assert_eq!(keeper.move_to(Display::new(1, None)), []);
+        assert_eq!(rate_of(&keeper.note(draw(false))), 60);
+
+        let fast = Display::new(2, NonZeroU32::new(143_981));
+        let orders = keeper.move_to(fast);
+
+        assert_eq!(orders.iter().map(rate_of).collect::<Vec<_>>(), [144]);
     }
 
     #[tokio::test]

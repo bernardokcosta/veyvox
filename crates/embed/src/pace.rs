@@ -74,7 +74,11 @@ fn keep(told: &Receiver<Option<Beat>>) {
     let mut beat = None;
     loop {
         let news = if beat.is_none() {
-            told.recv().map(Some).unwrap_or_default()
+            match told.recv() {
+                Ok(beat) => Some(beat),
+                // There are no pages any more.
+                Err(_) => return,
+            }
         } else {
             told.try_iter().last()
         };

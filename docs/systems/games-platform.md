@@ -457,7 +457,12 @@ module, the policy and every message are the same. Players of YouTube, Vimeo and
 - **Nothing is kept** by the engine, which has no profile. What a game stores is with the app, one file for each game.
 - **The mouse.** Chromium does not lock the pointer without a window. `page/grab.js` gives the game its own
   `requestPointerLock()`, with the same events and `movementX`/`movementY`, and the window of the app holds the
-  mouse meanwhile.
+  mouse meanwhile. On Windows the steps then come from the mouse itself (`platform::mouse`): without acceleration,
+  whatever the game asked for, up to 2000 times a second, and past the thread that draws the app. Buttons that
+  somebody chose for push-to-talk are heard all the same.
+- **Pictures come with the screen.** The engine asks Chromium for a picture each time the screen of the window shows
+  one (`embed::pace`), so `requestAnimationFrame` runs as often as that screen shows something, and a picture does not
+  stand in line. macOS keeps the clock of Chromium.
 - **Push-to-talk** hears the keys before the game does.
 - A hidden or minimized game is not painted, and its clock goes on.
 - The connection is that of `crates/game-link`: QUIC, or the WebSocket.

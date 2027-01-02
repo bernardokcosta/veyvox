@@ -198,7 +198,9 @@ fn keep_pace() {
     }
     with_desk(|desk| {
         let shown = desk.open.values().find(|page| page.is_shown);
-        let canvas = shown.and_then(|page| page.screen.as_ref()).map(|it| it.canvas());
+        let canvas = shown
+            .and_then(|page| page.screen.as_ref())
+            .map(|it| it.canvas());
         if desk.pace.is_none() && canvas.is_some() {
             match Pace::start() {
                 Ok(pace) => desk.pace = Some(pace),
@@ -271,8 +273,18 @@ fn show(id: PageId, canvas: Option<PageCanvas>) {
     }
 }
 
+/// How often Chromium looks for something new.
 fn rate(canvas: PageCanvas) -> c_int {
-    c_int::try_from(canvas.rate).unwrap_or(c_int::MAX).max(1)
+    /// It does not do more.
+    const MOST: u32 = 240;
+    let rate = if IS_KEPT {
+        canvas.rate
+    } else {
+        // Its own clock does not go with the screen. Twice as often a picture waits half as
+        // long for its turn.
+        canvas.rate.saturating_mul(2).min(MOST)
+    };
+    c_int::try_from(rate).unwrap_or(c_int::MAX).max(1)
 }
 
 /// Makes the browser of a page that has a screen.

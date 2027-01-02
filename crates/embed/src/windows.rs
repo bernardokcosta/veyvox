@@ -23,6 +23,8 @@ pub(crate) fn be_exact() {
             | PROCESS_POWER_THROTTLING_EXECUTION_SPEED,
         StateMask: 0,
     };
+    #[expect(clippy::cast_possible_truncation, reason = "it is three numbers")]
+    let size = size_of::<PROCESS_POWER_THROTTLING_STATE>() as u32;
     // Without it games only feel slower. Older versions of Windows do not know the first one.
     // SAFETY: the state lives until the call returns, and its size is right.
     let _ = unsafe {
@@ -30,7 +32,7 @@ pub(crate) fn be_exact() {
             GetCurrentProcess(),
             ProcessPowerThrottling,
             (&raw const state).cast(),
-            size_of::<PROCESS_POWER_THROTTLING_STATE>() as u32,
+            size,
         )
     };
     // SAFETY: it takes only a number. It ends with the process.
@@ -47,7 +49,11 @@ pub(crate) struct Screen {
 impl Screen {
     /// Waits until this screen shows the next picture. `false` if it cannot be waited for.
     pub(crate) fn wait(&mut self, screen: u64) -> bool {
-        if self.found.as_ref().is_none_or(|(known, _)| *known != screen) {
+        if self
+            .found
+            .as_ref()
+            .is_none_or(|(known, _)| *known != screen)
+        {
             self.found = Some((screen, find(screen)));
         }
         let Some((_, Some(output))) = &self.found else {

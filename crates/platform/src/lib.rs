@@ -14,6 +14,7 @@ pub mod links;
 pub mod looks;
 #[cfg(target_os = "macos")]
 pub mod mac;
+pub mod mouse;
 pub mod notices;
 pub mod pictures;
 pub mod power;

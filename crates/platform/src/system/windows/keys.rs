@@ -6,7 +6,6 @@
 
 use std::{
     collections::BTreeMap,
-    mem::size_of,
     sync::mpsc,
     thread::{self, JoinHandle},
 };
@@ -17,34 +16,27 @@ use windows::{
         System::Threading::GetCurrentThreadId,
         UI::{
             Input::{
-                GetRawInputData, HRAWINPUT,
                 KeyboardAndMouse::{GetAsyncKeyState, VK_MBUTTON, VK_XBUTTON1, VK_XBUTTON2},
-                RAWINPUT, RAWINPUTDEVICE, RAWINPUTHEADER, RID_INPUT, RIDEV_INPUTSINK, RIDEV_REMOVE,
-                RIM_TYPEKEYBOARD, RIM_TYPEMOUSE, RegisterRawInputDevices,
+                RAWINPUT, RIM_TYPEKEYBOARD, RIM_TYPEMOUSE,
             },
             WindowsAndMessaging::{
-                CreateWindowExW, DestroyWindow, DispatchMessageW, GetMessageW, HWND_MESSAGE,
-                KillTimer, MSG, PostThreadMessageW, RI_KEY_BREAK, RI_KEY_E0, RI_KEY_E1,
-                RI_MOUSE_BUTTON_4_DOWN, RI_MOUSE_BUTTON_4_UP, RI_MOUSE_BUTTON_5_DOWN,
-                RI_MOUSE_BUTTON_5_UP, RI_MOUSE_MIDDLE_BUTTON_DOWN, RI_MOUSE_MIDDLE_BUTTON_UP,
-                SetTimer, WINDOW_EX_STYLE, WINDOW_STYLE, WM_INPUT, WM_QUIT, WM_TIMER,
+                DestroyWindow, DispatchMessageW, GetMessageW, KillTimer, MSG, PostThreadMessageW,
+                RI_KEY_BREAK, RI_KEY_E0, RI_KEY_E1, RI_MOUSE_BUTTON_4_DOWN, RI_MOUSE_BUTTON_4_UP,
+                RI_MOUSE_BUTTON_5_DOWN, RI_MOUSE_BUTTON_5_UP, RI_MOUSE_MIDDLE_BUTTON_DOWN,
+                RI_MOUSE_MIDDLE_BUTTON_UP, SetTimer, WM_INPUT, WM_QUIT, WM_TIMER,
             },
         },
     },
     core::{Result, w},
 };
 
+use super::raw;
 use crate::keys::{Input, KeysError, Sink, meant};
 
 /// Windows does not tell that a key went up while it asks for a password or shows the lock
 /// screen. So whether what is down still is gets checked, as rarely as nobody minds.
 const CHECK_MS: u32 = 250;
 const CHECK: usize = 1;
-/// Generic desktop controls.
-const PAGE: u16 = 1;
-const MOUSE: u16 = 2;
-const KEYBOARD: u16 = 6;
-
 /// Anybody may listen.
 pub(crate) const fn is_allowed(_asks: bool) -> bool {
     true
@@ -114,24 +106,7 @@ struct Window {
 
 impl Window {
     fn new(has_mouse: bool) -> Result<Self> {
-        #[expect(unsafe_code, reason = "a call to Windows")]
-        // SAFETY: The names live forever, and a window for messages needs nothing else.
-        let handle = unsafe {
-            CreateWindowExW(
-                WINDOW_EX_STYLE::default(),
-                w!("STATIC"),
-                w!("Veyvox keys"),
-                WINDOW_STYLE::default(),
-                0,
-                0,
-                0,
-                0,
-                Some(HWND_MESSAGE),
-                None,
-                None,
-                None,
-            )
-        }?;
+        let handle = raw::window(w!("Veyvox keys"))?;
         let window = Self { handle, has_mouse };
         window.register(true)?;
         Ok(window)
@@ -139,23 +114,12 @@ impl Window {
 
     /// Begins or ends that Windows tells about keys.
     fn register(&self, is_on: bool) -> Result<()> {
-        let device = |usage| RAWINPUTDEVICE {
-            usUsagePage: PAGE,
-            usUsage: usage,
-            dwFlags: if is_on { RIDEV_INPUTSINK } else { RIDEV_REMOVE },
-            hwndTarget: if is_on { self.handle } else { HWND::default() },
-        };
-        let devices = [device(KEYBOARD), device(MOUSE)];
-        let devices = if self.has_mouse {
-            &devices[..]
-        } else {
-            &devices[..1]
-        };
-        #[expect(unsafe_code, reason = "a call to Windows")]
-        // SAFETY: The devices are read only now, and their size is right.
-        unsafe {
-            RegisterRawInputDevices(devices, size_u32::<RAWINPUTDEVICE>())
+        let window = is_on.then_some(self.handle);
+        raw::set_keyboard(window)?;
+        if self.has_mouse {
+            raw::set_keys(window)?;
         }
+        Ok(())
     }
 
     /// Tells about keys until the thread is asked to end.
@@ -172,7 +136,13 @@ impl Window {
 
             match message.message {
                 WM_INPUT => {
-                    if let Some(event) = read(message.lParam).as_ref().and_then(event) {
+                    if let Some(event) = raw::read(message.lParam).as_ref().and_then(event) {
+                        self.tell(&mut held, event, sink);
+                    }
+                }
+                // Somebody follows the mouse, and tells what its buttons do.
+                raw::BUTTONS => {
+                    if let Some(event) = u32::try_from(message.wParam.0).ok().and_then(button) {
                         self.tell(&mut held, event, sink);
                     }
                 }
@@ -285,25 +255,6 @@ fn is_down(key: u16) -> bool {
     state < 0
 }
 
-/// What a message is about.
-fn read(message: LPARAM) -> Option<RAWINPUT> {
-    let mut input = RAWINPUT::default();
-    let mut size = size_u32::<RAWINPUT>();
-    #[expect(unsafe_code, reason = "a call to Windows")]
-    // SAFETY: Keyboards and mice, the only devices that were asked for, write no more than
-    // a `RAWINPUT`, and `size` says how much there is.
-    let read = unsafe {
-        GetRawInputData(
-            HRAWINPUT(message.0 as *mut _),
-            RID_INPUT,
-            Some((&raw mut input).cast()),
-            &raw mut size,
-            size_u32::<RAWINPUTHEADER>(),
-        )
-    };
-    (read != u32::MAX && read != 0).then_some(input)
-}
-
 fn event(input: &RAWINPUT) -> Option<Event> {
     if input.header.dwType == RIM_TYPEKEYBOARD.0 {
         #[expect(unsafe_code, reason = "a field of a C union")]
@@ -357,11 +308,6 @@ fn button(flags: u32) -> Option<Event> {
         input: Input::Button { button, is_down },
         key: key.0,
     })
-}
-
-#[expect(clippy::cast_possible_truncation, reason = "none of them is large")]
-const fn size_u32<T>() -> u32 {
-    size_of::<T>() as u32
 }
 
 #[cfg(test)]
