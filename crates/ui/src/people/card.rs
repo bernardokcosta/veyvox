@@ -10,6 +10,7 @@ use super::{
     use_mutuals, use_people,
 };
 use crate::{
+    calls::SharedScreen,
     games::PlayedGame,
     layers::{Align, At, Floating, Side},
     parts::{Avatar, BotBadge},
@@ -91,6 +92,7 @@ pub(crate) fn Card(
                             }
                         }
                     }
+                    SharedScreen { user, onact: onclose }
                     PlayedGame { user, onact: onclose }
                     if let Some(children) = children {
                         Line {}

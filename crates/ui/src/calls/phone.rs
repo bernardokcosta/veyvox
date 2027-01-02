@@ -21,7 +21,7 @@ use veyvox_call::{
     settings::CallSettings,
 };
 use veyvox_client::time::sleep;
-use veyvox_domain::ids::ConversationId;
+use veyvox_domain::ids::{ConversationId, UserId};
 use veyvox_protocol::{Status, admin::StreamingLimits};
 
 use super::{
@@ -468,6 +468,17 @@ impl Phone {
         }
         self.set(|settings| settings.noise_suppression = is_on);
         self.cue(if is_on { Cue::FilterOn } else { Cue::FilterOff });
+    }
+
+    /// Watches the share of somebody, or no longer. It is heard here at once; the others hear it
+    /// from the server.
+    pub(crate) fn watch_share(self, user: UserId, is_watched: bool) {
+        self.act(|session, now| session.watch_share(user, is_watched, now));
+        self.cue(if is_watched {
+            Cue::StreamUserJoined
+        } else {
+            Cue::StreamUserLeft
+        });
     }
 
     /// Plays a sound of the app once, as loud as somebody chose.
