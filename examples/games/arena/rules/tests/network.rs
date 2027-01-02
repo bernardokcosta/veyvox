@@ -1,6 +1,5 @@
 //! A match over a network that is as bad as real ones: late, uneven, and it loses messages.
 #![expect(
-    clippy::unwrap_used,
     clippy::cast_possible_truncation,
     clippy::cast_precision_loss,
     clippy::cast_sign_loss,
@@ -14,14 +13,13 @@ use arena_rules::{
     wire::{Picture, read_inputs},
     world::{Event, Player},
 };
-use rstest::rstest;
 
 const ALICE: usize = 0;
 const BOB: usize = 1;
 /// The page draws so often.
 const FRAMES: u32 = 144;
 
-#[derive(Clone, Copy)]
+#[derive(Debug, Clone, Copy)]
 struct Network {
     /// One way, in milliseconds.
     way: f64,
@@ -195,48 +193,51 @@ const BAD: Network = Network {
     loses: 5,
 };
 
-#[rstest]
-#[case::at_home(AT_HOME)]
-#[case::good(GOOD)]
-#[case::far(FAR)]
-#[case::bad(BAD)]
-fn a_player_goes_at_once_and_is_never_put_back(#[case] network: Network) {
-    let report = play(10, network, [&stand, &run]);
+const NETWORKS: [Network; 4] = [AT_HOME, GOOD, FAR, BAD];
 
-    // With the next picture, whatever the network is like.
-    let frame = 1000.0 / f64::from(FRAMES);
-    assert!(report.answer < frame + 0.01, "{}", report.answer);
-    assert_eq!(report.corrections, 0);
-    assert_eq!(report.missed, 0);
-}
+#[test]
+fn a_player_goes_at_once_and_is_never_put_back() {
+    for network in NETWORKS {
+        let report = play(10, network, [&stand, &run]);
 
-#[rstest]
-#[case::at_home(AT_HOME)]
-#[case::good(GOOD)]
-#[case::far(FAR)]
-#[case::bad(BAD)]
-fn others_run_without_jumps(#[case] network: Network) {
-    let report = play(10, network, [&stand, &run]);
-
-    // 7 meters a second, 144 times a second, and a little for the clock that is put right.
-    assert!(report.jump < 0.06, "{}", report.jump);
-}
-
-#[rstest]
-#[case::at_home(AT_HOME)]
-#[case::good(GOOD)]
-#[case::far(FAR)]
-#[case::bad(BAD)]
-fn whoever_aims_at_what_they_see_hits_it(#[case] network: Network) {
-    let (mut hits, mut shots) = (0, 0);
-    for turn in 0..12 {
-        let from = 1500.0 + 430.0 * f64::from(turn);
-        let hunt = |now: f64, own: &Client| hunt(from, now, own);
-        let report = play(12, network, [&hunt, &run]);
-        shots += u32::from(report.shots);
-        hits += report.events.len();
+        // With the next picture, whatever the network is like.
+        let frame = 1000.0 / f64::from(FRAMES);
+        assert!(
+            report.answer < frame + 0.01,
+            "{network:?}: {}",
+            report.answer
+        );
+        assert_eq!(report.corrections, 0, "{network:?}");
+        assert_eq!(report.missed, 0, "{network:?}");
     }
+}
 
-    assert!(shots >= 48, "{hits} of {shots}");
-    assert!(hits * 100 >= shots as usize * 95, "{hits} of {shots}");
+#[test]
+fn others_run_without_jumps() {
+    for network in NETWORKS {
+        let report = play(10, network, [&stand, &run]);
+
+        // 7 meters a second, 144 times a second, and a little for the clock that is put right.
+        assert!(report.jump < 0.06, "{network:?}: {}", report.jump);
+    }
+}
+
+#[test]
+fn whoever_aims_at_what_they_see_hits_it() {
+    for network in NETWORKS {
+        let (mut hits, mut shots) = (0, 0);
+        for turn in 0..12 {
+            let from = 1500.0 + 430.0 * f64::from(turn);
+            let hunt = |now: f64, own: &Client| hunt(from, now, own);
+            let report = play(12, network, [&hunt, &run]);
+            shots += u32::from(report.shots);
+            hits += report.events.len();
+        }
+
+        assert!(shots >= 48, "{hits} of {shots}");
+        assert!(
+            hits * 100 >= shots as usize * 95,
+            "{network:?}: {hits} of {shots}"
+        );
+    }
 }

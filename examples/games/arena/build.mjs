@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const root = join(here, '../../..');
+const rules = join(here, 'rules');
 const address = (process.argv[2] ?? 'http://localhost:8080').replace(/\/$/, '');
 
 function run(program, args, cwd) {
@@ -17,15 +17,15 @@ function run(program, args, cwd) {
   if (status !== 0) throw error ?? new Error(`${program} ended with ${status}`);
 }
 
-const target = process.env.CARGO_TARGET_DIR ?? join(root, 'target');
-run('cargo', ['build', '--locked', '-p', 'arena-rules', '--lib', '--profile', 'game-engine', '--target', 'wasm32-unknown-unknown'], root);
+const target = process.env.CARGO_TARGET_DIR ?? join(rules, 'target');
+run('cargo', ['build', '--locked', '--release', '--lib', '--target', 'wasm32-unknown-unknown'], rules);
 
 const dist = join(here, 'dist');
 const bundle = join(dist, 'bundle');
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(bundle, { recursive: true });
 for (const folder of ['server', 'web']) cpSync(join(here, folder), join(bundle, folder), { recursive: true });
-cpSync(join(target, 'wasm32-unknown-unknown/game-engine/arena_rules.wasm'), join(bundle, 'web/rules.wasm'));
+cpSync(join(target, 'wasm32-unknown-unknown/release/arena_rules.wasm'), join(bundle, 'web/rules.wasm'));
 
 const manifest = JSON.parse(readFileSync(join(here, 'manifest.json'), 'utf8'));
 const name = `${manifest.id}-${manifest.version}.tar.gz`;
