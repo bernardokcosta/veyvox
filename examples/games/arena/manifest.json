@@ -1,0 +1,20 @@
+{
+  "api": 1,
+  "id": "arena",
+  "name": "Arena",
+  "version": "1.0.0",
+  "description": "An example: a shooter for up to 16 people, with its rules on the server.",
+  "author": "Veyvox",
+  "license": "AGPL-3.0-only",
+  "minPlayers": 1,
+  "maxPlayers": 16,
+  "permissions": ["voice.presence", "realtime.data"],
+  "capabilities": { "ranking": false, "bots": false },
+  "entry": {
+    "server": "server/main.mjs",
+    "client": "web/index.html",
+    "icon": "web/icon.svg",
+    "cover": "web/icon.svg"
+  },
+  "simulation": { "module": "web/rules.wasm", "ticksPerSecond": 64 }
+}

@@ -413,6 +413,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "arena-rules"
+version = "1.19.0-beta-6"
+dependencies = [
+ "rstest",
+]
+
+[[package]]
 name = "array-init"
 version = "2.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
