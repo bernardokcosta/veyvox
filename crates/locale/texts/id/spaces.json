@@ -3,7 +3,6 @@
   "create": {
     "icon": {
       "upload": "Unggah",
-      "previewAlt": "Pratinjau ikon",
       "colorLabel": "Warna Ikon",
       "cropTitle": "Pangkas Ikon Ruang",
       "uploadFailed": "Gagal mengunggah ikon"
@@ -41,7 +40,6 @@
       "categoryLabel": "Kategori",
       "noCategory": "Tanpa Kategori",
       "nameRequired": "Nama kanal wajib",
-      "noSpaceSelected": "Tidak ada ruang dipilih",
       "submit": "Buat Kanal",
       "submitting": "Membuat…"
     },
@@ -87,7 +85,6 @@
       "namePlaceholder": "kategori-baru",
       "hint": "Kategori mengelompokkan kanal dalam daftar.",
       "nameRequired": "Nama kategori wajib",
-      "noSpaceSelected": "Tidak ada ruang dipilih",
       "submit": "Buat Kategori",
       "submitting": "Membuat…"
     },
@@ -128,13 +125,11 @@
     },
     "shareLink": "Atau bagikan tautan",
     "generating": "Menghasilkan…",
-    "generateFailed": "Gagal menghasilkan tautan undangan",
     "failure": {
       "inviteInvalid": "Tautan undangan tak valid lagi",
       "notAFriend": "Bukan teman",
       "userNotFound": "Pengguna tidak ditemukan",
       "alreadyMember": "Sudah anggota",
-      "upstream": "Tidak dapat memverifikasi undangan, coba lagi",
       "cannotInviteSelf": "Anda tidak dapat mengundang diri",
       "invalidBody": "Permintaan tidak valid",
       "invalidTarget": "Target tidak valid",
@@ -173,7 +168,6 @@
     }
   },
   "settings": {
-    "title": "Pengaturan Ruang",
     "nav": {
       "general": "Umum",
       "management": "Manajemen",
@@ -185,11 +179,8 @@
     },
     "discardChanges": "Buang",
     "overview": {
-      "identity": "Identitas Ruang",
       "iconLabel": "Ikon Ruang",
-      "iconAlt": "Ikon ruang",
       "colorLabel": "Warna Ikon",
-      "bannerLabel": "Banner Ruang",
       "bannerAlt": "Banner ruang",
       "uploadBanner": "Unggah banner (16:9)",
       "removeBanner": "Hapus banner",
@@ -203,22 +194,17 @@
         "prompt": "Transfer kepemilikan ke <strong>{{name}}</strong>?",
         "button": "Transfer Kepemilikan",
         "confirm": "Alihkan",
-        "transferring": "Mentransfer…",
-        "success": "Kepemilikan ditransfer ke {{name}}",
-        "failed": "Gagal mentransfer kepemilikan"
+        "transferring": "Mentransfer…"
       },
       "delete": {
         "description": "Hapus permanen ruang ini dan semua datanya. Ini tak dapat dibatalkan.",
         "button": "Hapus Ruang",
-        "confirmAgain": "Klik lagi untuk konfirmasi hapus",
-        "failed": "Gagal menghapus ruang"
+        "confirmAgain": "Klik lagi untuk konfirmasi hapus"
       }
     },
     "access": {
-      "title": "Akses dan deskripsi",
       "visibility": {
         "label": "Visibilitas",
-        "hint": "Kontrol bagaimana orang dengan undangan memasuki ruang ini.",
         "options": {
           "private": {
             "label": "Privat",
@@ -242,8 +228,7 @@
       },
       "requests": {
         "title": "Permintaan Bergabung Tertunda",
-        "empty": "Tidak ada permintaan bergabung tertunda",
-        "actionFailed": "Aksi gagal"
+        "empty": "Tidak ada permintaan bergabung tertunda"
       }
     },
     "members": {
@@ -259,9 +244,6 @@
         "banDescription": "Orang ini akan diblokir permanen dari ruang ini hingga blokir dibuka.",
         "kickDescription": "Orang ini dapat bergabung lagi dengan tautan undangan."
       },
-      "updateRolesFailed": "Gagal memperbarui peran",
-      "kickFailed": "Gagal mengeluarkan anggota",
-      "banFailed": "Gagal memblokir anggota",
       "rolesAboveYou": "Peran pada atau di atas peran tertinggi Anda terkunci.",
       "rolesUnheld": "Peran dengan izin yang tak Anda miliki tak dapat diberikan.",
       "rolesManagedByBot": "Peran sendiri bot tetap pada bot.",
@@ -299,9 +281,7 @@
     "listHeading": "Blokir ({{total}})",
     "bannedBy": "Diblokir oleh {{moderator}} pada {{date}}",
     "bannedByWithReason": "Diblokir oleh {{moderator}} pada {{date}}: {{reason}}",
-    "unban": "Buka blokir",
-    "loadFailed": "Gagal memuat blokir",
-    "unbanFailed": "Gagal membuka blokir pengguna"
+    "unban": "Buka blokir"
   },
   "roles": {
     "title": "Peran",
@@ -336,14 +316,8 @@
     },
     "saved": "Peran tersimpan",
     "copy": "Salin Peran",
-    "copying": "Menyalin…",
     "delete": "Hapus Peran",
-    "deleting": "Menghapus…",
     "confirmDelete": "Konfirmasi?",
-    "createFailed": "Gagal membuat peran",
-    "saveFailed": "Gagal menyimpan peran",
-    "deleteFailed": "Gagal menghapus peran",
-    "copyFailed": "Gagal menyalin peran",
     "unheldLocked": "Anda hanya dapat mengalihkan izin yang Anda miliki. Sisanya terkunci.",
     "unheldPermission": "Anda tidak punya izin ini",
     "copyUnheld": "Peran ini punya izin yang tak Anda miliki, jadi Anda tak dapat menyalinnya.",
@@ -419,10 +393,6 @@
     "addRole": "Tambah Peran",
     "addMember": "Tambah Anggota",
     "noMoreRoles": "Tidak ada peran lagi untuk ditambah",
-    "loadFailed": "Gagal memuat override",
-    "saveFailed": "Gagal menyimpan override",
-    "partialFailure_one": "{{count}} override gagal disimpan",
-    "partialFailure_other": "{{count}} override gagal disimpan",
     "unheldLocked": "Anda hanya dapat mengalihkan izin yang Anda miliki. Sisanya terkunci.",
     "unheldPermission": "Anda tidak punya izin ini",
     "removeUnheld": "Override ini menyetel izin yang tak Anda miliki. Hanya yang memilikinya yang dapat menghapusnya.",
@@ -465,21 +435,17 @@
     "space": {
       "inviteCopied": "Tautan undangan disalin ke papan klip",
       "inviteCopiedRequest": "Tautan undangan disalin. Yang membukanya dapat meminta bergabung.",
-      "inviteFailed": "Gagal menghasilkan undangan",
       "transferOwnership": "Transfer Kepemilikan",
       "settings": "Pengaturan Ruang",
       "leave": "Keluar Ruang",
       "leaveConfirm": {
-        "title": "Keluar Ruang",
         "titleNamed": "Keluar {{name}}",
         "description": "Yakin ingin keluar ruang ini? Untuk bergabung lagi Anda butuh undangan."
       },
       "left": "Keluar ruang",
-      "leaveFailed": "Gagal keluar ruang",
       "voiceActive": "Ada orang di suara",
       "voiceHeading_other": "Di suara — {{count}}",
       "voiceMore_other": "{{count}} orang lagi di suara",
-      "voiceLoading": "Memuat…",
       "unreadMentions": "Sebutan belum dibaca: {{n}}"
     },
     "dmList": {
@@ -522,7 +488,6 @@
   },
   "channels": {
     "resizeHandle": "Ubah ukuran daftar kanal",
-    "loading": "Memuat kanal",
     "create": "Buat Kanal",
     "add": "Buat Kanal atau Kategori",
     "settings": "Pengaturan Kanal",
@@ -540,9 +505,7 @@
       "description": "Yakin ingin menghapus kategori ini? Kanal di dalamnya pindah ke tak berkategori — tidak ada kanal dihapus."
     },
     "deleted": "Kanal dihapus",
-    "deleteFailed": "Gagal menghapus kanal",
-    "categoryDeleted": "Kategori dihapus",
-    "categoryDeleteFailed": "Gagal menghapus kategori"
+    "categoryDeleted": "Kategori dihapus"
   },
   "members": {
     "titleWithCount_one": "Anggota — {{count}}",
@@ -572,9 +535,6 @@
       "shownAs": "Nama panggilan di ruang ini: {{nickname}}"
     }
   },
-  "mobile": {
-    "muteUser": "Bisukan Pengguna"
-  },
   "main": {
     "selectChannel": "Pilih kanal",
     "selectChannelHint": "Pilih kanal teks atau voice untuk memulai",
@@ -595,7 +555,6 @@
       "join": "Gabung Voice"
     },
     "dm": {
-      "fallbackName": "Pesan Langsung",
       "composerPlaceholder": "Pesan {{target}}",
       "calling": "Menelepon {{name}}…",
       "groupSettings": "Pengaturan Grup",
@@ -615,9 +574,7 @@
     "regularMember": "Anda menjadi anggota biasa.",
     "transferring": "Mentransfer…",
     "confirm": "Alihkan",
-    "loading": "Memuat anggota…",
-    "success": "Kepemilikan ditransfer ke {{name}}",
-    "failed": "Gagal mentransfer kepemilikan"
+    "success": "Kepemilikan ditransfer ke {{name}}"
   },
   "notifications": {
     "open": "Pengaturan notifikasi",
@@ -643,7 +600,6 @@
     "mutedIndefinitely": "Dibisukan hingga Anda menyalakan",
     "spaceMuted": "Ruang ini dibisukan, jadi kanalnya juga.",
     "mutedIndicator": "Dibisukan",
-    "saveFailed": "Gagal menyimpan pengaturan notifikasi",
     "suppressEveryone": "Tekan @everyone dan @here",
     "suppressRoles": "Tekan sebutan peran",
     "massHeading": "Sebutan grup",

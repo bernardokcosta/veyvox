@@ -1,6 +1,5 @@
 {
   "server": {
-    "windowTitle": "Veyvox — Forbind",
     "welcomeTitle": "Velkommen til Veyvox",
     "welcomeSubtitle": "Forbind til din instans",
     "switchTitle": "Skift instans",
@@ -10,11 +9,9 @@
     "cancel": "Annuller",
     "connecting": "Forbinder…",
     "errorEmpty": "Angiv en instans-URL",
-    "errorTimeout": "Forbindelsen tog for lang tid. Tjek URL og prøv igen.",
     "errorUnreachable": "Kunne ikke forbinde. Tjek URL og prøv igen.",
     "errorStatus": "Kunne ikke forbinde. Serveren svarede med status {{status}}.",
     "errorNotVeyvox": "Den adresse er ikke en Veyvox-instans.",
-    "errorOther": "Kunne ikke forbinde: {{message}}",
     "tooDifferentTitle": "Serveren og appen har for forskellige versioner",
     "tooDifferent": "Opdater appen, eller bed serverens administrator om at opdatere den.",
     "insecure": "Denne adresse bruger HTTP, så andre undervejs kan læse alt, også din adgangskode. Brug den kun på et netværk, du stoler på.",
@@ -66,11 +63,7 @@
     "cut": "Klip",
     "copy": "Kopiér",
     "paste": "Sæt ind",
-    "selectAll": "Markér alt",
-    "addToDictionary": "Føj til ordbog",
-    "noSuggestions": "Ingen staveforslag",
-    "copyLink": "Kopiér link",
-    "copyImage": "Kopiér billede"
+    "selectAll": "Markér alt"
   },
   "shortcut": {
     "toggleMute": "Slå mikrofon til/fra",
@@ -82,7 +75,6 @@
   },
   "menu": {
     "about": "Om {{name}}",
-    "sourceAttribution": "AGPL-3.0-only · Kilde: {{url}}",
     "hideApp": "Skjul {{name}}",
     "hideOthers": "Skjul andre",
     "showAll": "Vis alle",
@@ -112,8 +104,6 @@
     "notificationRestart": "Klik for at genstarte og installere version {{version}}.",
     "notificationAvailable": "Veyvox {{version}} tilgængelig",
     "notificationDownload": "Klik for at åbne downloadside.",
-    "unavailableBuild": "Updateren er ikke tilgængelig i denne build.",
-    "restartFailed": "Appen kunne ikke genstarte for at installere opdateringen.",
     "check": "Søg efter opdateringer…",
     "checkAfterFailure": "Søg efter opdateringer… (seneste forsøg mislykkedes)",
     "checking": "Kontrollerer opdateringer…",
@@ -121,8 +111,7 @@
     "ready": "Opdatering klar",
     "available": "Opdatering tilgængelig",
     "restartToInstall": "Genstart for at installere opdatering",
-    "downloadVersion": "Hent Veyvox {{version}}…",
-    "download": "Hent opdateringen…"
+    "downloadVersion": "Hent Veyvox {{version}}…"
   },
   "tray": {
     "show": "Vis Veyvox",
@@ -133,10 +122,6 @@
   },
   "badge": {
     "description": "Ulæste notifikationer: {{count}}"
-  },
-  "profile": {
-    "closeOldApp": "{{name}} kører stadig. Luk appen helt, også i meddelelsesområdet, og åbn Veyvox igen. Så flyttes din konto og dine indstillinger over.",
-    "removeOldApp": "Veyvox har overtaget din konto og dine indstillinger. Du kan flytte den gamle app til papirkurven: {{path}}"
   },
   "emoji": {
     "search": "Søg",

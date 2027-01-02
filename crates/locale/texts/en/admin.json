@@ -182,7 +182,6 @@
     "title": "Storage",
     "description": "Monitor disk usage and clean up orphaned files left behind by deleted content or replaced avatars/banners.",
     "loading": "Loading storage stats…",
-    "loadFailed": "Failed to load storage stats",
     "refresh": "Refresh Stats",
     "overview": {
       "label": "Storage Overview",
@@ -221,8 +220,7 @@
       "errors_one": "{{count}} error: {{first}}",
       "errors_other": "{{count}} errors: {{first}}",
       "cleanedToast_one": "Cleaned up {{count}} file ({{size}})",
-      "cleanedToast_other": "Cleaned up {{count}} files ({{size}})",
-      "failed": "Cleanup failed"
+      "cleanedToast_other": "Cleaned up {{count}} files ({{size}})"
     },
     "stale": {
       "label": "Stale Uploads",
@@ -231,8 +229,7 @@
       "sessionFiles_one": "{{count}} session file ({{size}})",
       "sessionFiles_other": "{{count}} session files ({{size}})",
       "cleanedToast_one": "Cleaned {{count}} stale upload session ({{size}})",
-      "cleanedToast_other": "Cleaned {{count}} stale upload sessions ({{size}})",
-      "failed": "Stale upload cleanup failed"
+      "cleanedToast_other": "Cleaned {{count}} stale upload sessions ({{size}})"
     },
     "media": {
       "label": "Media Retention",
@@ -243,8 +240,7 @@
       "files_one": "{{count}} file ({{size}})",
       "files_other": "{{count}} files ({{size}})",
       "deletedToast_one": "Deleted {{count}} file ({{size}})",
-      "deletedToast_other": "Deleted {{count}} files ({{size}})",
-      "failed": "Media cleanup failed"
+      "deletedToast_other": "Deleted {{count}} files ({{size}})"
     },
     "diskCleanup": {
       "label": "Automatic cleanup",
@@ -352,8 +348,6 @@
     },
     "description": "What this instance is running, and how to move it forward.",
     "loading": "Loading update status…",
-    "loadFailed": "Could not load the update status.",
-    "copyFailed": "Could not copy. Select the command and copy it by hand.",
     "running": {
       "label": "Running",
       "commit": "commit {{commit}} · ",
@@ -491,7 +485,6 @@
       "heading": "Installed games",
       "empty": "No games installed yet.",
       "emptyHint": "Paste a game manifest.json URL above to install your first game plugin.",
-      "loadFailed": "Failed to load installed games.",
       "byAuthor": "by {{author}}",
       "playersRange": "{{min}}–{{max}} players"
     },

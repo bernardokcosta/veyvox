@@ -186,7 +186,6 @@
     "title": "Almacenamiento",
     "description": "Controla el uso del disco y limpia los archivos huérfanos que quedan al eliminar contenido o sustituir avatares y banners.",
     "loading": "Cargando estadísticas de almacenamiento…",
-    "loadFailed": "No se pudieron cargar las estadísticas de almacenamiento",
     "refresh": "Actualizar estadísticas",
     "overview": {
       "label": "Resumen del almacenamiento",
@@ -230,8 +229,7 @@
       "errors_other": "Se produjeron {{count}} errores: {{first}}",
       "cleanedToast_one": "Se ha limpiado {{count}} archivo ({{size}})",
       "cleanedToast_many": "Se han limpiado {{count}} archivos ({{size}})",
-      "cleanedToast_other": "Se han limpiado {{count}} archivos ({{size}})",
-      "failed": "La limpieza ha fallado"
+      "cleanedToast_other": "Se han limpiado {{count}} archivos ({{size}})"
     },
     "stale": {
       "label": "Subidas abandonadas",
@@ -242,8 +240,7 @@
       "sessionFiles_other": "{{count}} archivos de sesión ({{size}})",
       "cleanedToast_one": "Se ha limpiado {{count}} sesión de subida abandonada ({{size}})",
       "cleanedToast_many": "Se han limpiado {{count}} sesiones de subida abandonadas ({{size}})",
-      "cleanedToast_other": "Se han limpiado {{count}} sesiones de subida abandonadas ({{size}})",
-      "failed": "No se pudieron limpiar las subidas abandonadas"
+      "cleanedToast_other": "Se han limpiado {{count}} sesiones de subida abandonadas ({{size}})"
     },
     "media": {
       "label": "Retención de archivos multimedia",
@@ -256,8 +253,7 @@
       "files_other": "{{count}} archivos ({{size}})",
       "deletedToast_one": "Se ha eliminado {{count}} archivo ({{size}})",
       "deletedToast_many": "Se han eliminado {{count}} archivos ({{size}})",
-      "deletedToast_other": "Se han eliminado {{count}} archivos ({{size}})",
-      "failed": "No se pudieron limpiar los archivos multimedia"
+      "deletedToast_other": "Se han eliminado {{count}} archivos ({{size}})"
     },
     "diskCleanup": {
       "label": "Limpieza automática",
@@ -366,8 +362,6 @@
     },
     "description": "La versión que ejecuta esta instancia y cómo actualizarla.",
     "loading": "Cargando el estado de actualización…",
-    "loadFailed": "No se pudo cargar el estado de actualización.",
-    "copyFailed": "No se pudo copiar. Selecciona el comando y cópialo manualmente.",
     "running": {
       "label": "En ejecución",
       "commit": "commit {{commit}} · ",

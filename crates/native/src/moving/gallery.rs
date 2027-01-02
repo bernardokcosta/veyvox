@@ -1,6 +1,11 @@
 //! The pictures of another program, as this process has them.
 
-use std::{collections::HashMap, rc::Rc, sync::Arc};
+use std::{
+    collections::HashMap,
+    rc::Rc,
+    sync::Arc,
+    time::{Duration, Instant},
+};
 
 use anyrender_skia::{GlTexture, Pixels};
 use parking_lot::Mutex;
@@ -8,6 +13,10 @@ use veyvox_call::engine::Place;
 use veyvox_video::{Shown, Size, Way};
 
 use super::Subject;
+
+/// For so long nothing can be opened, and the window cannot have pictures from the graphics card.
+/// A place that is gone already is followed by another one much sooner.
+const PATIENCE: Duration = Duration::from_millis(250);
 
 type Redraw = Box<dyn Fn() + Send + Sync>;
 
@@ -111,12 +120,18 @@ pub struct Easel<S> {
     /// How many parts of the window show something.
     looked: HashMap<S, usize>,
     pictures_ever: u64,
+    /// Since when no pictures of the graphics card can be opened.
+    fails_since: Option<Instant>,
 }
 
 struct Canvas {
     name: String,
-    /// `None` if it cannot be opened.
-    shown: Option<Shown>,
+    size: Size,
+    shown: Shown,
+    /// The pictures of it are gone. The last one is still there.
+    is_gone: bool,
+    /// What the window shows until it has a picture of this.
+    before: Option<Shown>,
     pictures: u64,
     number: u64,
 }
@@ -145,6 +160,7 @@ impl<S: Subject> Easel<S> {
             canvases: HashMap::new(),
             looked: HashMap::new(),
             pictures_ever: 0,
+            fails_since: None,
         }
     }
 
@@ -173,65 +189,80 @@ impl<S: Subject> Easel<S> {
             self.canvases.remove(&subject);
             return None;
         };
-        let size = wall.place.size;
-        if self
-            .canvases
-            .get(&subject)
-            .is_none_or(|canvas| canvas.name != wall.place.name)
+        let is_open = |canvas: &Canvas| canvas.name == wall.place.name;
+        if !self.canvases.get(&subject).is_some_and(is_open)
+            && let Some(shown) = self.open(&wall.place)
         {
-            // The old one first: it can be of the same size and as large as a screen.
-            self.canvases.remove(&subject);
+            let old = self.canvases.remove(&subject);
             let canvas = Canvas {
-                shown: self.open(&wall.place),
-                name: wall.place.name,
+                name: wall.place.name.clone(),
+                size: wall.place.size,
+                shown,
+                is_gone: false,
+                // If there is one, nothing was seen of the other yet.
+                before: old.map(|old| old.before.unwrap_or(old.shown)),
                 pictures: 0,
                 number: 0,
             };
             self.canvases.insert(subject, canvas);
         }
+        // What could not be opened leaves what was there before.
         let canvas = self.canvases.get_mut(&subject)?;
-        canvas.shown.as_ref()?;
-        if canvas.pictures != wall.pictures {
+        if is_open(canvas) && canvas.pictures != wall.pictures {
             canvas.pictures = wall.pictures;
             self.pictures_ever += 1;
             canvas.number = self.pictures_ever;
         }
         Some(Newest {
-            size,
+            size: canvas.size,
             number: canvas.number,
         })
     }
 
-    fn open(&self, place: &veyvox_video::Place) -> Option<Shown> {
+    fn open(&mut self, place: &veyvox_video::Place) -> Option<Shown> {
         match Shown::open(place) {
-            Ok(shown) => Some(shown),
+            Ok(shown) => {
+                self.fails_since = None;
+                Some(shown)
+            }
             Err(problem) => {
                 // Such as when the call made others meanwhile, with another size.
                 tracing::debug!(%problem, "pictures cannot be shown");
                 if place.way == Way::Card {
-                    (self.give_up_card)();
+                    let since = *self.fails_since.get_or_insert_with(Instant::now);
+                    if since.elapsed() < PATIENCE {
+                        self.gallery.draw_again();
+                    } else {
+                        (self.give_up_card)();
+                    }
                 }
                 None
             }
         }
     }
 
-    /// The picture that [`Self::bring`] spoke of.
+    /// The picture that [`Self::bring`] spoke of. `None` if it is not there yet: until then the
+    /// one before it is.
     pub fn paint(&mut self, subject: S, size: Size) -> Option<Paint> {
         let (width, height) = (size.width, size.height);
         let canvas = self.canvases.get_mut(&subject)?;
-        match canvas.shown.as_mut()? {
+        if canvas.is_gone {
+            return None;
+        }
+        let paint = match &mut canvas.shown {
             Shown::Card(card) => match card.take() {
-                Ok(name) => Some(Paint::Card(GlTexture {
-                    name,
-                    width,
-                    height,
-                })),
+                Ok(name) => name.map(|name| {
+                    Paint::Card(GlTexture {
+                        name,
+                        width,
+                        height,
+                    })
+                }),
                 Err(problem) => {
                     // The program says it too, or shows it somewhere else.
                     tracing::debug!(%problem, "pictures are gone");
-                    canvas.shown = None;
-                    None
+                    canvas.is_gone = true;
+                    return None;
                 }
             },
             Shown::Memory(memory) => memory.take().map(|pixels| {
@@ -241,7 +272,13 @@ impl<S: Subject> Easel<S> {
                     pixels: pixels.to_vec(),
                 })
             }),
+        };
+        if paint.is_some() {
+            canvas.before = None;
+        } else {
+            self.gallery.draw_again();
         }
+        paint
     }
 
     /// Lets go of what is open, until it is drawn again.

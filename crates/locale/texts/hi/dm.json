@@ -4,8 +4,7 @@
     "directMessage": "प्रत्यक्ष संदेश",
     "theGroup": "समूह",
     "unknownHandle": "अज्ञात",
-    "groupFallback": "समूह DM",
-    "emptyGroup": "खाली समूह"
+    "groupFallback": "समूह DM"
   },
   "preview": {
     "image": "छवि",
@@ -49,24 +48,16 @@
   "kick": {
     "title": "समूह से हटाएं",
     "description": "{{name}} को इस समूह से हटाएं? नए संदेश नहीं दिखेंगे।",
-    "success": "{{name}} समूह से हटाया गया",
-    "failed": "सदस्य हटाना विफल"
+    "success": "{{name}} समूह से हटाया गया"
   },
   "transfer": {
     "title": "स्वामित्व स्थानांतरित करें",
     "description": "स्वामित्व {{name}} को दें? आप स्वामी अधिकार खो देंगे।",
     "confirm": "स्थानांतरित करें",
-    "success": "स्वामित्व {{name}} को दिया गया",
-    "failed": "स्वामित्व स्थानांतरण विफल"
-  },
-  "removeFriend": {
-    "failed": "मित्र हटाना विफल"
+    "success": "स्वामित्व {{name}} को दिया गया"
   },
   "leave": {
     "title": "समूह छोड़ें",
-    "description": "“{{name}}” छोड़ें? इस वार्तालाप से संदेश मिलना बंद होंगे।",
-    "inProgress": "छोड़ा जा रहा…",
-    "failed": "समूह छोड़ना विफल",
     "explanation": "इस वार्तालाप से संदेश मिलना बंद होंगे। अन्य सदस्य सिस्टम संदेश देखेंगे।"
   },
   "search": {
@@ -76,8 +67,7 @@
     "conversations": "वार्तालाप",
     "users": "उपयोगकर्ता",
     "searching": "खोज हो रही…",
-    "noResults": "कोई परिणाम नहीं",
-    "createFailed": "DM बनाना विफल"
+    "noResults": "कोई परिणाम नहीं"
   },
   "list": {
     "resizeHandle": "प्रत्यक्ष संदेशों का आकार बदलें",
@@ -112,14 +102,11 @@
     "addCount_other": "{{count}} मित्र जोड़ें",
     "adding": "जोड़ा जा रहा…",
     "noOtherMember": "इस वार्तालाप का दूसरा सदस्य निर्धारित नहीं हो सका।",
-    "failed": "सदस्य जोड़ना विफल",
     "yourBots": "आपके बॉट"
   },
   "groupSettings": {
-    "title": "समूह सेटिंग्स",
     "general": "सामान्य",
     "overview": "अवलोकन",
-    "backToMenu": "समूह DM सेटिंग्स मेनू पर वापस",
     "changeIcon": "समूह आइकन बदलें",
     "icon": "समूह आइकन",
     "clickToUpload": "अपलोड हेतु क्लिक करें",
@@ -135,9 +122,7 @@
   },
   "groupInfo": {
     "title": "समूह जानकारी",
-    "plainTitle": "जानकारी",
     "notFound": "वार्तालाप नहीं मिला।",
-    "notGroup": "इस वार्तालाप की कोई समूह जानकारी नहीं।",
     "cancelEdit": "संपादन रद्द करें",
     "memberCount_one": "{{count}} सदस्य",
     "memberCount_other": "{{count}} सदस्य"

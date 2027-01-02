@@ -1,8 +1,4 @@
 {
-  "message": {
-    "add": "收藏",
-    "remove": "取消收藏"
-  },
   "menu": {
     "add": "收藏消息",
     "remove": "取消收藏"

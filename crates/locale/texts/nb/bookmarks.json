@@ -1,8 +1,4 @@
 {
-  "message": {
-    "add": "Bokmerke",
-    "remove": "Fjern bokmerke"
-  },
   "menu": {
     "add": "Bokmerk melding",
     "remove": "Fjern bokmerke"

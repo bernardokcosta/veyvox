@@ -186,7 +186,6 @@
     "title": "Archiviazione",
     "description": "Monitora l’uso del disco e pulisci i file orfani lasciati da contenuti eliminati o da avatar e banner sostituiti.",
     "loading": "Caricamento statistiche di archiviazione…",
-    "loadFailed": "Impossibile caricare le statistiche di archiviazione",
     "refresh": "Aggiorna statistiche",
     "overview": {
       "label": "Panoramica archiviazione",
@@ -230,8 +229,7 @@
       "errors_other": "{{count}} errori: {{first}}",
       "cleanedToast_one": "Pulito {{count}} file ({{size}})",
       "cleanedToast_many": "Puliti {{count}} file ({{size}})",
-      "cleanedToast_other": "Puliti {{count}} file ({{size}})",
-      "failed": "Pulizia non riuscita"
+      "cleanedToast_other": "Puliti {{count}} file ({{size}})"
     },
     "stale": {
       "label": "Caricamenti obsoleti",
@@ -242,8 +240,7 @@
       "sessionFiles_other": "{{count}} file di sessione ({{size}})",
       "cleanedToast_one": "Pulita {{count}} sessione di caricamento obsoleta ({{size}})",
       "cleanedToast_many": "Pulite {{count}} sessioni di caricamento obsolete ({{size}})",
-      "cleanedToast_other": "Pulite {{count}} sessioni di caricamento obsolete ({{size}})",
-      "failed": "Pulizia dei caricamenti obsoleti non riuscita"
+      "cleanedToast_other": "Pulite {{count}} sessioni di caricamento obsolete ({{size}})"
     },
     "media": {
       "label": "Conservazione contenuti multimediali",
@@ -256,8 +253,7 @@
       "files_other": "{{count}} file ({{size}})",
       "deletedToast_one": "Eliminato {{count}} file ({{size}})",
       "deletedToast_many": "Eliminati {{count}} file ({{size}})",
-      "deletedToast_other": "Eliminati {{count}} file ({{size}})",
-      "failed": "Pulizia dei contenuti multimediali non riuscita"
+      "deletedToast_other": "Eliminati {{count}} file ({{size}})"
     },
     "diskCleanup": {
       "label": "Pulizia automatica",
@@ -366,8 +362,6 @@
     },
     "description": "Cosa sta eseguendo questa istanza e come portarla avanti.",
     "loading": "Caricamento stato aggiornamenti…",
-    "loadFailed": "Impossibile caricare lo stato degli aggiornamenti.",
-    "copyFailed": "Impossibile copiare. Seleziona il comando e copialo manualmente.",
     "running": {
       "label": "In esecuzione",
       "commit": "commit {{commit}} · ",

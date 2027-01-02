@@ -1,6 +1,5 @@
 {
   "server": {
-    "windowTitle": "Veyvox — Kết nối",
     "welcomeTitle": "Chào mừng tới Veyvox",
     "welcomeSubtitle": "Kết nối tới máy chủ của bạn",
     "switchTitle": "Đổi máy chủ",
@@ -10,11 +9,9 @@
     "cancel": "Hủy",
     "connecting": "Đang kết nối…",
     "errorEmpty": "Nhập URL máy chủ",
-    "errorTimeout": "Kết nối hết thời gian. Kiểm tra URL và thử lại.",
     "errorUnreachable": "Không thể kết nối. Kiểm tra URL và thử lại.",
     "errorStatus": "Không thể kết nối. Máy chủ trả trạng thái {{status}}.",
     "errorNotVeyvox": "Địa chỉ đó không phải máy chủ Veyvox.",
-    "errorOther": "Không thể kết nối: {{message}}",
     "tooDifferentTitle": "Phiên bản của máy chủ và ứng dụng này quá khác nhau",
     "tooDifferent": "Hãy cập nhật ứng dụng hoặc nhờ quản trị viên cập nhật máy chủ.",
     "insecure": "Địa chỉ này dùng HTTP nên người khác trên đường truyền có thể đọc mọi thứ, kể cả mật khẩu của bạn. Chỉ dùng trong mạng bạn tin cậy.",
@@ -66,11 +63,7 @@
     "cut": "Cắt",
     "copy": "Sao chép",
     "paste": "Dán",
-    "selectAll": "Chọn tất cả",
-    "addToDictionary": "Thêm vào từ điển",
-    "noSuggestions": "Không có gợi ý chính tả",
-    "copyLink": "Sao chép liên kết",
-    "copyImage": "Sao chép hình ảnh"
+    "selectAll": "Chọn tất cả"
   },
   "shortcut": {
     "toggleMute": "Bật/tắt tắt tiếng",
@@ -82,7 +75,6 @@
   },
   "menu": {
     "about": "Về {{name}}",
-    "sourceAttribution": "AGPL-3.0-only · Nguồn: {{url}}",
     "hideApp": "Ẩn {{name}}",
     "hideOthers": "Ẩn cái khác",
     "showAll": "Hiện tất cả",
@@ -112,8 +104,6 @@
     "notificationRestart": "Nhấn để khởi động lại và cài bản {{version}}.",
     "notificationAvailable": "Có Veyvox {{version}}",
     "notificationDownload": "Nhấn để mở trang tải xuống.",
-    "unavailableBuild": "Trình cập nhật không khả dụng trong bản build này.",
-    "restartFailed": "App không thể khởi động lại để cài cập nhật.",
     "check": "Kiểm tra cập nhật…",
     "checkAfterFailure": "Kiểm tra cập nhật… (lần thử cuối thất bại)",
     "checking": "Đang kiểm tra cập nhật…",
@@ -121,8 +111,7 @@
     "ready": "Sẵn sàng cập nhật",
     "available": "Có cập nhật",
     "restartToInstall": "Khởi động lại để cài cập nhật",
-    "downloadVersion": "Tải Veyvox {{version}}…",
-    "download": "Tải cập nhật…"
+    "downloadVersion": "Tải Veyvox {{version}}…"
   },
   "tray": {
     "show": "Hiện Veyvox",
@@ -133,10 +122,6 @@
   },
   "badge": {
     "description": "Thông báo chưa đọc: {{count}}"
-  },
-  "profile": {
-    "closeOldApp": "{{name}} vẫn đang chạy. Hãy thoát hoàn toàn, kể cả ở khay hệ thống, rồi mở lại Veyvox. Khi đó tài khoản và cài đặt của bạn sẽ được chuyển sang.",
-    "removeOldApp": "Veyvox đã tiếp nhận tài khoản và cài đặt của bạn. Bạn có thể chuyển ứng dụng cũ vào Thùng rác: {{path}}"
   },
   "emoji": {
     "search": "Tìm kiếm",

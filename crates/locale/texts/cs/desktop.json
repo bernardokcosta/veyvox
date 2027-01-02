@@ -26,6 +26,10 @@
     },
     "restartNow": "Restartovat nyní",
     "download": "Stáhnout",
-    "later": "Později"
+    "later": "Později",
+    "opening": {
+      "installing": "Instaluje se {{version}}. Veyvox se znovu otevře sám.",
+      "skip": "Otevřít hned, aktualizovat později"
+    }
   }
 }

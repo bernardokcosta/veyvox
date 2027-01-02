@@ -1,8 +1,4 @@
 {
-  "message": {
-    "add": "Enregistrer",
-    "remove": "Retirer le signet"
-  },
   "menu": {
     "add": "Enregistrer le message",
     "remove": "Retirer le signet"

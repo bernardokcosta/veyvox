@@ -24,11 +24,11 @@ use veyvox_native::{
     resources::Resources,
     sounds::Sounds,
 };
-use veyvox_platform::{identity::Identity, looks::Looks};
+use veyvox_platform::{frame::let_fill_screen, identity::Identity, looks::Looks};
 use veyvox_ui::{
     Area, Autostart, Call, Detector, Field, GlobalKeys, Host, KeyPress, Keybind, Machine, Notice,
     Notices, Percent, Prepared, Push, Settings, Shown, Tastes, TextSpot, TitleBar, UpdateState,
-    UpdateWay, Wait, Wanted, Which, WindowOrder, WindowState,
+    UpdateWay, Wait, Wanted, Which, WindowOrder, WindowShape, WindowState,
 };
 
 use crate::{
@@ -67,6 +67,7 @@ impl Computer {
     pub(crate) fn set_window(&self, window: Arc<dyn Window>) {
         *self.theme.lock() = window.theme();
         self.ask_for_tastes();
+        let_fill_screen(&window);
         self.dialogs.belong_to(window);
     }
 
@@ -333,6 +334,13 @@ impl Host for Computer {
         if let Some(window) = self.window() {
             // A window that was full by itself stays as it is until somebody ends that here.
             window.set_fullscreen(is_full.then_some(Fullscreen::Borderless(None)));
+            // A window can already be as large as the screen: then nothing else says it.
+            self.system
+                .set_shape(match (is_full, window.is_maximized()) {
+                    (true, _) => WindowShape::Full,
+                    (false, true) => WindowShape::Maximized,
+                    (false, false) => WindowShape::Free,
+                });
         }
     }
 
@@ -417,6 +425,14 @@ impl Host for Computer {
 
     fn check_for_update(&self) {
         self.updater.look();
+    }
+
+    fn waits_for_update(&self) -> watch::Receiver<bool> {
+        self.updater.waits()
+    }
+
+    fn open_without_update(&self) {
+        self.updater.go_on();
     }
 
     fn install_update(&self) {

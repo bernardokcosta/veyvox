@@ -1,8 +1,4 @@
 {
-  "message": {
-    "add": "Guardar",
-    "remove": "Quitar marcador"
-  },
   "menu": {
     "add": "Guardar mensaje",
     "remove": "Quitar marcador"

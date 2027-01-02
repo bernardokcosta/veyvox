@@ -1,7 +1,5 @@
 {
   "feedback": {
-    "micDeniedListener": "Microfoontoegang geweigerd. Je bent als luisteraar gejoind — tik “Microfoon toestaan” om toegang te geven.",
-    "micRestoreFailed": "Microfoon kon niet worden hersteld",
     "micPermissionRevoked": "Microfoontoestemming ingetrokken",
     "micDisconnectedDefault": "Microfoon losgekoppeld — overgeschakeld naar systeemstandaard",
     "micDisconnected": "Microfoon losgekoppeld",
@@ -11,252 +9,6 @@
     "cameraDisconnected": "Camera losgekoppeld",
     "joinedOtherSession": "Voice verbroken — deelgenomen vanaf een andere sessie",
     "outputDisconnectedDefault": "Luidspreker losgekoppeld — overgeschakeld naar systeemstandaard"
-  },
-  "juno": {
-    "pizza": {
-      "title": "Gekke pizza",
-      "rules": "Kan op elke kleur of elk getal worden gespeeld zonder de kleur te veranderen. Loot voor elke hand met gelijke kansen een getal van 1 tot 5 en neemt zoveel kaarten weg, of minder zodat er minstens één overblijft. Elke kaart gaat met gelijke kansen naar een willekeurige andere speler; je kunt in totaal meer dan vijf ontvangen. De uitwisseling duurt 5 seconden; verplaatste kaarten behouden hun bloem, ook als ze worden gespeeld.",
-      "resolving": "De gekke pizza schudt de handen door elkaar…",
-      "floured": "Met bloem bestoven"
-    },
-    "monarch": {
-      "title": "Vorst",
-      "rules": "Mag op elke kleur of waarde worden gespeeld zonder de actieve kleur te wijzigen. Verplicht je een andere speler te kiezen om je hele hand mee te ruilen. Als laatste kaart win je direct zonder ruil.",
-      "chooseTarget": "Koninklijk Decreet",
-      "chooseSubtitle": "Kies een speler om je hele hand mee te ruilen",
-      "swapWith": "Ruil hand met {{name}}",
-      "swapped": "{{actor}} heeft de hand geruild met {{target}}!",
-      "banner": "De Monarchie Begint!"
-    },
-    "zika": {
-      "title": "Zika",
-      "rules": "Mag op elke kleur of waarde worden gespeeld zonder de actieve kleur te wijzigen. Verwijdert alle actie- en speciale kaarten uit de hand van de volgende speler (+2, Keer om, Sla over, Joker, +4 en zeldzame kaarten) en vervangt elk door een willekeurige cijferkaart uit de stapel met behoud van handgrootte. Als laatste kaart win je direct.",
-      "banner": "ZIKA!",
-      "swappedOne": "{{target}} is geraakt door Zika! 1 speciale kaart vervangen door een normale kaart.",
-      "swapped": "{{target}} is geraakt door Zika! {{amount}} speciale kaarten vervangen door normale kaarten.",
-      "escaped": "{{target}} ontweek Zika! Had alleen maar normale kaarten.",
-      "showcaseTitle": "Je hand is geraakt door Zika!",
-      "showcaseSubtitle": "Speciale kaarten vervangen door willekeurige cijferkaarten"
-    },
-    "galinhauves": {
-      "title": "Galinhauves",
-      "rules": "Mag op elke kleur of elk cijfer worden gespeeld zonder de actieve kleur te veranderen. De kip vliegt over de hand van de volgende speler en bedekt 1 tot 4 willekeurige kaarten met ei. Je kunt ze blind spelen: klopt de kaart, dan gaat hij met een lichte vlek naar het midden; zo niet, dan wordt hij zichtbaar met een lichte vlek en trek je 2 kaarten. Als laatste kaart win je direct.",
-      "banner": "GALINHAUVES!",
-      "eggedOne": "{{target}} kreeg een ei! 1 kaart is bedekt met ei.",
-      "egged": "{{target}} kreeg eieren! {{amount}} kaarten zijn bedekt met ei.",
-      "escaped": "{{target}} had alle kaarten al bedekt met ei!",
-      "coveredCard": "Met ei bedekte kaart",
-      "stainedCard": "met eivlek",
-      "missBanner": "Ei gebroken!",
-      "miss": "{{name}} gokte verkeerd in het donker en trekt {{amount}} kaarten!"
-    },
-    "intoxicated": {
-      "title": "Bedwelmd",
-      "instruction": "Deze beurt bedwelmd: 50% kans op een verkeerde kaart of jokerkleur.",
-      "affected": "{{name}} is bedwelmd.",
-      "miss": "{{name}} speelde verkeerd en pakte {{amount}}. De kaarten blijven in de hand.",
-      "colorChanged": "{{name}} koos bedwelmd een andere kleur.",
-      "rules": "Een zeldzame kaart die op elke kleur of elk symbool mag zonder de kleur te veranderen. De volgende speler is één beurt bedwelmd: een gewone kaart mislukt met 50% kans, beide kaarten blijven in de hand, de speler pakt er twee en past. Een joker kiest in plaats daarvan met 50% kans een van de drie andere kleuren, zonder die extra straf. Het effect eindigt na de beurt."
-    },
-    "guide": {
-      "subtitle": "Leer de tafel, lees de kaarten, doe je zet.",
-      "contents": "Inhoud van de gids",
-      "sections": {
-        "start": "Beginnen",
-        "turn": "Jouw beurt",
-        "special": "Actiekaarten",
-        "juno": "JUNO roepen",
-        "memory": "Speciale kaarten",
-        "score": "Resultaten en XP",
-        "table": "Rond de tafel"
-      },
-      "start": {
-        "goal": "Raak als eerste al je kaarten kwijt.",
-        "deal": "Iedereen begint met zeven kaarten. Er zijn vier kleuren; het klassieke deck heeft 108 kaarten. De eerste open kaart is een nummer en het spel gaat met de klok mee.",
-        "setup": "Juno heeft twee tot zes plaatsen in een ruimtespraakkanaal. De host maakt de tafel en start de ronde zodra spelers zijn gejoind."
-      },
-      "turn": {
-        "match": "Match de actieve kleur of het nummer of symbool van de laatste kaart. Een toegestane wild is een andere manier. Deze voorbeelden passen allemaal op een blauwe 5:",
-        "draw": "Je mag één kaart pakken, niet blijven pakken tot iets past. Past de nieuwe kaart, speel die kaart of pas; na pakken mag je geen andere handkaart spelen. Past hij niet, eindigt je beurt automatisch. Je kunt niet zomaar passen vóór je een speelbare kaart pakt.",
-        "clock": "Je hebt {{seconds}} seconden voor de hele beurt, inclusief de keuze na pakken. Bij tijdgebrek pak je één en pas je; pakte je al, dan pas je alleen. JUNO roepen start de klok niet opnieuw. De geheugenvloek heeft een andere timeoutstraf."
-      },
-      "examples": {
-        "top": "Blauwe 5 · laatste kaart",
-        "color": "Blauwe 9 · zelfde kleur",
-        "number": "Rode 5 · zelfde nummer",
-        "wild": "Wild · kies een kleur"
-      },
-      "effects": {
-        "skip": "De volgende speler slaat een beurt over. Met twee spelers speel je opnieuw.",
-        "reverse": "Draai de speelrichting om. Met twee spelers slaat dit je tegenstander over, dus speel je opnieuw.",
-        "draw2": "De volgende speler pakt twee kaarten en slaat een beurt over. Hij kan niet met een andere pakkaart antwoorden.",
-        "wild": "Speel over elke kleur of elk symbool en kies de volgende actieve kleur.",
-        "draw4": "Kies een kleur; de volgende speler pakt vier en slaat een beurt over. Je mag dit alleen spelen als je geen kaart van de actieve kleur hebt, ook al zou een ander nummer of symbool passen.",
-        "limits": "Geen stapelen en geen +4-uitdagingen. Is je laatste kaart +2 of +4, dan geldt de pakstraf nog vóór de eindstand wordt berekend."
-      },
-      "announce": "Druk met twee kaarten op het JUNO-logo voordat je naar één gaat. Dit is een knop, geen spraakherkenning. Te laat roepen herstelt een gemiste aankondiging niet, en kaarten pakken wist je eerdere roep.",
-      "reporting": {
-        "unknown": "Dit hangt van de tafel af: nieuwere hosts gebruiken spelersrapporten, oudere de automatische straf hieronder. De geldende regel wordt bevestigd als een tafel beschikbaar is.",
-        "detail": "Het eerste geldige rapport laat de beschuldigde twee pakken zonder de huidige beurt of klok te wijzigen. Je kunt buiten je eigen beurt rapporteren, maar niet jezelf. Toeschouwers kunnen niet rapporteren. Het venster sluit na tien seconden, als de beschuldigde kaarten pakt of vertrekt, of als de ronde eindigt. Een winst wordt nooit via rapport heropend."
-      },
-      "memory": {
-        "intro": "Een uitgebreid deck voegt precies één zeldzame Alzheimer-kaart aan de klassieke 108 toe. Speel hem over elke kaart: hij houdt de actieve kleur en laat de volgende speler in de huidige richting blind spelen. Alleen diens hand, middelste kaart en actieve kleur zijn verborgen.",
-        "play": "Kies een van je verborgen kaarten zonder preview. Een legale match of toegestane wild heft de vloek op en past het normale effect van die kaart toe. Een blinde wild houdt de geërfde kleur zonder kleurkiezer; de +4-beperking blijft gelden.",
-        "miss": "Een verkeerde keuze houdt de geprobeerde kaart verborgen in je hand, pakt twee, heft de vloek op en past één keer. Tijd op betekent ook twee pakken, vloek opheffen en passen.",
-        "limits": "Je kunt niet pakken of passen om de blinde poging te ontwijken. Rapporten genezen de vloek niet. Is de geheugenkaart je laatste kaart, dan win je zonder een andere speler vervloekt achter te laten.",
-        "inactive": "Niet actief in deze ronde: zijn klassieke deck bevat de zeldzame geheugenkaart niet.",
-        "lobby": "De zeldzame kaart staat alleen aan als de clients van alle mensen hem ondersteunen. Een tafel met gemengde versies gebruikt misschien het klassieke deck; zijn deck staat vast voor die ronde."
-      },
-      "score": {
-        "ranking": "De eerste lege hand wint. De overige spelers die de ronde afmaken, worden gerangschikt op resterende kaarten, inclusief eventuele pakstraf voor de laatste kaart.",
-        "award": "XP toegekend",
-        "ties": "Gelijkstanden delen plaats en XP: twee spelers gedeeld tweede krijgen allebei 80 XP als basis, en de volgende plaats is vierde. Alleen voltooide rondes zonder bots met winnaar tellen; alleen de winnaar krijgt een winst. Vroeg vertrekken geeft geen plaats of XP.",
-        "practice": "Een ronde met een bot blijft oefening, ook als de bot later vertrekt: geen XP, winst of gerankte rondes. XP hoort bij deze ruimte en verbindt zijn spraakkanalen, niet andere ruimtes.",
-        "pending": "Terwijl resultaten worden opgeslagen is XP nog in behandeling, niet al verdiend. Een nieuwe tafel komt beschikbaar zodra dit resultaat is verwerkt."
-      },
-      "table": {
-        "seats": "Een lopende ronde kan worden bekeken, maar nieuwe spelers kunnen halverwege niet aanschuiven. Na het resultaat opent de host een nieuwe lobby; iedereen joint expliciet die nieuwe tafel.",
-        "leave": "Het spel verlaten geeft je plaats vrij en legt kaarten terug op de stapel, maar verbreekt je niet zelf van voice. Terug naar het mozaïek verbergt alleen de tafel: dat verlaat het spel niet. Met minder dan twee spelers eindigt de ronde zonder winnaar.",
-        "deck": "Als de pakstapel op is, worden aflegkaarten teruggeschud behalve de bovenste. Een straf pakt alleen beschikbare kaarten als het volledige aantal niet kan worden gegeven. Is er in een volle cyclus geen beschikbaar pakken noch legale zet, dan eindigt de ronde in gelijkspel, zonder XP.",
-        "connection": "Een korte voicereconnect houdt je plaats alleen zolang de bestaande reconnectrespijt geldig blijft. Live tafels zijn tijdelijk: de server herstarten beëindigt ze.",
-        "expiry": "Een ronde verloopt ook na twee uur, zonder winnaar of XP. Rondes die eindigen omdat spelers vertrekken of er geen zetten zijn geven ook geen XP."
-      }
-    },
-    "settings": {
-      "title": "Juno-instellingen",
-      "languageGroup": "Taal",
-      "language": "Speltaal",
-      "automatic": "Automatisch (Veyvox)",
-      "automaticDubbing": "Automatisch (Veyvox)",
-      "dubbing": "Nasynchronisatie en kaarttekst",
-      "brazilianPortuguese": "Portugees (Brazilië)",
-      "audioGroup": "Audio",
-      "effects": "Geluidseffecten",
-      "music": "Achtergrondmuziek",
-      "autoplayBlocked": "De browser pauzeerde de muziek. Druk op afspelen om hem aan te zetten.",
-      "musicFailed": "Muziek kon niet afspelen. Je kunt het opnieuw proberen.",
-      "playMusic": "Muziek afspelen"
-    },
-    "memory": {
-      "title": "Vaag geheugen",
-      "hiddenCard": "Verborgen kaart {{number}}",
-      "hiddenPile": "Verborgen laatste kaart",
-      "instruction": "Speel blind. Een misser pakt twee en past.",
-      "affected": "{{name}} is door de geheugenvloek getroffen.",
-      "miss": "{{name}} deed een ongeldige blinde poging en pakte {{amount}}.",
-      "rules": "Eén zeldzame Alzheimer-kaart houdt de huidige kleur en verbergt hand en kleur van de volgende speler. Speel één kaart blind: een juiste kleur of legale wild heft de vloek op; een misser houdt die kaart in je hand, pakt twee en past. Je kunt niet pakken of passen om te ontsnappen; tijd op pakt ook twee. Een blinde wild houdt de huidige kleur. Het effect eindigt als de ronde of deelname van de getroffen speler eindigt."
-    },
-    "addBot": "Computerspeler toevoegen",
-    "removeBot": "Computerspeler {{name}} verwijderen",
-    "botName": "Juno-bot {{number}}",
-    "practice": "Oefenen",
-    "practiceHint": "Rondes met computerspelers zijn oefening: geen XP, winst of gerankte rondes.",
-    "nextTurn": "Volgende speler",
-    "turnTime": "Tijd over in deze beurt",
-    "announcedBy": "{{name}} riep JUNO!",
-    "report": "Rapporteren",
-    "reportPlayer": "{{name}} rapporteren voor gemiste JUNO",
-    "reportTime": "{{seconds}} seconden over om te rapporteren",
-    "reportConfirmed": "{{reporter}} rapporteerde {{target}} voor gemiste JUNO: +{{amount}}.",
-    "legacyJunoRules": "Druk met twee kaarten op de JUNO-knop voordat je naar één gaat; anders pak je twee.",
-    "reportRules": "Druk met twee kaarten op JUNO voordat je naar één gaat. Vergeet je het, dan kan een andere speler aan tafel je binnen 10 seconden rapporteren voor twee kaarten. Zonder rapport geen straf. Het spel gaat door; kaarten pakken, vertrekken of het ronde-einde sluit het venster. Computers rapporteren nooit automatisch.",
-    "rankingTitle": "Ruimteranking",
-    "spaceRanking": "Ranglijst · {{space}}",
-    "roundResults": "Ronde-resultaten",
-    "victory": "Overwinning!",
-    "xpEarned": "+{{xp}} XP verdiend",
-    "totalXp": "Totaal XP",
-    "rank": "Plaats",
-    "noRank": "Nog niet gerankt",
-    "yourStats": "Je voortgang",
-    "winsLabel": "Winsten",
-    "roundsLabel": "Rondes",
-    "wins_one": "{{count}} winst",
-    "wins_other": "{{count}} winsten",
-    "rounds_one": "{{count}} ronde",
-    "rounds_other": "{{count}} rondes",
-    "emptyRanking": "Nog geen voltooide rondes. Speel de eerste ronde om de ranking van deze ruimte te starten.",
-    "creditPending": "XP van deze ronde opslaan. Wacht voordat je een nieuwe lobby opent.",
-    "abandoned": "Ronde verlaten",
-    "unranked": "Geen XP deze ronde",
-    "rankingUnavailable": "De server van deze ruimte ondersteunt Juno-ranking nog niet.",
-    "backToGame": "Terug naar tafel",
-    "previousPage": "Vorige pagina",
-    "nextPage": "Volgende pagina",
-    "scoreHint": "Juno-XP hoort bij deze ruimte, over al zijn spraakkanalen.",
-    "scoreRules": "1e: 120 XP · 2e: 80 XP · 3e: 40 XP · 4e: 20 XP · 5e: 10 XP · 6e: 5 XP als basis plus kleine bonussen. Gelijkstanden delen plaats en XP. Alleen voltooide rondes met winnaar tellen; vroeg vertrekken geeft geen XP.",
-    "chooseGame": "Kies een spel om met de mensen in je gesprek te spelen.",
-    "name": "Juno",
-    "games": "Spellen",
-    "open": "Juno openen",
-    "tagline": "Een beetje vriendelijke rivaliteit",
-    "invitation": "Je volgende ronde begint hier",
-    "description": "Match kleuren, keer tafels om en raak als eerste je hand kwijt. Een origineel kaartspel voor 2–6 mensen in dit spraakkanaal.",
-    "create": "Een tafel aanmaken",
-    "lobbyTitle": "Schuif aan",
-    "lobbyHint": "Iedereen in het gesprek kan joinen. De host start als de tafel klaar is.",
-    "join": "Aan tafel gaan",
-    "leave": "Spel verlaten",
-    "leaveConfirm": "Dit spel verlaten? Je plaats en hand worden vrijgegeven. Je blijft in het gesprek.",
-    "start": "Ronde starten",
-    "rematch": "Een nieuwe lobby openen",
-    "waitingHost": "Wachten tot de host start…",
-    "seats": "{{occupied}} / {{max}} plaatsen",
-    "emptySeat": "Plaats vrij",
-    "full": "Tafel vol",
-    "host": "Host",
-    "ready": "Klaar",
-    "you": "(jij)",
-    "players": "Spelers",
-    "inProgress": "Ronde bezig",
-    "mosaic": "Terug naar mozaïek",
-    "reconnecting": "Opnieuw verbinden met het gesprek. Je plaats blijft tijdens de voicereconnectrespijt behouden.",
-    "yourTurn": "Jouw beurt",
-    "theirTurn": "Beurt van {{name}}",
-    "yourHand": "Je hand",
-    "playHint": "Kies een gemarkeerde kaart of pak er een",
-    "waitHint": "Plan je volgende zet",
-    "drawnHint": "Speel de kaart die je net pakte of pas",
-    "draw": "Eén pakken",
-    "pass": "Passen",
-    "drawPile": "Pakstapel",
-    "discardPile": "Laatste kaart",
-    "playCard": "{{card}} spelen",
-    "card": "{{color}} {{face}}",
-    "chooseColor": "Kies de volgende kleur",
-    "sayJuno": "Zeg Juno voor je speelt",
-    "missedJuno": "Geen Juno-roep: straf van twee kaarten.",
-    "lastPlay": "{{name}} speelde {{card}}.",
-    "activeColor": "Kleur: {{color}}",
-    "clockwise": "Met de klok mee",
-    "counterclockwise": "Tegen de klok in",
-    "spectating": "Je kijkt mee. Join de volgende lobby om te spelen.",
-    "winner": "{{name}} wint!",
-    "finished": "Ronde afgelopen",
-    "results": {
-      "playersLeft": "Te weinig spelers om door te gaan. Deze ronde geen winnaar.",
-      "stalemate": "Er kunnen geen kaarten worden gepakt of gespeeld. Deze ronde is gelijkspel.",
-      "expired": "Deze tafel bereikte de limiet van twee uur. Open een nieuwe lobby."
-    },
-    "cardCount_one": "{{count}} kaart",
-    "cardCount_other": "{{count}} kaarten",
-    "colors": {
-      "coral": "Rood",
-      "amber": "Geel",
-      "mint": "Groen",
-      "sky": "Blauw"
-    },
-    "faces": {
-      "skip": "Overslaan",
-      "reverse": "Omkeren",
-      "draw2": "Twee pakken",
-      "wild": "Joker",
-      "draw4": "Wild +4",
-      "memory": "Alzheimer"
-    },
-    "rules": "Hoe te spelen",
-    "rulesText": "Elke speler krijgt 7 kaarten. Match de kleur of het symbool van de laatste kaart, of speel een wild en kies een kleur. Maak je hand leeg om te winnen.\nOverslaan slaat de volgende speler over; omkeren verandert de richting (met twee spelers slaat het over). +2 en +4 laten de volgende speler direct kaarten pakken en slaan zijn beurt over. Niet stapelen. +4 alleen als je geen kaart van de actieve kleur hebt; geen uitdagingen.\nEén pakken: speel alleen die nieuwe kaart als hij past, of pas. Een onspeelbaar pakken past automatisch.\nJe hebt 45 seconden per beurt. Tijd op pakt één en past; na pakken past het alleen. Als iemand vertrekt gaan zijn kaarten terug naar het deck; minder dan twee spelers beëindigt de ronde zonder winnaar. Een korte voicereconnect houdt je plaats. De server herstarten beëindigt spellen.",
-    "comingSoon": "Binnenkort"
   },
   "soundboard": {
     "title": "Soundboard",
@@ -389,8 +141,7 @@
       "microphone": "Microfoon",
       "camera": "Camera",
       "screen": "Scherm",
-      "screenAudio": "Schermaudio",
-      "unknown": "Onbekend"
+      "screenAudio": "Schermaudio"
     },
     "remoteParticipant": "Extern",
     "acceleration": {
@@ -413,16 +164,6 @@
     }
   },
   "screenPicker": {
-    "borderless": {
-      "deniedUser": "Toestemming om zonder Windows-opnamerand te delen is geweigerd. Delen geblokkeerd.",
-      "deniedSystem": "Windows of een beheerder blokkeerde randloos opnemen. Sta toegang toe voordat je opnieuw probeert.",
-      "notDeclared": "Deze desktopinstallatie kan geen randloze opname aanvragen. Update of repareer de desktopapp.",
-      "unsupported": "Deze desktopapp of Windows-versie kan geen randloze SDR-opname garanderen. Update voor delen met Forceer SDR.",
-      "cancelled": "De aanvraag voor randloze opname is geannuleerd. Er is geen stream gestart.",
-      "timeout": "Windows rondde het toestemmingsverzoek niet op tijd af. Er is geen stream gestart.",
-      "failed": "Randloze opnametoestemming kon niet worden bevestigd. Delen blijft geblokkeerd.",
-      "requestAgain": "Opnieuw toestemming vragen"
-    },
     "title": "Je scherm delen",
     "tabs": {
       "screens": "Schermen",
@@ -440,13 +181,10 @@
     "choose": "Kiezen",
     "chooseAgain": "Iets anders kiezen",
     "preview": "Voorbeeld",
-    "audioNeedsRepick": "De systeemgeluidsinstelling geldt zodra je opnieuw kiest.",
     "cancelled": "Niets gekozen.",
     "unsupported": "Deze browser kan je scherm niet delen.",
     "unsupportedAndroid": "Scherm delen op Android vereist Android 10 of nieuwer en een bijgewerkte Veyvox-app via HTTPS.",
     "captureFailed": "De opname kon niet worden gestart.",
-    "startFailed": "De stream kon niet worden gestart.",
-    "audioCaptureFailed": "De opname met systeemgeluid kon niet worden gestart. Zet systeemgeluid uit als je systeem het niet ondersteunt.",
     "start": "Stream starten",
     "subtitle": "Kies wat je wilt delen en begin. De kwaliteit past zich vanzelf aan.",
     "stageIdle": "Nog niets geselecteerd",
@@ -454,8 +192,7 @@
     "permissionHintMac": "macOS blokkeert schermopname tot Veyvox schermopnamerechten heeft. Geef ze in Systeeminstellingen → Privacy en beveiliging → Schermopname en probeer opnieuw.",
     "retrySources": "Opnieuw proberen",
     "kind": {
-      "monitor": "Scherm",
-      "window": "Venster"
+      "monitor": "Scherm"
     }
   },
   "streamSettings": {
@@ -509,7 +246,6 @@
     "softwareH264Fallback": "Hardware-H264-codering niet beschikbaar. Software-OpenH264 is in gebruik; VP9 presteert misschien beter."
   },
   "stream": {
-    "sharingYourScreen": "Je deelt je scherm",
     "quality": "Streamkwaliteit",
     "qualityValue": "{{height}}p {{fps}}fps",
     "volume": "Streamvolume",
@@ -534,18 +270,15 @@
     "publisherNetwork": "Het netwerk van de streamer is instabiel",
     "publisherCpu": "De computer van de streamer kan video niet snel genoeg coderen",
     "viewerNetwork": "Je verbinding is instabiel",
-    "reconnecting": "Verbinding verloren — opnieuw verbinden…",
-    "unknown": "De verbinding is instabiel; de getroffen kant kon niet worden bepaald"
+    "reconnecting": "Verbinding verloren — opnieuw verbinden…"
   },
   "voiceDiagnostics": {
     "selfNetwork": "Je verbinding is instabiel",
-    "participantNetwork": "{{name}} heeft een instabiele verbinding",
     "reconnecting": "Verbinding met de voiceserver onderbroken — opnieuw verbinden…"
   },
   "channelDuration": "Kanaal actief gedurende {{duration}}",
   "controls": {
     "hideNonVideo": "Deelnemers zonder video verbergen",
-    "showNonVideo": "Deelnemers zonder video tonen",
     "spaceMutedSelfMuted": "In ruimte gedempt (zelf gedempt)",
     "unmuteShortcut": "Dempen opheffen (M)",
     "muteShortcut": "Dempen (M)",
@@ -584,11 +317,6 @@
   "camera": {
     "front": "Voorkant",
     "rear": "Achterkant",
-    "auto": "Auto",
-    "autoSystemDefault": "Auto (systeemstandaard)",
-    "selected": "Geselecteerde camera",
-    "fallbackName": "Camera {{index}}",
-    "select": "Camera selecteren",
     "switch": "Camera wisselen",
     "turnOn": "Camera aanzetten",
     "turnOff": "Camera uitzetten"
@@ -597,14 +325,12 @@
     "peopleInVoice_one": "{{count}} persoon in voice",
     "peopleInVoice_other": "{{count}} mensen in voice",
     "switchNotice": "Je verlaat <current>{{current}}</current> en joint <target>{{target}}</target>",
-    "checkingCamera": "Camera controleren…",
     "tapToPreview": "Tik om camera te bekijken",
     "cameraDenied": "Cameratoestemming geweigerd.",
     "stopPreview": "Preview stoppen",
     "enablePreview": "Camerapreview inschakelen",
     "previewError": {
       "inUse": "Camera is in gebruik door een andere applicatie.",
-      "unavailable": "Geselecteerde camera is niet beschikbaar.",
       "notFound": "Geen camera gedetecteerd.",
       "failed": "Camerapreview kon niet worden gestart."
     },
@@ -637,8 +363,6 @@
     "notFound": "Geen microfoon gedetecteerd. Je bent als luisteraar gejoind."
   },
   "micRetry": {
-    "stillDenied": "Microfoontoegang is nog steeds geweigerd. Sta hem toe voor deze site in je browser- of apparaatinstellingen.",
-    "notFound": "Geen microfoon gedetecteerd.",
     "failed": "Kon geen toegang tot de microfoon krijgen."
   },
   "history": {

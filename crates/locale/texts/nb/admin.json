@@ -182,7 +182,6 @@
     "title": "Lagring",
     "description": "Følg diskbruk og rydd foreldreløse filer fra slettet innhold eller erstattede avatarer og bannere.",
     "loading": "Laster lagringsstatistikk…",
-    "loadFailed": "Kunne ikke laste lagringsstatistikk",
     "refresh": "Oppdater statistikk",
     "overview": {
       "label": "Lagringsoversikt",
@@ -221,8 +220,7 @@
       "errors_one": "{{count}} feil: {{first}}",
       "errors_other": "{{count}} feil: {{first}}",
       "cleanedToast_one": "Ryddet {{count}} fil ({{size}})",
-      "cleanedToast_other": "Ryddet {{count}} filer ({{size}})",
-      "failed": "Opprydding mislyktes"
+      "cleanedToast_other": "Ryddet {{count}} filer ({{size}})"
     },
     "stale": {
       "label": "Gamle opplastinger",
@@ -231,8 +229,7 @@
       "sessionFiles_one": "{{count}} sesjonsfil ({{size}})",
       "sessionFiles_other": "{{count}} sesjonsfiler ({{size}})",
       "cleanedToast_one": "Ryddet {{count}} gammel opplastingssesjon ({{size}})",
-      "cleanedToast_other": "Ryddet {{count}} gamle opplastingssesjoner ({{size}})",
-      "failed": "Opprydding av gamle opplastinger mislyktes"
+      "cleanedToast_other": "Ryddet {{count}} gamle opplastingssesjoner ({{size}})"
     },
     "media": {
       "label": "Medielagring",
@@ -243,8 +240,7 @@
       "files_one": "{{count}} fil ({{size}})",
       "files_other": "{{count}} filer ({{size}})",
       "deletedToast_one": "Slettet {{count}} fil ({{size}})",
-      "deletedToast_other": "Slettet {{count}} filer ({{size}})",
-      "failed": "Medieopprydding mislyktes"
+      "deletedToast_other": "Slettet {{count}} filer ({{size}})"
     },
     "diskCleanup": {
       "label": "Automatisk opprydding",
@@ -352,8 +348,6 @@
     },
     "description": "Hvilken versjon som kjører på denne instansen og hvordan du oppdaterer den.",
     "loading": "Laster oppdateringsstatus…",
-    "loadFailed": "Kunne ikke laste oppdateringsstatus.",
-    "copyFailed": "Kunne ikke kopiere. Marker kommandoen og kopier manuelt.",
     "running": {
       "label": "Kjører",
       "commit": "commit {{commit}} · ",

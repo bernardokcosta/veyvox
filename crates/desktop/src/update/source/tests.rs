@@ -47,6 +47,25 @@ impl Visit {
     }
 }
 
+#[tokio::test]
+async fn a_feed_tells_of_the_newest_version_wherever_it_is() {
+    let visit = Visit::begin().await;
+    let link = |version: &str| {
+        format!(r#"<link href="https://example.com/a/b/releases/tag/v{version}"/>"#)
+    };
+    let text = ["1.19.0-beta-9", "1.19.0-beta-10", "1.18.7", "nonsense"].map(link);
+    visit
+        .shop
+        .put("feed", Answer::File(text.concat().into_bytes()));
+    let feed = visit.shop.address.join("feed").unwrap();
+
+    let newest = visit.source.newest(feed.clone()).await.unwrap();
+    assert_eq!(newest, Some("1.19.0-beta-10".parse().unwrap()));
+
+    visit.shop.put("feed", Answer::File(b"nothing".to_vec()));
+    assert_eq!(visit.source.newest(feed).await.unwrap(), None);
+}
+
 /// Large enough to come in several pieces.
 fn content() -> Vec<u8> {
     (0..300_000_u32).map(|it| it.to_le_bytes()[0]).collect()

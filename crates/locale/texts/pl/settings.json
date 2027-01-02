@@ -185,7 +185,6 @@
       "terms": "Warunki i prywatność"
     },
     "logOut": "Wyloguj",
-    "backToMenu": "Wróć do menu ustawień",
     "more": "Więcej"
   },
   "appearance": {
@@ -197,7 +196,6 @@
       "sectionTitle": "Dostosowanie profilu",
       "avatar": {
         "label": "Awatar",
-        "alt": "Twój awatar",
         "change": "Zmień awatar",
         "uploadFailed": "Nie udało się przesłać awatara",
         "cropTitle": "Przytnij awatar"
@@ -249,7 +247,6 @@
       "tooShort": "Nowe hasło musi mieć co najmniej {{min}} znaków",
       "mismatch": "Hasła nie zgadzają się",
       "changed": "Zmieniono hasło",
-      "changeFailed": "Nie udało się zmienić hasła",
       "submit": "Zmień hasło",
       "submitting": "Zmienianie…"
     },
@@ -258,8 +255,7 @@
       "deleteButton": "Usuń konto"
     },
     "save": {
-      "updated": "Zaktualizowano profil",
-      "failed": "Nie udało się zaktualizować profilu"
+      "updated": "Zaktualizowano profil"
     },
     "deletion": {
       "title": "Usuń konto",
@@ -288,13 +284,7 @@
         "deleting": "Usuwanie…"
       },
       "complete": {
-        "title": "Usunięto konto",
-        "redirecting": "Przekierowanie do logowania…"
-      },
-      "errors": {
-        "usernameMismatch": "Nazwa użytkownika nie zgadza się",
-        "spacesFailed": "Nie udało się przetworzyć przestrzeni",
-        "deleteFailed": "Nie udało się usunąć konta"
+        "title": "Usunięto konto"
       }
     }
   },
@@ -437,7 +427,6 @@
       }
     },
     "updates": {
-      "appName": "Veyvox Desktop",
       "versionLabel": "Wersja {{version}}",
       "checking": "Sprawdzanie aktualizacji…",
       "checkingShort": "Sprawdzanie…",
@@ -591,8 +580,7 @@
       "change": "Zmień awatar",
       "remove": "Usuń awatar",
       "cropTitle": "Przytnij awatar bota",
-      "uploadFailed": "Nie udało się przesłać awatara",
-      "notImage": "Wybierz plik obrazu"
+      "uploadFailed": "Nie udało się przesłać awatara"
     },
     "spaces": {
       "title": "Dodaj do przestrzeni",

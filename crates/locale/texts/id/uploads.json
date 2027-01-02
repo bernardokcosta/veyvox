@@ -1,18 +1,9 @@
 {
   "failure": {
-    "notAuthenticated": "Tidak terautentikasi untuk instans ini",
-    "invalidResponse": "Tidak dapat mengurai respons unggahan",
     "uploadError": "Galat unggah",
     "downloadError": "Galat unduh",
     "fileUnavailable": "Berkas tidak lagi tersedia — buang dan unggah ulang",
-    "noDestination": "Tidak ada handle tujuan — tidak dapat lanjut",
-    "destinationMissing": "Handle tujuan hilang",
-    "permissionDenied": "Izin ditolak",
-    "lostDownload": "Unduhan tidak dapat dilanjut — byte hilang. Mulai unduhan dari awal.",
-    "uploadHandleMissing": "Handle berkas hilang — buang dan unggah ulang",
-    "downloadHandleMissing": "Handle tujuan hilang — mulai unduhan dari awal",
-    "downloadFailed": "Unduhan gagal: {{status}}",
-    "resumeFailed": "Lanjutan gagal: {{status}}"
+    "permissionDenied": "Izin ditolak"
   },
   "transfers": {
     "title": "Transfer",

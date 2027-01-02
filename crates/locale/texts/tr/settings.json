@@ -185,7 +185,6 @@
       "terms": "Koşullar ve gizlilik"
     },
     "logOut": "Çıkış yap",
-    "backToMenu": "Ayar menüsüne dön",
     "more": "Daha fazla"
   },
   "appearance": {
@@ -197,7 +196,6 @@
       "sectionTitle": "Profil kişiselleştirme",
       "avatar": {
         "label": "Avatar",
-        "alt": "Avatarın",
         "change": "Avatarı değiştir",
         "uploadFailed": "Avatar yüklenemedi",
         "cropTitle": "Avatarı kırp"
@@ -249,7 +247,6 @@
       "tooShort": "Yeni parola en az {{min}} karakter olmalı",
       "mismatch": "Parolalar eşleşmiyor",
       "changed": "Parola değiştirildi",
-      "changeFailed": "Parola değiştirilemedi",
       "submit": "Parolayı değiştir",
       "submitting": "Değiştiriliyor…"
     },
@@ -258,8 +255,7 @@
       "deleteButton": "Hesabı sil"
     },
     "save": {
-      "updated": "Profil güncellendi",
-      "failed": "Profil güncellenemedi"
+      "updated": "Profil güncellendi"
     },
     "deletion": {
       "title": "Hesabı sil",
@@ -286,13 +282,7 @@
         "deleting": "Siliniyor…"
       },
       "complete": {
-        "title": "Hesap silindi",
-        "redirecting": "Girişe yönlendiriliyor…"
-      },
-      "errors": {
-        "usernameMismatch": "Kullanıcı adı eşleşmiyor",
-        "spacesFailed": "Alanlar işlenemedi",
-        "deleteFailed": "Hesap silinemedi"
+        "title": "Hesap silindi"
       }
     }
   },
@@ -435,7 +425,6 @@
       }
     },
     "updates": {
-      "appName": "Veyvox Desktop",
       "versionLabel": "Sürüm {{version}}",
       "checking": "Güncellemeler kontrol ediliyor…",
       "checkingShort": "Kontrol ediliyor…",
@@ -589,8 +578,7 @@
       "change": "Avatarı değiştir",
       "remove": "Avatarı kaldır",
       "cropTitle": "Bot avatarını kırp",
-      "uploadFailed": "Avatar yüklenemedi",
-      "notImage": "Bir görsel dosyası seç"
+      "uploadFailed": "Avatar yüklenemedi"
     },
     "spaces": {
       "title": "Bir alana ekle",

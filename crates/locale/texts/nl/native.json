@@ -1,6 +1,5 @@
 {
   "server": {
-    "windowTitle": "Veyvox — Verbinden",
     "welcomeTitle": "Welkom bij Veyvox",
     "welcomeSubtitle": "Verbind met je instantie",
     "switchTitle": "Instantie wisselen",
@@ -10,11 +9,9 @@
     "cancel": "Annuleren",
     "connecting": "Verbinden…",
     "errorEmpty": "Voer een instantie-URL in",
-    "errorTimeout": "Verbinding timed out. Controleer de URL en probeer opnieuw.",
     "errorUnreachable": "Kon niet verbinden. Controleer de URL en probeer opnieuw.",
     "errorStatus": "Kon niet verbinden. De server antwoordde met status {{status}}.",
     "errorNotVeyvox": "Dat adres is geen Veyvox-instantie.",
-    "errorOther": "Kon niet verbinden: {{message}}",
     "tooDifferentTitle": "De versies van deze server en deze app liggen te ver uit elkaar",
     "tooDifferent": "Werk de app bij of vraag een beheerder om de server bij te werken.",
     "insecure": "Dit adres gebruikt HTTP: anderen onderweg kunnen alles lezen, ook je wachtwoord. Gebruik het alleen op een netwerk dat je vertrouwt.",
@@ -66,11 +63,7 @@
     "cut": "Knippen",
     "copy": "Kopiëren",
     "paste": "Plakken",
-    "selectAll": "Alles selecteren",
-    "addToDictionary": "Toevoegen aan woordenboek",
-    "noSuggestions": "Geen spellingsuggesties",
-    "copyLink": "Link kopiëren",
-    "copyImage": "Afbeelding kopiëren"
+    "selectAll": "Alles selecteren"
   },
   "shortcut": {
     "toggleMute": "Microfoon wisselen",
@@ -82,7 +75,6 @@
   },
   "menu": {
     "about": "Over {{name}}",
-    "sourceAttribution": "AGPL-3.0-only · Bron: {{url}}",
     "hideApp": "{{name}} verbergen",
     "hideOthers": "Andere verbergen",
     "showAll": "Alles tonen",
@@ -112,8 +104,6 @@
     "notificationRestart": "Klik om opnieuw op te starten en versie {{version}} te installeren.",
     "notificationAvailable": "Veyvox {{version}} beschikbaar",
     "notificationDownload": "Klik om de downloadpagina te openen.",
-    "unavailableBuild": "De updater is niet beschikbaar in deze build.",
-    "restartFailed": "De app kon niet opnieuw opstarten om de update te installeren.",
     "check": "Controleren op updates…",
     "checkAfterFailure": "Controleren op updates… (laatste poging mislukt)",
     "checking": "Updates controleren…",
@@ -121,8 +111,7 @@
     "ready": "Update klaar",
     "available": "Update beschikbaar",
     "restartToInstall": "Opnieuw opstarten om update te installeren",
-    "downloadVersion": "Veyvox {{version}} downloaden…",
-    "download": "De update downloaden…"
+    "downloadVersion": "Veyvox {{version}} downloaden…"
   },
   "tray": {
     "show": "Veyvox tonen",
@@ -133,10 +122,6 @@
   },
   "badge": {
     "description": "Ongelezen meldingen: {{count}}"
-  },
-  "profile": {
-    "closeOldApp": "{{name}} is nog actief. Sluit de app helemaal af, ook in het systeemvak, en open Veyvox opnieuw. Dan worden je account en instellingen overgezet.",
-    "removeOldApp": "Veyvox heeft je account en instellingen overgenomen. Je kunt de oude app naar de prullenmand verplaatsen: {{path}}"
   },
   "emoji": {
     "search": "Zoek",

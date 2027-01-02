@@ -66,7 +66,6 @@
     "editRoles": "역할 편집",
     "viewFull": "전체 프로필 보기",
     "addFriend": "친구 추가",
-    "playingNow": "플레이 중",
     "status": {
       "change": "상태 변경",
       "changeFailed": "상태를 변경할 수 없습니다: {{reason}}"
@@ -77,8 +76,7 @@
       "playing": "게임 중",
       "listening": "음악 감상 중",
       "streaming": "방송 중",
-      "watching": "시청 중",
-      "custom": "사용자 지정 상태"
+      "watching": "시청 중"
     },
     "players": {
       "cloudmusic": "NetEase Cloud Music",

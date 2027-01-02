@@ -185,7 +185,6 @@
       "terms": "Podmínky a soukromí"
     },
     "logOut": "Odhlásit",
-    "backToMenu": "Zpět do nabídky nastavení",
     "more": "Další"
   },
   "appearance": {
@@ -197,7 +196,6 @@
       "sectionTitle": "Úprava profilu",
       "avatar": {
         "label": "Avatar",
-        "alt": "Tvůj avatar",
         "change": "Změnit avatara",
         "uploadFailed": "Avatara se nepodařilo nahrát",
         "cropTitle": "Oříznout avatara"
@@ -249,7 +247,6 @@
       "tooShort": "Nové heslo musí mít aspoň {{min}} znaků",
       "mismatch": "Hesla se neshodují",
       "changed": "Heslo změněno",
-      "changeFailed": "Heslo se nepodařilo změnit",
       "submit": "Změnit heslo",
       "submitting": "Měnění…"
     },
@@ -258,8 +255,7 @@
       "deleteButton": "Smazat účet"
     },
     "save": {
-      "updated": "Profil aktualizován",
-      "failed": "Profil se nepodařilo aktualizovat"
+      "updated": "Profil aktualizován"
     },
     "deletion": {
       "title": "Smazat účet",
@@ -288,13 +284,7 @@
         "deleting": "Mazání…"
       },
       "complete": {
-        "title": "Účet smazán",
-        "redirecting": "Přesměrování k přihlášení…"
-      },
-      "errors": {
-        "usernameMismatch": "Uživatelské jméno nesouhlasí",
-        "spacesFailed": "Prostory se nepodařilo zpracovat",
-        "deleteFailed": "Účet se nepodařilo smazat"
+        "title": "Účet smazán"
       }
     }
   },
@@ -437,7 +427,6 @@
       }
     },
     "updates": {
-      "appName": "Veyvox Desktop",
       "versionLabel": "Verze {{version}}",
       "checking": "Ověřování aktualizací…",
       "checkingShort": "Ověřování…",
@@ -591,8 +580,7 @@
       "change": "Změnit avatara",
       "remove": "Odebrat avatara",
       "cropTitle": "Oříznout avatara bota",
-      "uploadFailed": "Avatara se nepodařilo nahrát",
-      "notImage": "Vyber soubor s obrázkem"
+      "uploadFailed": "Avatara se nepodařilo nahrát"
     },
     "spaces": {
       "title": "Přidat do prostoru",

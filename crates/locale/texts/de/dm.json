@@ -4,8 +4,7 @@
     "directMessage": "Direktnachricht",
     "theGroup": "die Gruppe",
     "unknownHandle": "unbekannt",
-    "groupFallback": "Gruppenchat",
-    "emptyGroup": "Leere Gruppe"
+    "groupFallback": "Gruppenchat"
   },
   "preview": {
     "image": "Bild",
@@ -49,24 +48,16 @@
   "kick": {
     "title": "Aus Gruppe entfernen",
     "description": "{{name}} aus dieser Gruppe entfernen? Neue Nachrichten sind für diese Person dann nicht mehr sichtbar.",
-    "success": "{{name}} wurde aus der Gruppe entfernt",
-    "failed": "Mitglied konnte nicht entfernt werden"
+    "success": "{{name}} wurde aus der Gruppe entfernt"
   },
   "transfer": {
     "title": "Besitz übertragen",
     "description": "Besitz an {{name}} übertragen? Du verlierst deine Besitzerrechte.",
     "confirm": "Übertragen",
-    "success": "Besitz an {{name}} übertragen",
-    "failed": "Besitz konnte nicht übertragen werden"
-  },
-  "removeFriend": {
-    "failed": "Freund konnte nicht entfernt werden"
+    "success": "Besitz an {{name}} übertragen"
   },
   "leave": {
     "title": "Gruppe verlassen",
-    "description": "„{{name}}“ verlassen? Du bekommst dann keine Nachrichten mehr aus dieser Unterhaltung.",
-    "inProgress": "Wird verlassen…",
-    "failed": "Gruppe konnte nicht verlassen werden",
     "explanation": "Du bekommst dann keine Nachrichten mehr aus dieser Unterhaltung. Die anderen Mitglieder sehen eine Systemmeldung."
   },
   "search": {
@@ -76,8 +67,7 @@
     "conversations": "Unterhaltungen",
     "users": "Nutzer",
     "searching": "Suche läuft…",
-    "noResults": "Keine Ergebnisse",
-    "createFailed": "Direktnachricht konnte nicht erstellt werden"
+    "noResults": "Keine Ergebnisse"
   },
   "list": {
     "resizeHandle": "Breite der Direktnachrichten ändern",
@@ -112,14 +102,11 @@
     "addCount_other": "{{count}} Freunde hinzufügen",
     "adding": "Wird hinzugefügt…",
     "noOtherMember": "Das andere Mitglied dieser Unterhaltung konnte nicht bestimmt werden.",
-    "failed": "Mitglieder konnten nicht hinzugefügt werden",
     "yourBots": "Deine Bots"
   },
   "groupSettings": {
-    "title": "Gruppeneinstellungen",
     "general": "Allgemein",
     "overview": "Übersicht",
-    "backToMenu": "Zurück zum Menü der Gruppeneinstellungen",
     "changeIcon": "Gruppensymbol ändern",
     "icon": "Gruppensymbol",
     "clickToUpload": "Zum Hochladen klicken",
@@ -135,9 +122,7 @@
   },
   "groupInfo": {
     "title": "Gruppeninfo",
-    "plainTitle": "Info",
     "notFound": "Unterhaltung nicht gefunden.",
-    "notGroup": "Diese Unterhaltung hat keine Gruppeninfo.",
     "cancelEdit": "Bearbeiten abbrechen",
     "memberCount_one": "{{count}} Mitglied",
     "memberCount_other": "{{count}} Mitglieder"

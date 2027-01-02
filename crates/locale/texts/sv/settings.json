@@ -185,7 +185,6 @@
       "terms": "Villkor och integritet"
     },
     "logOut": "Logga ut",
-    "backToMenu": "Tillbaka till inställningsmenyn",
     "more": "Mer"
   },
   "appearance": {
@@ -197,7 +196,6 @@
       "sectionTitle": "Profilanpassning",
       "avatar": {
         "label": "Avatar",
-        "alt": "Din avatar",
         "change": "Byt avatar",
         "uploadFailed": "Kunde inte ladda upp avatar",
         "cropTitle": "Beskär avatar"
@@ -249,7 +247,6 @@
       "tooShort": "Nytt lösenord måste vara minst {{min}} tecken",
       "mismatch": "Lösenorden stämmer inte överens",
       "changed": "Lösenord ändrat",
-      "changeFailed": "Kunde inte ändra lösenord",
       "submit": "Ändra lösenord",
       "submitting": "Ändrar…"
     },
@@ -258,8 +255,7 @@
       "deleteButton": "Ta bort konto"
     },
     "save": {
-      "updated": "Profil uppdaterad",
-      "failed": "Kunde inte uppdatera profil"
+      "updated": "Profil uppdaterad"
     },
     "deletion": {
       "title": "Ta bort konto",
@@ -286,13 +282,7 @@
         "deleting": "Tar bort…"
       },
       "complete": {
-        "title": "Konto borttaget",
-        "redirecting": "Omdirigerar till inloggning…"
-      },
-      "errors": {
-        "usernameMismatch": "Användarnamnet stämmer inte",
-        "spacesFailed": "Kunde inte bearbeta rum",
-        "deleteFailed": "Kunde inte ta bort konto"
+        "title": "Konto borttaget"
       }
     }
   },
@@ -435,7 +425,6 @@
       }
     },
     "updates": {
-      "appName": "Veyvox Desktop",
       "versionLabel": "Version {{version}}",
       "checking": "Kontrollerar uppdateringar…",
       "checkingShort": "Kontrollerar…",
@@ -589,8 +578,7 @@
       "change": "Byt avatar",
       "remove": "Ta bort avatar",
       "cropTitle": "Beskär botavatar",
-      "uploadFailed": "Kunde inte ladda upp avataren",
-      "notImage": "Välj en bildfil"
+      "uploadFailed": "Kunde inte ladda upp avataren"
     },
     "spaces": {
       "title": "Lägg till i ett rum",

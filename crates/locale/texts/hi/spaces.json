@@ -3,7 +3,6 @@
   "create": {
     "icon": {
       "upload": "अपलोड करें",
-      "previewAlt": "आइकन पूर्वावलोकन",
       "colorLabel": "आइकन रंग",
       "cropTitle": "स्पेस आइकन क्रॉप करें",
       "uploadFailed": "आइकन अपलोड विफल"
@@ -41,7 +40,6 @@
       "categoryLabel": "श्रेणी",
       "noCategory": "कोई श्रेणी नहीं",
       "nameRequired": "चैनल नाम आवश्यक",
-      "noSpaceSelected": "कोई स्पेस नहीं चुना",
       "submit": "चैनल बनाएं",
       "submitting": "बन रहा…"
     },
@@ -87,7 +85,6 @@
       "namePlaceholder": "नई-श्रेणी",
       "hint": "श्रेणी सूची में चैनलों को एक साथ रखती है।",
       "nameRequired": "श्रेणी नाम आवश्यक",
-      "noSpaceSelected": "कोई स्पेस नहीं चुना",
       "submit": "श्रेणी बनाएं",
       "submitting": "बन रही…"
     },
@@ -128,13 +125,11 @@
     },
     "shareLink": "या लिंक साझा करें",
     "generating": "बन रहा…",
-    "generateFailed": "आमंत्रण लिंक बनाना विफल",
     "failure": {
       "inviteInvalid": "आमंत्रण लिंक अब मान्य नहीं",
       "notAFriend": "मित्र नहीं",
       "userNotFound": "उपयोगकर्ता नहीं मिला",
       "alreadyMember": "पहले से सदस्य",
-      "upstream": "आमंत्रण सत्यापित नहीं हो सका, पुनः प्रयास करें",
       "cannotInviteSelf": "आप स्वयं को आमंत्रित नहीं कर सकते",
       "invalidBody": "अमान्य अनुरोध",
       "invalidTarget": "अमान्य लक्ष्य",
@@ -173,7 +168,6 @@
     }
   },
   "settings": {
-    "title": "स्पेस सेटिंग्स",
     "nav": {
       "general": "सामान्य",
       "management": "प्रबंधन",
@@ -185,11 +179,8 @@
     },
     "discardChanges": "खारिज करें",
     "overview": {
-      "identity": "स्पेस पहचान",
       "iconLabel": "स्पेस आइकन",
-      "iconAlt": "स्पेस आइकन",
       "colorLabel": "आइकन रंग",
-      "bannerLabel": "स्पेस बैनर",
       "bannerAlt": "स्पेस बैनर",
       "uploadBanner": "बैनर अपलोड करें (16:9)",
       "removeBanner": "बैनर हटाएं",
@@ -203,22 +194,17 @@
         "prompt": "स्वामित्व <strong>{{name}}</strong> को स्थानांतरित करें?",
         "button": "स्वामित्व स्थानांतरित करें",
         "confirm": "स्थानांतरित करें",
-        "transferring": "स्थानांतरित हो रहा…",
-        "success": "स्वामित्व {{name}} को दिया गया",
-        "failed": "स्वामित्व स्थानांतरण विफल"
+        "transferring": "स्थानांतरित हो रहा…"
       },
       "delete": {
         "description": "यह स्पेस और उसका समस्त डेटा स्थायी हटाएं। यह पूर्ववत नहीं हो सकता।",
         "button": "स्पेस हटाएं",
-        "confirmAgain": "हटाने की पुष्टि हेतु पुनः क्लिक करें",
-        "failed": "स्पेस हटाना विफल"
+        "confirmAgain": "हटाने की पुष्टि हेतु पुनः क्लिक करें"
       }
     },
     "access": {
-      "title": "पहुंच और विवरण",
       "visibility": {
         "label": "दृश्यता",
-        "hint": "नियंत्रित करें कि आमंत्रण वाले लोग इस स्पेस में कैसे प्रवेश करते हैं।",
         "options": {
           "private": {
             "label": "निजी",
@@ -242,8 +228,7 @@
       },
       "requests": {
         "title": "लंबित जुड़ने के अनुरोध",
-        "empty": "कोई लंबित जुड़ने के अनुरोध नहीं",
-        "actionFailed": "क्रिया विफल"
+        "empty": "कोई लंबित जुड़ने के अनुरोध नहीं"
       }
     },
     "members": {
@@ -259,9 +244,6 @@
         "banDescription": "यह व्यक्ति अनब्लॉक होने तक इस स्पेस से स्थायी प्रतिबंधित रहेगा।",
         "kickDescription": "यह व्यक्ति आमंत्रण लिंक से पुनः जुड़ सकता है।"
       },
-      "updateRolesFailed": "भूमिकाएं अपडेट विफल",
-      "kickFailed": "सदस्य बाहर करना विफल",
-      "banFailed": "सदस्य प्रतिबंधित करना विफल",
       "rolesAboveYou": "आपकी उच्चतम भूमिका पर या ऊपर की भूमिकाएं लॉक हैं।",
       "rolesUnheld": "जो अनुमतियां आपके पास नहीं उनकी भूमिकाएं नहीं दी जा सकतीं।",
       "rolesManagedByBot": "बॉट की अपनी भूमिका बॉट के पास रहती है।",
@@ -299,9 +281,7 @@
     "listHeading": "प्रतिबंध ({{total}})",
     "bannedBy": "{{moderator}} द्वारा {{date}} को प्रतिबंधित",
     "bannedByWithReason": "{{moderator}} द्वारा {{date}} को प्रतिबंधित: {{reason}}",
-    "unban": "अनब्लॉक करें",
-    "loadFailed": "प्रतिबंध लोड विफल",
-    "unbanFailed": "उपयोगकर्ता अनब्लॉक विफल"
+    "unban": "अनब्लॉक करें"
   },
   "roles": {
     "title": "भूमिकाएं",
@@ -336,14 +316,8 @@
     },
     "saved": "भूमिका सहेजी गई",
     "copy": "भूमिका कॉपी करें",
-    "copying": "कॉपी हो रही…",
     "delete": "भूमिका हटाएं",
-    "deleting": "हट रही…",
     "confirmDelete": "पुष्टि करें?",
-    "createFailed": "भूमिका बनाना विफल",
-    "saveFailed": "भूमिका सहेजना विफल",
-    "deleteFailed": "भूमिका हटाना विफल",
-    "copyFailed": "भूमिका कॉपी विफल",
     "unheldLocked": "आप केवल वे अनुमतियां बदल सकते हैं जो आपके पास हैं। बाकी लॉक हैं।",
     "unheldPermission": "आपके पास यह अनुमति नहीं",
     "copyUnheld": "इस भूमिका में वे अनुमतियां हैं जो आपके पास नहीं, इसलिए कॉपी नहीं कर सकते।",
@@ -419,10 +393,6 @@
     "addRole": "भूमिका जोड़ें",
     "addMember": "सदस्य जोड़ें",
     "noMoreRoles": "जोड़ने हेतु और भूमिकाएं नहीं",
-    "loadFailed": "ओवरराइड लोड विफल",
-    "saveFailed": "ओवरराइड सहेजना विफल",
-    "partialFailure_one": "{{count}} ओवरराइड सहेजना विफल",
-    "partialFailure_other": "{{count}} ओवरराइड सहेजना विफल",
     "unheldLocked": "आप केवल वे अनुमतियां बदल सकते हैं जो आपके पास हैं। बाकी लॉक हैं।",
     "unheldPermission": "आपके पास यह अनुमति नहीं",
     "removeUnheld": "यह ओवरराइड वे अनुमतियां सेट करता है जो आपके पास नहीं। केवल जिसके पास हैं वही हटा सकता है।",
@@ -465,23 +435,19 @@
     "space": {
       "inviteCopied": "आमंत्रण लिंक क्लिपबोर्ड पर कॉपी हुआ",
       "inviteCopiedRequest": "आमंत्रण लिंक कॉपी हुआ। जो खोलता है वह जुड़ने का अनुरोध कर सकता है।",
-      "inviteFailed": "आमंत्रण बनाना विफल",
       "transferOwnership": "स्वामित्व स्थानांतरित करें",
       "settings": "स्पेस सेटिंग्स",
       "leave": "स्पेस छोड़ें",
       "leaveConfirm": {
-        "title": "स्पेस छोड़ें",
         "titleNamed": "{{name}} छोड़ें",
         "description": "क्या आप वाकई यह स्पेस छोड़ना चाहते हैं? पुनः जुड़ने हेतु आमंत्रण चाहिए होगा।"
       },
       "left": "स्पेस छोड़ा गया",
-      "leaveFailed": "स्पेस छोड़ना विफल",
       "voiceActive": "लोग वॉइस में हैं",
       "voiceHeading_one": "वॉइस में — {{count}}",
       "voiceHeading_other": "वॉइस में — {{count}}",
       "voiceMore_one": "वॉइस में {{count}} और व्यक्ति",
       "voiceMore_other": "वॉइस में {{count}} और लोग",
-      "voiceLoading": "लोड हो रहा है…",
       "unreadMentions": "अपठित उल्लेख: {{n}}"
     },
     "dmList": {
@@ -524,7 +490,6 @@
   },
   "channels": {
     "resizeHandle": "चैनल सूची का आकार बदलें",
-    "loading": "चैनल लोड हो रहे",
     "create": "चैनल बनाएं",
     "add": "चैनल या श्रेणी बनाएं",
     "settings": "चैनल सेटिंग्स",
@@ -542,9 +507,7 @@
       "description": "क्या आप वाकई यह श्रेणी हटाना चाहते हैं? इसमें चैनल अवर्गीकृत में ले जाए जाएंगे — कोई चैनल हटेगा नहीं।"
     },
     "deleted": "चैनल हटाया गया",
-    "deleteFailed": "चैनल हटाना विफल",
-    "categoryDeleted": "श्रेणी हटाई गई",
-    "categoryDeleteFailed": "श्रेणी हटाना विफल"
+    "categoryDeleted": "श्रेणी हटाई गई"
   },
   "members": {
     "titleWithCount_one": "सदस्य — {{count}}",
@@ -574,9 +537,6 @@
       "shownAs": "इस स्पेस में उपनाम: {{nickname}}"
     }
   },
-  "mobile": {
-    "muteUser": "मेरे लिए म्यूट करें"
-  },
   "main": {
     "selectChannel": "चैनल चुनें",
     "selectChannelHint": "शुरू हेतु पाठ या वॉयस चैनल चुनें",
@@ -597,7 +557,6 @@
       "join": "वॉयस से जुड़ें"
     },
     "dm": {
-      "fallbackName": "प्रत्यक्ष संदेश",
       "composerPlaceholder": "{{target}} को संदेश",
       "calling": "{{name}} को कॉल हो रही…",
       "groupSettings": "समूह सेटिंग्स",
@@ -617,9 +576,7 @@
     "regularMember": "आप सामान्य सदस्य बनेंगे।",
     "transferring": "स्थानांतरित हो रहा…",
     "confirm": "स्थानांतरित करें",
-    "loading": "सदस्य लोड हो रहे…",
-    "success": "स्वामित्व {{name}} को दिया गया",
-    "failed": "स्वामित्व स्थानांतरण विफल"
+    "success": "स्वामित्व {{name}} को दिया गया"
   },
   "notifications": {
     "open": "सूचना सेटिंग्स",
@@ -645,7 +602,6 @@
     "mutedIndefinitely": "हटाने तक म्यूट",
     "spaceMuted": "यह स्पेस म्यूट है, इसलिए उसके चैनल भी।",
     "mutedIndicator": "म्यूट",
-    "saveFailed": "सूचना सेटिंग्स सहेजना विफल",
     "suppressEveryone": "@everyone और @here दबाएं",
     "suppressRoles": "भूमिका उल्लेख दबाएं",
     "massHeading": "समूह उल्लेख",

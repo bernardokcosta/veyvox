@@ -1,7 +1,5 @@
 {
   "feedback": {
-    "micDeniedListener": "Accès au micro refusé. Tu as rejoint en écoute seule : appuie sur « Autoriser le micro » pour accorder l’accès.",
-    "micRestoreFailed": "Impossible de rétablir le micro",
     "micPermissionRevoked": "L’autorisation du micro a été révoquée",
     "micDisconnectedDefault": "Micro déconnecté : passage au micro par défaut du système",
     "micDisconnected": "Micro déconnecté",
@@ -11,255 +9,6 @@
     "cameraDisconnected": "Caméra déconnectée",
     "joinedOtherSession": "Vocal déconnecté : tu as rejoint depuis une autre session",
     "outputDisconnectedDefault": "Haut-parleur déconnecté : passage à la sortie par défaut du système"
-  },
-  "juno": {
-    "pizza": {
-      "title": "Pizza folle",
-      "rules": "Se joue sur n’importe quelle couleur ou valeur sans changer la couleur. Tire au sort de 1 à 5 avec des chances égales pour chaque main et retire autant de cartes, ou moins pour en laisser au moins une. Chaque carte va au hasard à un autre joueur avec des chances égales ; vous pouvez en recevoir plus de cinq au total. L’échange dure 5 secondes ; les cartes transférées gardent leur farine, même lorsqu’elles sont jouées.",
-      "resolving": "La Pizza folle mélange les mains…",
-      "floured": "Couverte de farine"
-    },
-    "monarch": {
-      "title": "Monarque",
-      "rules": "Peut être jouée sur n’importe quelle couleur ou valeur sans changer la couleur active. Vous oblige à choisir un autre joueur pour échanger toute votre main avec la sienne. Jouée en dernière carte, vous gagnez immédiatement sans échange.",
-      "chooseTarget": "Décret du Monarque",
-      "chooseSubtitle": "Choisissez avec qui échanger toute votre main",
-      "swapWith": "Échanger la main avec {{name}}",
-      "swapped": "{{actor}} a échangé sa main avec {{target}} !",
-      "banner": "La Monarchie Commence !"
-    },
-    "zika": {
-      "title": "Zika",
-      "rules": "Peut être jouée sur n’importe quelle couleur ou valeur sans changer la couleur active. Retire toutes les cartes spéciales et d’action de la main du joueur suivant (+2, Inversion, Passer, Joker, +4 et cartes rares) et remplace chacune par une carte numérotée aléatoire de la pioche, en gardant le même nombre de cartes. Jouée en dernière carte, vous gagnez immédiatement.",
-      "banner": "ZIKA !",
-      "swappedOne": "{{target}} a pris Zika ! 1 carte spéciale remplacée par une carte normale.",
-      "swapped": "{{target}} a pris Zika ! {{amount}} cartes spéciales remplacées par des cartes normales.",
-      "escaped": "{{target}} a esquivé Zika ! Il n’avait que des cartes normales.",
-      "showcaseTitle": "Votre main a été frappée par Zika !",
-      "showcaseSubtitle": "Cartes spéciales remplacées par des cartes normales"
-    },
-    "galinhauves": {
-      "title": "Galinhauves",
-      "rules": "Se joue sur n’importe quelle couleur ou chiffre sans changer la couleur active. La poule survole la main du joueur suivant et couvre 1 à 4 cartes au hasard d’œuf, les cachant. Vous pouvez les jouer à l’aveugle : si la carte est valide, elle va au centre avec une légère trace ; sinon, elle se révèle avec une trace légère en main et vous piochez 2 cartes. Jouée en dernière carte, vous gagnez immédiatement.",
-      "banner": "GALINHAUVES!",
-      "eggedOne": "{{target}} s’est fait arroser ! 1 carte est couverte d’œuf.",
-      "egged": "{{target}} s’est fait arroser ! {{amount}} cartes sont couvertes d’œuf.",
-      "escaped": "{{target}} avait déjà toutes ses cartes couvertes d’œuf !",
-      "coveredCard": "Carte couverte d’œuf",
-      "stainedCard": "tachée d’œuf",
-      "missBanner": "Œuf cassé !",
-      "miss": "{{name}} s’est trompé à l’aveugle et pioche {{amount}} cartes !"
-    },
-    "intoxicated": {
-      "title": "Étourdi",
-      "instruction": "Étourdi pour ce tour : 50% de risque de mauvaise carte ou couleur de joker.",
-      "affected": "{{name}} subit l'étourdissement.",
-      "miss": "{{name}} s'est trompé et a pioché {{amount}}. Les cartes restent en main.",
-      "colorChanged": "{{name}} a choisi une autre couleur sous l'effet de l'étourdissement.",
-      "rules": "Une carte rare jouable sur toute couleur ou tout symbole sans changer la couleur. Le joueur suivant est étourdi pendant un tour : une carte normale a 50% de risque d'échouer, les deux cartes restent en main, il pioche deux cartes et passe. Un joker a plutôt 50% de risque de choisir l'une des trois autres couleurs, sans cette pénalité supplémentaire. L'effet prend fin après le tour."
-    },
-    "guide": {
-      "subtitle": "Découvre la table, apprends les cartes et prépare ton prochain coup.",
-      "contents": "Sommaire du guide",
-      "sections": {
-        "start": "Pour commencer",
-        "turn": "Ton tour",
-        "special": "Cartes d’action",
-        "juno": "Annoncer JUNO",
-        "memory": "Cartes spéciales",
-        "score": "Résultats et XP",
-        "table": "Autour de la table"
-      },
-      "start": {
-        "goal": "Sois le premier à ne plus avoir de cartes.",
-        "deal": "Chaque joueur commence avec sept cartes. Il y a quatre couleurs ; le jeu classique contient 108 cartes. La première carte retournée porte un nombre et la partie commence dans le sens horaire.",
-        "setup": "Juno propose deux à six places dans un canal vocal d’un espace. L’hôte crée la table et lance la manche une fois les joueurs installés."
-      },
-      "turn": {
-        "match": "Joue une carte de la couleur active ou portant le même nombre ou symbole que la dernière carte. Un joker autorisé peut aussi être joué. Ces exemples conviennent tous sur un 5 bleu :",
-        "draw": "Tu peux piocher une carte, mais pas continuer jusqu’à en trouver une qui convient. Si la nouvelle carte est jouable, joue-la ou passe ; tu ne peux pas jouer une autre carte de ta main après avoir pioché. Si elle ne convient pas, ton tour se termine automatiquement. Tu ne peux pas simplement passer avant d’avoir pioché une carte jouable.",
-        "clock": "Tu as {{seconds}} secondes pour tout le tour, y compris le choix après la pioche. Quand le temps est écoulé, tu pioches une carte et passes ; si tu as déjà pioché, tu passes seulement. Annoncer JUNO ne relance pas le chronomètre. La malédiction de la mémoire a une pénalité de temps différente."
-      },
-      "examples": {
-        "top": "5 bleu · dernière carte",
-        "color": "9 bleu · même couleur",
-        "number": "5 rouge · même nombre",
-        "wild": "Joker · choisis une couleur"
-      },
-      "effects": {
-        "skip": "Le joueur suivant perd son tour. À deux joueurs, tu rejoues.",
-        "reverse": "Inverse le sens du jeu. À deux joueurs, cela saute le tour de l’adversaire et tu rejoues.",
-        "draw2": "Le joueur suivant pioche deux cartes et perd son tour. Il ne peut pas répondre par une autre carte de pioche.",
-        "wild": "Joue sur n’importe quelle couleur ou symbole et choisis la prochaine couleur active.",
-        "draw4": "Choisis une couleur ; le joueur suivant pioche quatre cartes et perd son tour. Tu ne peux la jouer que si tu n’as aucune carte de la couleur active, même si un nombre ou symbole d’une autre couleur conviendrait.",
-        "limits": "Pas de cumul des pénalités ni de contestation du +4. Si ta dernière carte est un +2 ou un +4, la pénalité de pioche s’applique avant le calcul du classement final."
-      },
-      "announce": "Avec deux cartes, appuie sur le logo JUNO avant de n’en garder qu’une. C’est un bouton, pas de la reconnaissance vocale. Une annonce tardive ne corrige pas un oubli ; recevoir des cartes annule ton annonce précédente.",
-      "reporting": {
-        "unknown": "Cela dépend de la table : les hôtes récents utilisent les signalements des joueurs, les anciens appliquent la pénalité automatique décrite ci-dessous. La règle active est confirmée quand une table est disponible.",
-        "detail": "Le premier signalement valide fait piocher deux cartes à la personne signalée sans changer le tour actuel ni relancer son chronomètre. Tu peux signaler en dehors de ton tour, mais pas te signaler toi-même. Les spectateurs ne peuvent pas signaler. Le délai se termine à dix secondes, quand la personne signalée reçoit des cartes ou quitte, ou quand la manche se termine. Un signalement ne remet jamais en cause une victoire."
-      },
-      "memory": {
-        "intro": "Le jeu amélioré ajoute exactement une carte rare Alzheimer aux 108 cartes classiques. Joue-la sur n’importe quelle carte : elle conserve la couleur active et oblige le joueur suivant, dans le sens actuel, à jouer à l’aveugle. Seuls sa main, la carte centrale et la couleur active lui sont masqués.",
-        "play": "Choisis une de tes cartes cachées sans la prévisualiser. Une carte compatible ou un joker autorisé lève la malédiction et applique l’effet normal de la carte. Un joker joué à l’aveugle conserve la couleur héritée sans sélecteur de couleur ; la restriction du +4 s’applique toujours.",
-        "miss": "Un mauvais choix garde la carte tentée cachée dans ta main, te fait piocher deux cartes, lève la malédiction et passe le tour une seule fois. Le temps écoulé fait aussi piocher deux cartes, lève la malédiction et passe le tour.",
-        "limits": "Tu ne peux ni piocher ni passer pour éviter la tentative à l’aveugle. Les signalements ne lèvent pas la malédiction. Si la carte mémoire est ta dernière carte, tu gagnes sans laisser un autre joueur maudit.",
-        "inactive": "Inactive dans cette manche : son jeu classique ne contient pas la carte mémoire rare.",
-        "lobby": "La carte rare n’est activée que si les clients de tous les joueurs humains la prennent en charge. Une table avec des versions différentes peut utiliser le jeu classique ; son jeu de cartes reste fixe pour toute la manche."
-      },
-      "score": {
-        "ranking": "La première main vide gagne. Les autres joueurs sont classés selon leur nombre de cartes restantes, y compris toute pénalité de pioche de la dernière carte.",
-        "award": "XP attribuée",
-        "ties": "Les ex æquo partagent le même rang et la même XP : deux joueurs deuxièmes reçoivent chacun 80 XP de base, et le rang suivant est le quatrième. Seules les manches terminées entre humains avec un vainqueur comptent ; seul le vainqueur gagne une victoire. Partir avant la fin ne donne ni rang ni XP.",
-        "practice": "Une manche commencée avec un bot reste un entraînement, même si le bot part ensuite : ni XP, ni victoire, ni manche classée ne sont comptées. L’XP appartient à cet espace et regroupe ses canaux vocaux, sans inclure les autres espaces.",
-        "pending": "Pendant l’enregistrement des résultats, l’XP reste en attente et n’est pas encore acquise. Une nouvelle table est disponible une fois ce résultat traité."
-      },
-      "table": {
-        "seats": "Tu peux regarder une manche en cours, mais pas prendre place au milieu. Après les résultats, l’hôte ouvre une nouvelle salle ; les autres doivent rejoindre explicitement cette nouvelle table.",
-        "leave": "Quitter le jeu libère ta place et remet tes cartes dans la pioche, mais ne te déconnecte pas du vocal. Retour à la mosaïque masque seulement la table : cela ne quitte pas le jeu. Avec moins de deux joueurs, la manche se termine sans vainqueur.",
-        "deck": "Quand la pioche est vide, les cartes défaussées sont mélangées, sauf la carte du dessus. Une pénalité ne fait piocher que les cartes disponibles s’il n’y en a pas assez. Si un cycle complet ne permet ni pioche ni coup légal, la manche se termine sur une égalité, sans XP.",
-        "connection": "Une brève reconnexion vocale ne conserve ta place que pendant le délai de grâce existant. Les tables actives sont temporaires : redémarrer le serveur les termine.",
-        "expiry": "Une manche expire aussi après deux heures, sans vainqueur ni XP. Les manches terminées faute de joueurs ou de coups possibles n’accordent pas non plus d’XP."
-      }
-    },
-    "settings": {
-      "title": "Paramètres de Juno",
-      "languageGroup": "Langue",
-      "language": "Langue du jeu",
-      "automatic": "Automatique (Veyvox)",
-      "automaticDubbing": "Automatique (Veyvox)",
-      "dubbing": "Doublage et texte des cartes",
-      "brazilianPortuguese": "Portugais (Brésil)",
-      "audioGroup": "Audio",
-      "effects": "Effets sonores",
-      "music": "Musique de fond",
-      "autoplayBlocked": "Le navigateur a mis la musique en pause. Appuie sur lecture pour l’activer.",
-      "musicFailed": "Impossible de lire la musique. Tu peux réessayer.",
-      "playMusic": "Jouer la musique"
-    },
-    "memory": {
-      "title": "Mémoire brumeuse",
-      "hiddenCard": "Carte cachée {{number}}",
-      "hiddenPile": "Dernière carte cachée",
-      "instruction": "Joue à l’aveugle. En cas d’erreur : pioche deux cartes et passe.",
-      "affected": "{{name}} subit la malédiction de la mémoire.",
-      "miss": "{{name}} a raté sa tentative à l’aveugle et a pioché {{amount}}.",
-      "rules": "Une carte rare Alzheimer conserve la couleur active et cache la main et la couleur au joueur suivant. Joue une carte à l’aveugle : une bonne couleur ou un joker autorisé lève la malédiction ; une erreur garde la carte en main, fait piocher deux cartes et passe le tour. Impossible d’y échapper en piochant ou en passant ; le temps écoulé fait aussi piocher deux cartes. Un joker à l’aveugle conserve la couleur active. L’effet se termine à la fin de la manche ou au départ du joueur affecté."
-    },
-    "addBot": "Ajouter un joueur informatique",
-    "removeBot": "Retirer le joueur informatique {{name}}",
-    "botName": "Bot Juno {{number}}",
-    "practice": "Entraînement",
-    "practiceHint": "Les manches avec des joueurs informatiques sont des entraînements : ni XP, ni victoire, ni manche classée ne sont attribuées.",
-    "nextTurn": "Joueur suivant",
-    "turnTime": "Temps restant pour ce tour",
-    "announcedBy": "{{name}} a annoncé JUNO !",
-    "report": "Signaler",
-    "reportPlayer": "Signaler {{name}} pour avoir oublié JUNO",
-    "reportTime": "{{seconds}} secondes restantes pour signaler",
-    "reportConfirmed": "{{reporter}} a signalé que {{target}} avait oublié JUNO : +{{amount}}.",
-    "legacyJunoRules": "Avec deux cartes, appuie sur le bouton JUNO avant de n’en garder qu’une ; sinon tu pioches deux cartes.",
-    "reportRules": "Avec deux cartes, appuie sur JUNO avant de n’en garder qu’une. Si tu oublies, un autre joueur de la table peut te signaler dans les 10 secondes pour te faire piocher deux cartes. Sans signalement, pas de pénalité. La partie continue ; recevoir des cartes, partir ou terminer la manche ferme le délai. Les ordinateurs ne signalent jamais automatiquement.",
-    "rankingTitle": "Classement de l’espace",
-    "spaceRanking": "Classement · {{space}}",
-    "roundResults": "Résultats de la manche",
-    "victory": "Victoire !",
-    "xpEarned": "+{{xp}} XP gagnée",
-    "totalXp": "XP totale",
-    "rank": "Rang",
-    "noRank": "Pas encore classé",
-    "yourStats": "Ta progression",
-    "winsLabel": "Victoires",
-    "roundsLabel": "Manches",
-    "wins_one": "{{count}} victoire",
-    "wins_many": "{{count}} victoires",
-    "wins_other": "{{count}} victoires",
-    "rounds_one": "{{count}} manche",
-    "rounds_many": "{{count}} manches",
-    "rounds_other": "{{count}} manches",
-    "emptyRanking": "Aucune manche terminée pour le moment. Joue la première pour lancer le classement de cet espace.",
-    "creditPending": "Enregistrement de l’XP de cette manche. Patiente avant d’ouvrir une nouvelle salle.",
-    "abandoned": "Manche quittée",
-    "unranked": "Pas d’XP pour cette manche",
-    "rankingUnavailable": "Le serveur de cet espace ne prend pas encore en charge le classement Juno.",
-    "backToGame": "Retour à la table",
-    "previousPage": "Page précédente",
-    "nextPage": "Page suivante",
-    "scoreHint": "L’XP de Juno appartient à cet espace et regroupe tous ses canaux vocaux.",
-    "scoreRules": "1er : 120 XP · 2e : 80 XP · 3e : 40 XP · 4e : 20 XP · 5e : 10 XP · 6e : 5 XP de base, plus petits bonus. Les ex æquo partagent rang et XP. Seules les manches terminées avec un vainqueur comptent ; partir avant la fin ne donne pas d’XP.",
-    "chooseGame": "Choisis un jeu pour jouer avec les personnes dans ton appel.",
-    "name": "Juno",
-    "games": "Jeux",
-    "open": "Ouvrir Juno",
-    "tagline": "Un peu de rivalité amicale",
-    "invitation": "Ta prochaine manche commence ici",
-    "description": "Associe les couleurs, renverse la partie et vide ta main avant les autres. Un jeu de cartes original pour 2 à 6 personnes dans ce canal vocal.",
-    "create": "Créer une table",
-    "lobbyTitle": "Prends place",
-    "lobbyHint": "Tout le monde dans l’appel peut rejoindre. L’hôte commence quand la table est prête.",
-    "join": "Rejoindre la table",
-    "leave": "Quitter le jeu",
-    "leaveConfirm": "Quitter cette partie ? Ta place et ta main seront libérées. Tu resteras dans l’appel.",
-    "start": "Lancer la manche",
-    "rematch": "Ouvrir une nouvelle salle",
-    "waitingHost": "En attente du lancement par l’hôte…",
-    "seats": "{{occupied}} / {{max}} places",
-    "emptySeat": "Place disponible",
-    "full": "Table complète",
-    "host": "Hôte",
-    "ready": "Prêt",
-    "you": "(toi)",
-    "players": "Joueurs",
-    "inProgress": "Manche en cours",
-    "mosaic": "Retour à la mosaïque",
-    "reconnecting": "Reconnexion à l’appel. Ta place est conservée pendant le délai de grâce de reconnexion vocale.",
-    "yourTurn": "Ton tour",
-    "theirTurn": "Tour de {{name}}",
-    "yourHand": "Ta main",
-    "playHint": "Choisis une carte en surbrillance ou pioche",
-    "waitHint": "Prépare ton prochain coup",
-    "drawnHint": "Joue la carte que tu viens de piocher ou passe",
-    "draw": "Piocher une carte",
-    "pass": "Passer son tour",
-    "drawPile": "Pioche",
-    "discardPile": "Dernière carte",
-    "playCard": "Jouer {{card}}",
-    "card": "{{face}} {{color}}",
-    "chooseColor": "Choisis la prochaine couleur",
-    "sayJuno": "Annonce Juno avant de jouer",
-    "missedJuno": "Juno oublié : pénalité de deux cartes.",
-    "lastPlay": "{{name}} a joué {{card}}.",
-    "activeColor": "Couleur : {{color}}",
-    "clockwise": "Sens horaire",
-    "counterclockwise": "Sens antihoraire",
-    "spectating": "Tu regardes la partie. Rejoins la prochaine salle pour jouer.",
-    "winner": "{{name}} gagne !",
-    "finished": "Manche terminée",
-    "results": {
-      "playersLeft": "Pas assez de joueurs pour continuer. Aucun vainqueur pour cette manche.",
-      "stalemate": "Aucune carte ne peut être piochée ou jouée. Cette manche se termine sur une égalité.",
-      "expired": "Cette table a atteint la limite de deux heures. Ouvre une nouvelle salle."
-    },
-    "cardCount_one": "{{count}} carte",
-    "cardCount_many": "{{count}} cartes",
-    "cardCount_other": "{{count}} cartes",
-    "colors": {
-      "coral": "Rouge",
-      "amber": "Jaune",
-      "mint": "Vert",
-      "sky": "Bleu"
-    },
-    "faces": {
-      "skip": "Passe",
-      "reverse": "Inversion",
-      "draw2": "Pioche deux",
-      "wild": "Joker",
-      "draw4": "Joker pioche quatre",
-      "memory": "Alzheimer"
-    },
-    "rules": "Comment jouer",
-    "rulesText": "Chaque joueur reçoit 7 cartes. Associe la couleur ou le symbole de la dernière carte, ou joue un joker et choisis une couleur. Vide ta main pour gagner.\nPasse saute le tour du joueur suivant ; Inversion change le sens (à deux joueurs, elle saute le tour adverse). +2 et +4 font immédiatement piocher le joueur suivant et lui font passer son tour. Pas de cumul. Le +4 n’est autorisé que sans carte de la couleur active ; pas de contestation.\nPioche une carte : joue uniquement cette nouvelle carte si elle convient, ou passe. Une carte piochée non jouable passe automatiquement le tour.\nTu as 45 secondes par tour. Le temps écoulé fait piocher une carte et passer ; après une pioche, il fait seulement passer. Au départ d’un joueur, ses cartes retournent dans le paquet ; avec moins de deux joueurs, la manche se termine sans vainqueur. Une brève reconnexion vocale conserve ta place. Redémarrer le serveur termine les parties.",
-    "comingSoon": "Bientôt disponible"
   },
   "soundboard": {
     "title": "Boîte à sons",
@@ -392,8 +141,7 @@
       "microphone": "Micro",
       "camera": "Caméra",
       "screen": "Écran",
-      "screenAudio": "Audio de l’écran",
-      "unknown": "Inconnu"
+      "screenAudio": "Audio de l’écran"
     },
     "remoteParticipant": "Distant",
     "acceleration": {
@@ -416,16 +164,6 @@
     }
   },
   "screenPicker": {
-    "borderless": {
-      "deniedUser": "L’autorisation de partager sans la bordure de capture de Windows a été refusée. Le partage est bloqué.",
-      "deniedSystem": "Windows ou un administrateur a bloqué la capture sans bordure. Autorise l’accès avant de réessayer.",
-      "notDeclared": "Cette installation de bureau ne peut pas demander la capture sans bordure. Mets à jour ou répare l’application de bureau.",
-      "unsupported": "Cette application de bureau ou cette version de Windows ne peut pas garantir une capture SDR sans bordure. Mets à jour avant de partager avec Forcer le SDR.",
-      "cancelled": "La demande de capture sans bordure a été annulée. Aucune diffusion n’a été lancée.",
-      "timeout": "Windows n’a pas terminé la demande d’autorisation à temps. Aucune diffusion n’a été lancée.",
-      "failed": "Impossible de confirmer l’autorisation de capture sans bordure. Le partage reste bloqué.",
-      "requestAgain": "Redemander l’autorisation"
-    },
     "title": "Partager l’écran",
     "tabs": {
       "screens": "Écrans",
@@ -443,13 +181,10 @@
     "choose": "Choisir",
     "chooseAgain": "Choisir autre chose",
     "preview": "Aperçu",
-    "audioNeedsRepick": "Le réglage de l’audio système s’applique après une nouvelle sélection.",
     "cancelled": "Aucune sélection.",
     "unsupported": "Ce navigateur ne peut pas partager ton écran.",
     "unsupportedAndroid": "Le partage d’écran sur Android nécessite Android 10 ou une version ultérieure et une application Veyvox à jour via HTTPS.",
     "captureFailed": "Impossible de démarrer la capture.",
-    "startFailed": "Impossible de démarrer la diffusion.",
-    "audioCaptureFailed": "Impossible de démarrer la capture avec l’audio système. Désactive-le si ton système ne le prend pas en charge.",
     "start": "Démarrer la diffusion",
     "subtitle": "Choisissez quoi partager et lancez-vous. La qualité s'ajuste toute seule.",
     "stageIdle": "Aucune sélection pour le moment",
@@ -457,8 +192,7 @@
     "permissionHintMac": "macOS bloque la capture d’écran tant que Veyvox n’a pas l’autorisation Enregistrement de l’écran. Accorde-la dans Réglages Système → Confidentialité et sécurité → Enregistrement de l’écran, puis réessaie.",
     "retrySources": "Réessayer",
     "kind": {
-      "monitor": "Écran",
-      "window": "Fenêtre"
+      "monitor": "Écran"
     }
   },
   "streamSettings": {
@@ -512,7 +246,6 @@
     "softwareH264Fallback": "L’encodage H264 matériel est indisponible. L’encodeur logiciel OpenH264 est utilisé ; VP9 peut être plus performant."
   },
   "stream": {
-    "sharingYourScreen": "Tu partages ton écran",
     "quality": "Qualité de diffusion",
     "qualityValue": "{{height}}p {{fps}} i/s",
     "volume": "Volume de diffusion",
@@ -539,18 +272,15 @@
     "publisherNetwork": "Le réseau de la personne qui diffuse est instable",
     "publisherCpu": "L’ordinateur de la personne qui diffuse n’encode pas la vidéo assez vite",
     "viewerNetwork": "Ta connexion est instable",
-    "reconnecting": "Connexion perdue : reconnexion…",
-    "unknown": "La connexion est instable ; impossible de déterminer de quel côté se situe le problème"
+    "reconnecting": "Connexion perdue : reconnexion…"
   },
   "voiceDiagnostics": {
     "selfNetwork": "Ta connexion est instable",
-    "participantNetwork": "La connexion de {{name}} est instable",
     "reconnecting": "La connexion au serveur vocal a été interrompue : reconnexion…"
   },
   "channelDuration": "Appel actif dans ce canal depuis {{duration}}",
   "controls": {
     "hideNonVideo": "Masquer les participants sans vidéo",
-    "showNonVideo": "Afficher les participants sans vidéo",
     "spaceMutedSelfMuted": "Micro coupé dans l’espace (aussi coupé par toi)",
     "unmuteShortcut": "Activer le micro (M)",
     "muteShortcut": "Couper le micro (M)",
@@ -589,11 +319,6 @@
   "camera": {
     "front": "Avant",
     "rear": "Arrière",
-    "auto": "Automatique",
-    "autoSystemDefault": "Automatique (défaut du système)",
-    "selected": "Caméra sélectionnée",
-    "fallbackName": "Caméra {{index}}",
-    "select": "Choisir une caméra",
     "switch": "Changer de caméra",
     "turnOn": "Activer la caméra",
     "turnOff": "Désactiver la caméra"
@@ -603,14 +328,12 @@
     "peopleInVoice_many": "{{count}} personnes en vocal",
     "peopleInVoice_other": "{{count}} personnes en vocal",
     "switchNotice": "Tu quitteras <current>{{current}}</current> pour rejoindre <target>{{target}}</target>",
-    "checkingCamera": "Vérification de la caméra…",
     "tapToPreview": "Appuie pour voir l’aperçu de la caméra",
     "cameraDenied": "Autorisation de la caméra refusée.",
     "stopPreview": "Arrêter l’aperçu",
     "enablePreview": "Activer l’aperçu de la caméra",
     "previewError": {
       "inUse": "La caméra est utilisée par une autre application.",
-      "unavailable": "La caméra sélectionnée est indisponible.",
       "notFound": "Aucune caméra détectée.",
       "failed": "Impossible de démarrer l’aperçu de la caméra."
     },
@@ -644,8 +367,6 @@
     "notFound": "Aucun micro détecté. Tu as rejoint en écoute seule."
   },
   "micRetry": {
-    "stillDenied": "L’accès au micro est toujours refusé. Autorise-le pour ce site dans les paramètres du navigateur ou de l’appareil.",
-    "notFound": "Aucun micro détecté.",
     "failed": "Impossible d’accéder au micro."
   },
   "history": {

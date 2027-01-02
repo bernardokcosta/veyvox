@@ -3,7 +3,6 @@
   "create": {
     "icon": {
       "upload": "Tải lên",
-      "previewAlt": "Xem trước biểu tượng",
       "colorLabel": "Màu biểu tượng",
       "cropTitle": "Cắt biểu tượng không gian",
       "uploadFailed": "Tải biểu tượng thất bại"
@@ -41,7 +40,6 @@
       "categoryLabel": "Hạng mục",
       "noCategory": "Không hạng mục",
       "nameRequired": "Cần tên kênh",
-      "noSpaceSelected": "Chưa chọn không gian",
       "submit": "Tạo kênh",
       "submitting": "Đang tạo…"
     },
@@ -87,7 +85,6 @@
       "namePlaceholder": "hang-muc-moi",
       "hint": "Hạng mục gom các kênh lại với nhau trong danh sách.",
       "nameRequired": "Cần tên hạng mục",
-      "noSpaceSelected": "Chưa chọn không gian",
       "submit": "Tạo hạng mục",
       "submitting": "Đang tạo…"
     },
@@ -128,13 +125,11 @@
     },
     "shareLink": "Hoặc chia sẻ liên kết",
     "generating": "Đang tạo…",
-    "generateFailed": "Tạo liên kết thư mời thất bại",
     "failure": {
       "inviteInvalid": "Liên kết thư mời không còn hiệu lực",
       "notAFriend": "Không phải bạn",
       "userNotFound": "Không tìm thấy người dùng",
       "alreadyMember": "Đã là thành viên",
-      "upstream": "Không thể xác minh thư mời, thử lại",
       "cannotInviteSelf": "Bạn không thể mời chính mình",
       "invalidBody": "Yêu cầu không hợp lệ",
       "invalidTarget": "Mục tiêu không hợp lệ",
@@ -173,7 +168,6 @@
     }
   },
   "settings": {
-    "title": "Cài đặt không gian",
     "nav": {
       "general": "Chung",
       "management": "Quản lý",
@@ -185,11 +179,8 @@
     },
     "discardChanges": "Bỏ",
     "overview": {
-      "identity": "Danh tính không gian",
       "iconLabel": "Biểu tượng không gian",
-      "iconAlt": "Biểu tượng không gian",
       "colorLabel": "Màu biểu tượng",
-      "bannerLabel": "Banner không gian",
       "bannerAlt": "Banner không gian",
       "uploadBanner": "Tải banner lên (16:9)",
       "removeBanner": "Xóa banner",
@@ -203,22 +194,17 @@
         "prompt": "Chuyển quyền sở hữu cho <strong>{{name}}</strong>?",
         "button": "Chuyển quyền sở hữu",
         "confirm": "Chuyển",
-        "transferring": "Đang chuyển…",
-        "success": "Đã chuyển quyền sở hữu cho {{name}}",
-        "failed": "Chuyển quyền sở hữu thất bại"
+        "transferring": "Đang chuyển…"
       },
       "delete": {
         "description": "Xóa vĩnh viễn không gian này và mọi dữ liệu của nó. Không thể hoàn tác.",
         "button": "Xóa không gian",
-        "confirmAgain": "Nhấn lại để xác nhận xóa",
-        "failed": "Xóa không gian thất bại"
+        "confirmAgain": "Nhấn lại để xác nhận xóa"
       }
     },
     "access": {
-      "title": "Truy cập và mô tả",
       "visibility": {
         "label": "Hiển thị",
-        "hint": "Kiểm soát cách người có thư mời vào không gian này.",
         "options": {
           "private": {
             "label": "Riêng tư",
@@ -242,8 +228,7 @@
       },
       "requests": {
         "title": "Yêu cầu tham gia chờ",
-        "empty": "Không có yêu cầu tham gia chờ",
-        "actionFailed": "Hành động thất bại"
+        "empty": "Không có yêu cầu tham gia chờ"
       }
     },
     "members": {
@@ -259,9 +244,6 @@
         "banDescription": "Người này sẽ bị cấm vĩnh viễn khỏi không gian này cho tới khi bỏ cấm.",
         "kickDescription": "Người này tham gia lại được bằng liên kết thư mời."
       },
-      "updateRolesFailed": "Cập nhật vai trò thất bại",
-      "kickFailed": "Đuổi thành viên thất bại",
-      "banFailed": "Cấm thành viên thất bại",
       "rolesAboveYou": "Vai trò ở hoặc trên vai trò cao nhất của bạn bị khóa.",
       "rolesUnheld": "Vai trò có quyền bạn không có không thể cho.",
       "rolesManagedByBot": "Vai trò riêng của bot ở lại với bot.",
@@ -299,9 +281,7 @@
     "listHeading": "Lệnh cấm ({{total}})",
     "bannedBy": "Bị cấm bởi {{moderator}} lúc {{date}}",
     "bannedByWithReason": "Bị cấm bởi {{moderator}} lúc {{date}}: {{reason}}",
-    "unban": "Bỏ cấm",
-    "loadFailed": "Tải lệnh cấm thất bại",
-    "unbanFailed": "Bỏ cấm người dùng thất bại"
+    "unban": "Bỏ cấm"
   },
   "roles": {
     "title": "Vai trò",
@@ -336,14 +316,8 @@
     },
     "saved": "Đã lưu vai trò",
     "copy": "Sao chép vai trò",
-    "copying": "Đang sao chép…",
     "delete": "Xóa vai trò",
-    "deleting": "Đang xóa…",
     "confirmDelete": "Xác nhận?",
-    "createFailed": "Tạo vai trò thất bại",
-    "saveFailed": "Lưu vai trò thất bại",
-    "deleteFailed": "Xóa vai trò thất bại",
-    "copyFailed": "Sao chép vai trò thất bại",
     "unheldLocked": "Bạn chỉ bật/tắt được quyền mình có. Còn lại bị khóa.",
     "unheldPermission": "Bạn không có quyền này",
     "copyUnheld": "Vai trò này có quyền bạn không có, nên bạn không sao chép được.",
@@ -419,10 +393,6 @@
     "addRole": "Thêm vai trò",
     "addMember": "Thêm thành viên",
     "noMoreRoles": "Không còn vai trò để thêm",
-    "loadFailed": "Tải ghi đè thất bại",
-    "saveFailed": "Lưu ghi đè thất bại",
-    "partialFailure_one": "{{count}} ghi đè lưu thất bại",
-    "partialFailure_other": "{{count}} ghi đè lưu thất bại",
     "unheldLocked": "Bạn chỉ bật/tắt được quyền mình có. Còn lại bị khóa.",
     "unheldPermission": "Bạn không có quyền này",
     "removeUnheld": "Ghi đè này đặt quyền bạn không có. Chỉ người có chúng mới xóa được.",
@@ -465,21 +435,17 @@
     "space": {
       "inviteCopied": "Đã sao chép liên kết thư mời vào khay nhớ",
       "inviteCopiedRequest": "Đã sao chép liên kết thư mời. Người mở nó có thể xin tham gia.",
-      "inviteFailed": "Tạo thư mời thất bại",
       "transferOwnership": "Chuyển quyền sở hữu",
       "settings": "Cài đặt không gian",
       "leave": "Rời không gian",
       "leaveConfirm": {
-        "title": "Rời không gian",
         "titleNamed": "Rời {{name}}",
         "description": "Bạn chắc chắn muốn rời không gian này? Để tham gia lại bạn cần thư mời."
       },
       "left": "Đã rời không gian",
-      "leaveFailed": "Rời không gian thất bại",
       "voiceActive": "Có người đang ở kênh thoại",
       "voiceHeading_other": "Đang thoại — {{count}}",
       "voiceMore_other": "{{count}} người khác đang thoại",
-      "voiceLoading": "Đang tải…",
       "unreadMentions": "Lượt nhắc tên chưa đọc: {{n}}"
     },
     "dmList": {
@@ -522,7 +488,6 @@
   },
   "channels": {
     "resizeHandle": "Đổi cỡ danh sách kênh",
-    "loading": "Đang tải kênh",
     "create": "Tạo kênh",
     "add": "Tạo kênh hoặc hạng mục",
     "settings": "Cài đặt kênh",
@@ -540,9 +505,7 @@
       "description": "Bạn chắc chắn muốn xóa hạng mục này? Kênh trong nó chuyển thành chưa phân loại — không có kênh nào bị xóa."
     },
     "deleted": "Đã xóa kênh",
-    "deleteFailed": "Xóa kênh thất bại",
-    "categoryDeleted": "Đã xóa hạng mục",
-    "categoryDeleteFailed": "Xóa hạng mục thất bại"
+    "categoryDeleted": "Đã xóa hạng mục"
   },
   "members": {
     "titleWithCount_one": "Thành viên — {{count}}",
@@ -572,9 +535,6 @@
       "shownAs": "Biệt danh trong không gian này: {{nickname}}"
     }
   },
-  "mobile": {
-    "muteUser": "Tắt tiếng cho tôi"
-  },
   "main": {
     "selectChannel": "Chọn kênh",
     "selectChannelHint": "Chọn kênh văn bản hay voice để bắt đầu",
@@ -595,7 +555,6 @@
       "join": "Tham gia voice"
     },
     "dm": {
-      "fallbackName": "Tin nhắn trực tiếp",
       "composerPlaceholder": "Nhắn {{target}}",
       "calling": "Đang gọi {{name}}…",
       "groupSettings": "Cài đặt nhóm",
@@ -615,9 +574,7 @@
     "regularMember": "Bạn thành thành viên thường.",
     "transferring": "Đang chuyển…",
     "confirm": "Chuyển",
-    "loading": "Đang tải thành viên…",
-    "success": "Đã chuyển quyền sở hữu cho {{name}}",
-    "failed": "Chuyển quyền sở hữu thất bại"
+    "success": "Đã chuyển quyền sở hữu cho {{name}}"
   },
   "notifications": {
     "open": "Cài đặt thông báo",
@@ -643,7 +600,6 @@
     "mutedIndefinitely": "Tắt tiếng tới khi bạn bật",
     "spaceMuted": "Không gian này tắt tiếng, nên kênh của nó cũng vậy.",
     "mutedIndicator": "Tắt tiếng",
-    "saveFailed": "Lưu cài đặt thông báo thất bại",
     "suppressEveryone": "Chặn @everyone và @here",
     "suppressRoles": "Chặn nhắc vai trò",
     "massHeading": "Nhắc nhóm",

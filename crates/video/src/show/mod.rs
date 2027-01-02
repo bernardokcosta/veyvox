@@ -157,13 +157,13 @@ impl Shown {
 }
 
 impl CardShown {
-    /// Takes the newest picture. The texture of OpenGL it is in stays the same, and keeps the
-    /// picture until this is called again. The context has to be the one it was opened with.
+    /// Takes the newest picture, `None` before there is one. The texture of OpenGL it is in
+    /// stays the same, and keeps the picture until this is called again. The context has to be the one it was opened with.
     ///
     /// # Errors
     ///
     /// If the other process does not show anything there any more.
-    pub fn take(&mut self) -> Result<u32, Problem> {
+    pub fn take(&mut self) -> Result<Option<u32>, Problem> {
         self.0.take()
     }
 }

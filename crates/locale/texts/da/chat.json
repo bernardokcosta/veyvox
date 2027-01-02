@@ -1,13 +1,8 @@
 {
   "feedback": {
-    "openedInNewTab": "Åbnet i ny fane",
     "copiedGifLink": "GIF-link kopieret",
     "copiedImageLink": "Billedlink kopieret",
-    "uploadExpired": "Kunne ikke sende \"{{content}}\" — uploadet er udløbet.",
-    "attachmentOnly": "(kun vedhæftning)",
-    "copiedImage": "Billedet er kopieret",
-    "copyImageFailed": "Billedet kunne ikke kopieres",
-    "sendExpired": "Kunne ikke sende \"{{content}}\": den ventede for længe."
+    "copiedImage": "Billedet er kopieret"
   },
   "message": {
     "edit": {
@@ -31,7 +26,6 @@
       "unknownRole": "Ukendt rolle"
     },
     "reactions": {
-      "picker": "Reaktionsvælger",
       "you": "Dig",
       "others_one": "{{count}} anden",
       "others_other": "{{count}} andre",
@@ -81,8 +75,7 @@
   "composer": {
     "noPermission": "Du har ikke tilladelse til at sende beskeder i denne kanal",
     "placeholder": {
-      "channel": "Besked #{{name}}",
-      "dm": "Besked @{{name}}"
+      "channel": "Besked #{{name}}"
     },
     "replyingTo": "Svarer på",
     "cancelReply": "Annuller svar",
@@ -101,8 +94,6 @@
     "emojiPicker": "Emojivælger",
     "send": "Afsend",
     "sendMessage": "Send besked",
-    "uploadFailed": "Kunne ikke uploade {{file}}: {{reason}}",
-    "uploadFailedReason": "Upload mislykkedes",
     "typing": {
       "named_one": "{{names}} skriver",
       "named_other": "{{names}} skriver",
@@ -130,7 +121,6 @@
     "editMessage": "Rediger besked",
     "deleteMessage": "Slet besked",
     "linkCopied": "Link kopieret",
-    "linkCopyFailed": "Kunne ikke kopiere link",
     "pinMessage": "Fastgør besked",
     "unpinMessage": "Frigør besked"
   },
@@ -140,11 +130,7 @@
     },
     "video": {
       "cannotPlayDownload": "Kan ikke afspille her — download",
-      "unsupportedFormat": "Ikke-understøttet videoformat",
-      "unsupportedBrowser": "Din browser understøtter ikke videoafspilning."
-    },
-    "audio": {
-      "unsupportedBrowser": "Din browser understøtter ikke lydafspilning."
+      "unsupportedFormat": "Ikke-understøttet videoformat"
     }
   },
   "gif": {
@@ -183,7 +169,6 @@
   },
   "commands": {
     "title": "Kommandoer",
-    "failed": "Kommandoen kunne ikke sendes",
     "extraText": "Denne kommando tager ingen fritekst, men \"{{text}}\" blev tilovers. Sæt valgene først, teksten sidst",
     "invalidOption": "Værdien for {{option}} passer ikke til denne kommando.",
     "optionsTitle": "Parametre",
@@ -229,7 +214,6 @@
     "dropImage": "Klik eller træk et billede hertil",
     "pasteHint": "Du kan også indsætte et billede fra udklipsholder",
     "uploading": "Tilføjer klistermærke…",
-    "singleImage": "Vælg ét billede ad gangen.",
     "invalidSize": "Vælg et ikke-tomt billede op til 5 MB.",
     "invalidType": "Kun PNG-, JPEG-, WebP- og GIF-billeder understøttes.",
     "invalidImage": "Dette billede kan ikke vises. Vælg et gyldigt billede.",
@@ -254,13 +238,11 @@
     "search": "Søg klistermærker",
     "noResults": "Ingen klistermærker fundet",
     "store": "Klistermærkebutik",
-    "myCollection": "Mine klistermærker",
     "packs": "Klistermærkepakker",
     "explore": "Udforsk",
     "myPacks": "Lavet af mig",
     "install": "Tilføj",
     "installed": "Tilføjet",
-    "uninstall": "Fjern",
     "createPack": "Opret pakke",
     "editPack": "Rediger pakke",
     "packName": "Pakkenavn",
@@ -275,10 +257,6 @@
     "stickersCount_one": "{{count}} sticker.",
     "stickersCount_other": "{{count}} stickers.",
     "noPacks": "Ingen klistermærkepakker fundet",
-    "viewPack": "Se pakke",
-    "saveDraft": "Gem som udkast",
-    "packCreated": "Pakke oprettet",
-    "reviewSubmitted": "Indsendt til admin-gennemgang",
     "reviews": "Gennemgang",
     "noReviews": "Ingen klistermærkepakker venter på gennemgang",
     "approve": "Godkend",
@@ -293,10 +271,7 @@
     "creator": "Skaber",
     "viewStickers": "Se klistermærker",
     "pendingReviewHint": "Hos administrator til gennemgang; vises i Udforsk efter godkendelse",
-    "invalidName": "Vælg et synligt navn på op til 100 tegn.",
     "favoritesTitle": "Favoritstickers",
-    "favorite": "Favoritsticker",
-    "favorited": "Sticker tilføjet til favoritter.",
     "serverEmpty": "Dette rum har endnu intet stickeralbum.",
     "serverEmptyHint": "En rumadministrator kan tilføje et under Rumindstillinger → Rummets stickers."
   },
@@ -310,7 +285,6 @@
     "empty": "Ingen fastgjorte beskeder endnu.",
     "jump": "Spring til besked",
     "unpin": "Frigør",
-    "deletedMessage": "Besked slettet",
     "attachmentOnly": "Vedhæftning",
     "system": "{{actor}} fastgjorde <message>en besked</message>",
     "titleUnseen": "Fastgjorte beskeder, med nye"

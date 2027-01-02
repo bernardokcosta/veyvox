@@ -1,18 +1,9 @@
 {
   "failure": {
-    "notAuthenticated": "Bu örnek için kimlik doğrulanmadı",
-    "invalidResponse": "Yükleme yanıtı ayrıştırılamadı",
     "uploadError": "Yükleme hatası",
     "downloadError": "İndirme hatası",
     "fileUnavailable": "Dosya artık kullanılamıyor — kaldırıp yeniden yükle",
-    "noDestination": "Hedef tanımlayıcısı yok — devam ettirilemiyor",
-    "destinationMissing": "Hedef tanımlayıcısı eksik",
-    "permissionDenied": "İzin reddedildi",
-    "lostDownload": "İndirme devam ettirilemiyor — veriler kayboldu. İndirmeyi yeniden başlat.",
-    "uploadHandleMissing": "Dosya tanımlayıcısı eksik — kaldırıp yeniden yükle",
-    "downloadHandleMissing": "Hedef tanımlayıcısı eksik — indirmeyi yeniden başlat",
-    "downloadFailed": "İndirme başarısız: {{status}}",
-    "resumeFailed": "Devam ettirme başarısız: {{status}}"
+    "permissionDenied": "İzin reddedildi"
   },
   "transfers": {
     "title": "Aktarımlar",

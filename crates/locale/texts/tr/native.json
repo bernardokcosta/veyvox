@@ -1,6 +1,5 @@
 {
   "server": {
-    "windowTitle": "Veyvox — Bağlan",
     "welcomeTitle": "Veyvox'a hoş geldin",
     "welcomeSubtitle": "Örneğine bağlan",
     "switchTitle": "Örneği değiştir",
@@ -10,11 +9,9 @@
     "cancel": "İptal",
     "connecting": "Bağlanılıyor…",
     "errorEmpty": "Lütfen bir örnek adresi gir",
-    "errorTimeout": "Bağlantı zaman aşımına uğradı. Adresi kontrol et ve tekrar dene.",
     "errorUnreachable": "Bağlanılamadı. Adresi kontrol et ve tekrar dene.",
     "errorStatus": "Bağlanılamadı. Sunucu {{status}} durumuyla yanıt verdi.",
     "errorNotVeyvox": "Bu adres bir Veyvox örneği değil.",
-    "errorOther": "Bağlanılamadı: {{message}}",
     "tooDifferentTitle": "Bu sunucunun ve uygulamanın sürümleri birbirinden çok farklı",
     "tooDifferent": "Uygulamayı güncelleyin veya bir sunucu yöneticisinden sunucuyu güncellemesini isteyin.",
     "insecure": "Bu adres HTTP kullanıyor; yoldaki başkaları şifren dahil her şeyi okuyabilir. Yalnızca güvendiğin bir ağda kullan.",
@@ -66,11 +63,7 @@
     "cut": "Kes",
     "copy": "Kopyala",
     "paste": "Yapıştır",
-    "selectAll": "Tümünü seç",
-    "addToDictionary": "Sözlüğe ekle",
-    "noSuggestions": "Yazım önerisi yok",
-    "copyLink": "Bağlantıyı kopyala",
-    "copyImage": "Görseli kopyala"
+    "selectAll": "Tümünü seç"
   },
   "shortcut": {
     "toggleMute": "Mikrofonu aç/kapat",
@@ -82,7 +75,6 @@
   },
   "menu": {
     "about": "{{name}} hakkında",
-    "sourceAttribution": "AGPL-3.0-only · Kaynak kodu: {{url}}",
     "hideApp": "{{name}} uygulamasını gizle",
     "hideOthers": "Diğerlerini gizle",
     "showAll": "Tümünü göster",
@@ -112,8 +104,6 @@
     "notificationRestart": "Yeniden başlatıp {{version}} sürümünü kurmak için tıkla.",
     "notificationAvailable": "Veyvox {{version}} kullanılabilir",
     "notificationDownload": "İndirme sayfasını açmak için tıkla.",
-    "unavailableBuild": "Güncelleyici bu derlemede kullanılamıyor.",
-    "restartFailed": "Uygulama, güncellemeyi kurmak için yeniden başlatılamadı.",
     "check": "Güncellemeleri kontrol et…",
     "checkAfterFailure": "Güncellemeleri kontrol et… (son deneme başarısız)",
     "checking": "Güncellemeler kontrol ediliyor…",
@@ -121,8 +111,7 @@
     "ready": "Güncelleme hazır",
     "available": "Güncelleme kullanılabilir",
     "restartToInstall": "Kurmak için yeniden başlat",
-    "downloadVersion": "Veyvox {{version}} indir…",
-    "download": "Güncellemeyi indir…"
+    "downloadVersion": "Veyvox {{version}} indir…"
   },
   "tray": {
     "show": "Veyvox'i göster",
@@ -133,10 +122,6 @@
   },
   "badge": {
     "description": "Okunmamış bildirimler: {{count}}"
-  },
-  "profile": {
-    "closeOldApp": "{{name}} hâlâ çalışıyor. Bildirim alanı dahil tamamen kapatıp Veyvox’u yeniden aç. Hesabın ve ayarların o zaman taşınır.",
-    "removeOldApp": "Veyvox hesabını ve ayarlarını devraldı. Eski uygulamayı Çöp Sepeti’ne taşıyabilirsin: {{path}}"
   },
   "emoji": {
     "search": "Arama",

@@ -80,6 +80,8 @@ pub(crate) struct Phone {
     shareables: Signal<Option<Vec<Shareable>>>,
     level: Signal<Option<Level>>,
     places: Signal<BTreeMap<View, Place>>,
+    /// How large the pictures are by themselves, where the engine makes them fit.
+    wholes: Signal<BTreeMap<View, (u32, u32)>>,
     played: Signal<Option<Played>>,
     inspection: Signal<Option<Inspection>>,
     recording: Signal<Option<Recording>>,
@@ -179,6 +181,7 @@ impl Phone {
             shareables: Signal::new(None),
             level: Signal::new(None),
             places: Signal::new(BTreeMap::new()),
+            wholes: Signal::new(BTreeMap::new()),
             played: Signal::new(None),
             inspection: Signal::new(None),
             recording: Signal::new(None),
@@ -241,10 +244,13 @@ impl Phone {
         self.played
     }
 
-    /// How large the pictures of somebody are, once there are any.
+    /// How large the pictures of somebody are, once there are any. That does not depend on how
+    /// large they are drawn here: what is drawn depends on it.
     pub(crate) fn picture_size(self, view: View) -> Option<(u32, u32)> {
         let places = self.places.read();
-        places.get(&view).map(|place| (place.width, place.height))
+        let place = places.get(&view)?;
+        let whole = self.wholes.read().get(&view).copied();
+        Some(whole.unwrap_or((place.width, place.height)))
     }
 
     // --- What somebody does ---
@@ -768,6 +774,14 @@ impl Phone {
             }
             EngineNews::Placed(view, None) => {
                 self.places.write().remove(&view);
+                self.wholes.write().remove(&view);
+            }
+            EngineNews::Whole {
+                view,
+                width,
+                height,
+            } => {
+                self.wholes.write().insert(view, (width, height));
             }
             // Whoever draws them knows.
             EngineNews::Pictures(_) => {}
@@ -808,6 +822,7 @@ impl Phone {
     fn engine_ended(mut self) {
         tracing::warn!("the engine of calls ended");
         self.places.write().clear();
+        self.wholes.write().clear();
         self.level.set(None);
         self.within.write().rings = [None; 2];
         self.forget_inspection();

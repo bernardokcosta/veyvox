@@ -1,7 +1,5 @@
 {
   "feedback": {
-    "micDeniedListener": "O acesso ao microfone foi negado. Você entrou apenas para ouvir. Toque em \"Permitir microfone\" para liberar o acesso.",
-    "micRestoreFailed": "Não foi possível restaurar o microfone",
     "micPermissionRevoked": "A permissão de acesso ao microfone foi revogada",
     "micDisconnectedDefault": "O microfone foi desconectado. Usando o dispositivo padrão do sistema.",
     "micDisconnected": "Microfone desconectado",
@@ -11,293 +9,6 @@
     "cameraDisconnected": "Câmera desconectada",
     "joinedOtherSession": "A conexão de voz foi encerrada porque você entrou por outra sessão",
     "outputDisconnectedDefault": "O alto-falante foi desconectado. Usando o dispositivo padrão do sistema."
-  },
-  "juno": {
-    "pizza": {
-      "title": "Pizza Maluca",
-      "rules": "Pode ser jogada sobre qualquer cor ou número, sem mudar a cor. Sorteia de 1 a 5 com chances iguais para cada mão e retira essa quantidade de cartas, ou menos para deixar pelo menos uma. Cada carta vai aleatoriamente para outro jogador, com chances iguais; você pode receber mais de cinco no total. A troca dura 5 segundos; as cartas transferidas mantêm a farinha, inclusive quando são jogadas.",
-      "resolving": "A Pizza Maluca está misturando as mãos…",
-      "floured": "Com farinha"
-    },
-    "monarch": {
-      "title": "Monarca",
-      "rules": "Pode ser jogada sobre qualquer cor ou número, sem mudar a cor. Ao jogá-la, você é obrigado a escolher outro jogador para trocar toda a sua mão com a dele. Se for sua última carta, você vence imediatamente sem trocar.",
-      "chooseTarget": "Decreto do Monarca",
-      "chooseSubtitle": "Escolha com quem trocar toda a sua mão",
-      "swapWith": "Trocar mão com {{name}}",
-      "swapped": "{{actor}} trocou de mão com {{target}}!",
-      "banner": "A Monarquia Começou!"
-    },
-    "zika": {
-      "title": "Zika",
-      "rules": "Pode ser jogada sobre qualquer cor ou número, sem mudar a cor. Remove todas as cartas especiais e de ação da mão do próximo jogador (+2, Reverter, Bloquear, Coringa, +4 e raras) e substitui cada uma por uma carta numérica aleatória do monte, mantendo o mesmo número de cartas. Se for sua última carta, você vence imediatamente.",
-      "banner": "ZIKA!",
-      "swappedOne": "{{target}} levou Zika! 1 carta especial trocada por normal.",
-      "swapped": "{{target}} levou Zika! {{amount}} cartas especiais trocadas por normais.",
-      "escaped": "{{target}} escapou da Zika! Já só tinha cartas normais.",
-      "showcaseTitle": "Sua mão foi Zikada!",
-      "showcaseSubtitle": "Cartas especiais trocadas por cartas normais"
-    },
-    "galinhauves": {
-      "title": "Galinhauves",
-      "rules": "Pode ser jogada sobre qualquer cor ou número, sem mudar a cor. A galinha voa sobre a mão do próximo jogador e cobre de 1 a 4 cartas aleatórias com ovo, ocultando-as. Essas cartas podem ser jogadas às cegas a qualquer momento: se a carta servir, vai para a mesa com uma marca leve de ovo; se não servir, volta para a mão revelada com marca leve e você compra 2 cartas. Se for sua última carta, você vence imediatamente.",
-      "banner": "GALINHAUVES!",
-      "eggedOne": "{{target}} levou ovada! 1 carta ficou coberta de ovo.",
-      "egged": "{{target}} levou ovada! {{amount}} cartas ficaram cobertas de ovo.",
-      "escaped": "{{target}} já estava com todas as cartas cobertas de ovo!",
-      "coveredCard": "Carta coberta de ovo",
-      "stainedCard": "manchada de ovo",
-      "missBanner": "Ovo quebrado!",
-      "miss": "{{name}} arriscou no escuro e comprou {{amount}} cartas!"
-    },
-    "intoxicated": {
-      "title": "Entorpecido",
-      "instruction": "Entorpecido nesta jogada: 50% de chance de errar a carta ou a cor do coringa.",
-      "affected": "{{name}} está entorpecido.",
-      "miss": "{{name}} errou a jogada e comprou {{amount}}. As cartas continuam na mão.",
-      "colorChanged": "{{name}} escolheu outra cor sob o efeito do entorpecimento.",
-      "rules": "Uma carta rara, jogável sobre qualquer cor ou símbolo sem alterar a cor atual. O próximo jogador fica entorpecido por uma jogada: há 50% de chance de errar uma carta comum, manter as duas cartas na mão, comprar duas e passar. Com um coringa, há 50% de chance de escolher uma das outras três cores, sem essa punição extra. O efeito termina após a jogada."
-    },
-    "guide": {
-      "subtitle": "Conheça a mesa, entenda as cartas e prepare a próxima jogada.",
-      "contents": "Sumário do guia",
-      "sections": {
-        "start": "Para começar",
-        "turn": "Sua vez",
-        "special": "Cartas de ação",
-        "juno": "Diga JUNO",
-        "memory": "Cartas especiais",
-        "score": "Resultado e XP",
-        "table": "Ao redor da mesa",
-        "stacking": "Empilhar",
-        "duos": "Duplas"
-      },
-      "start": {
-        "goal": "Seja a primeira pessoa a ficar sem cartas.",
-        "deal": "Cada pessoa começa com sete cartas. São quatro cores; o baralho clássico tem 108 cartas. A primeira carta aberta é um número e o jogo começa no sentido horário.",
-        "setup": "O Juno tem de dois a seis lugares em um canal de voz do espaço. O anfitrião cria a mesa e inicia a rodada depois que os jogadores entram."
-      },
-      "turn": {
-        "match": "Combine a cor ativa ou o número ou símbolo da última carta. Um coringa permitido também pode ser jogado. Todos estes exemplos combinam com um 5 azul:",
-        "draw": "Você pode comprar uma carta, não continuar comprando até encontrar uma que sirva. Se a nova carta puder ser jogada, jogue essa carta ou passe; depois de comprar, não pode jogar outra carta da mão. Se ela não combinar, sua vez termina automaticamente. Não é possível simplesmente passar antes de comprar uma carta jogável.",
-        "clock": "São {{seconds}} segundos para o turno inteiro, incluindo a decisão depois de comprar. Se o tempo acabar, compre uma e passe; se já comprou, apenas passe. Dizer JUNO não reinicia o relógio. A maldição da memória tem outra penalidade por tempo esgotado.",
-        "clockStacking": "Com pilha pendente valem os mesmos segundos, mas o tempo esgotado compra a pilha inteira e passa a vez."
-      },
-      "examples": {
-        "top": "5 azul · última carta",
-        "color": "9 azul · mesma cor",
-        "number": "5 vermelho · mesmo número",
-        "wild": "Coringa · escolha a cor"
-      },
-      "effects": {
-        "skip": "O próximo jogador perde a vez. Com duas pessoas, você joga novamente.",
-        "reverse": "Inverte o sentido do jogo. Com duas pessoas, pula o adversário e você joga novamente.",
-        "draw2": "O próximo jogador compra duas cartas e perde a vez. Ele não pode responder com outra carta de compra.",
-        "wild": "Pode ser jogado sobre qualquer cor ou símbolo e permite escolher a próxima cor ativa.",
-        "draw4": "Escolha uma cor; o próximo jogador compra quatro e perde a vez. Só pode ser jogado se você não tiver nenhuma carta da cor ativa, mesmo que um número ou símbolo de outra cor combine.",
-        "limits": "Não há acúmulo de compras nem desafio do +4. Se sua última carta for +2 ou +4, a compra ainda é aplicada antes de calcular as posições finais.",
-        "stackingNote": "Com empilhar ativado, +2 e +4 encadeiam sem combinar cor e sem restrição do +4. Um +4 de resposta pode nomear a próxima cor.",
-        "draw2Stacking": "Com empilhar: soma 2 à pilha para o próximo responder ou comprar. Sem pilha: ele compra duas e passa a vez.",
-        "draw4Stacking": "Com empilhar: soma 4 à pilha para o próximo responder ou comprar, e pode nomear a próxima cor. Sem pilha: ele compra quatro e passa a vez, só se você não tiver carta da cor ativa."
-      },
-      "announce": "Com duas cartas, aperte o logo JUNO antes de jogar e ficar com uma. É um botão, não reconhecimento de voz. Dizer depois não corrige o esquecimento; ganhar cartas também apaga seu anúncio anterior.",
-      "reporting": {
-        "unknown": "Isso depende da mesa: servidores mais novos usam denúncias dos jogadores; os antigos usam a penalidade automática descrita abaixo. A regra ativa é confirmada quando há uma mesa disponível.",
-        "detail": "A primeira denúncia válida faz o acusado comprar duas, sem mudar a vez atual nem reiniciar o relógio. Você pode denunciar fora da sua vez, mas não a si mesmo. Espectadores não denunciam. A oportunidade termina aos dez segundos, quando o acusado ganha cartas ou sai, ou quando a rodada acaba. Uma vitória não é reaberta por denúncia."
-      },
-      "memory": {
-        "intro": "Pode ser jogada sobre qualquer cor ou número, sem mudar a cor. Faz o próximo jogador jogar às cegas, ocultando a mão, a carta do meio e a cor ativa: acertar encerra a maldição normalmente; errar ou estourar o tempo mantém a carta na mão, compra duas e passa a vez. Se for sua última carta, você vence imediatamente.",
-        "play": "Escolha uma das suas cartas ocultas, sem espiá-la. Uma combinação válida ou um coringa permitido encerra a maldição e aplica o efeito normal da carta. Um coringa às cegas mantém a cor anterior, sem seletor de cores; a restrição do +4 continua valendo.",
-        "miss": "Se errar, a carta escolhida continua oculta na sua mão, você compra duas, a maldição termina e a vez passa uma vez. Se o tempo acabar, também compra duas, encerra a maldição e passa.",
-        "limits": "Não dá para comprar ou passar para evitar a tentativa às cegas. Denúncias não curam a maldição. Se a carta de memória for sua última carta, você vence sem deixar outro jogador amaldiçoado.",
-        "inactive": "Não está ativa nesta rodada: o baralho clássico dela não contém a carta rara de memória.",
-        "lobby": "A carta rara só entra quando os aplicativos de todos os jogadores humanos são compatíveis. Uma mesa com versões diferentes pode usar o baralho clássico; o baralho não muda durante a rodada.",
-        "disabled": "Cartas especiais desligadas nesta mesa: o baralho é o clássico de 108."
-      },
-      "score": {
-        "ranking": "A primeira mão vazia vence. As demais posições seguem a quantidade de cartas restantes, incluindo qualquer compra causada pela última carta.",
-        "award": "XP de base",
-        "ties": "Empates compartilham posição e prêmio base: duas pessoas empatadas em segundo partem de 80 XP cada, e a posição seguinte é a quarta. Só contam rodadas concluídas apenas por humanos e com vencedor; só o vencedor ganha uma vitória. Sair antes não dá posição nem XP.",
-        "dynamic": "O XP final soma bônus pequenos e determinísticos ao prêmio base: média das mãos adversárias (com teto), mesa maior (quatro ou mais finalistas) e rodada sem desistências. Empatados mantêm sempre o mesmo XP, e todo finalista recebe pelo menos o prêmio base.",
-        "practice": "Uma rodada iniciada com bot continua sendo treino, mesmo que ele saia depois: não dá XP, vitórias ou rodadas no ranking. O XP pertence a este espaço e soma seus canais de voz, não outros espaços.",
-        "pending": "Enquanto o resultado está sendo salvo, o XP está pendente, ainda não foi recebido. Uma nova mesa fica disponível depois que esse resultado é resolvido.",
-        "stackingWin": "Com empilhar ativado, um +2/+4 final vence na hora: a pilha morre com a rodada e ninguém a compra.",
-        "rankingStacking": "A primeira mão vazia vence na hora — um +2/+4 final nunca compra para ninguém. As demais posições seguem a quantidade de cartas restantes."
-      },
-      "table": {
-        "seats": "Você pode assistir a uma rodada em andamento, mas novos jogadores não entram no meio dela. Depois do resultado, o anfitrião abre um novo lobby; as outras pessoas entram nessa nova mesa explicitamente.",
-        "leave": "Sair do jogo libera seu lugar e devolve suas cartas ao monte de compra, mas não desconecta você da voz. Voltar ao mosaico apenas esconde a mesa: não sai do jogo. Com menos de duas pessoas, a rodada termina sem vencedor.",
-        "deck": "Quando o monte de compra acaba, os descartes são embaralhados de novo, exceto a última carta aberta. Uma penalidade compra só as cartas disponíveis se não houver a quantidade completa. Se um ciclo inteiro não tiver compra disponível nem jogada válida, a rodada empata, sem XP.",
-        "connection": "Uma reconexão breve da voz mantém seu lugar só enquanto o período de tolerância existente for válido. Mesas em andamento são temporárias: reiniciar o servidor encerra os jogos.",
-        "expiry": "A rodada também expira depois de duas horas, sem vencedor nem XP. Rodadas encerradas por saída de jogadores ou falta de jogadas também não dão XP."
-      },
-      "stacking": {
-        "rules": "Com empilhar ativado, +2 ou +4 responde qualquer pilha pendente, independente da cor. Cada resposta soma as cartas à pilha e passa adiante; empilhar +2 sobre +4 (e vice-versa) vale. Um +2 empilhado define a cor ativa como a sua; um +4 empilhado mantém a cor atual, a menos que uma nova seja nomeada. A última carta ainda vence na hora.",
-        "limits": "Sem +2/+4 na mão, a pilha inteira é comprada na hora: nenhuma compra pode pescar uma resposta, e a vez passa. Tendo uma, você pode responder ou comprar a pilha toda. O tempo esgotado também compra a pilha.",
-        "plus": "+{{amount}}",
-        "take": "Com pilha pendente, comprar é levar a pilha toda e passar a vez; o tempo esgotado faz o mesmo."
-      },
-      "duos": {
-        "rules": "Dois jogadores por dupla, com os assentos 1–2 contra 3–4. Você vê a mão inteira no assento do parceiro, mas joga só com as suas cartas.",
-        "limits": "Se o parceiro sair, você termina a rodada sozinho.",
-        "winner": "Quem fica sem cartas primeiro vence pela dupla. Quem terminou na dupla vencedora divide o primeiro lugar e, em rodadas válidas para o ranking, recebe o mesmo XP e uma vitória por jogador.",
-        "ranking": "Quem terminou na outra dupla fica em segundo lugar, com o bônus de XP pelas cartas restantes calculado para cada jogador. Sair antes do fim não dá posição nem XP."
-      }
-    },
-    "settings": {
-      "title": "Configurações do Juno",
-      "languageGroup": "Idioma",
-      "language": "Idioma do jogo",
-      "automatic": "Automático (Veyvox)",
-      "automaticDubbing": "Automático (Veyvox)",
-      "dubbing": "Dublagem e texto das cartas",
-      "brazilianPortuguese": "Português (Brasil)",
-      "audioGroup": "Áudio",
-      "effects": "Efeitos sonoros",
-      "music": "Música de fundo",
-      "autoplayBlocked": "O navegador pausou a música. Aperte reproduzir para ativar.",
-      "musicFailed": "Não foi possível reproduzir a música. Você pode tentar novamente.",
-      "playMusic": "Reproduzir música"
-    },
-    "memory": {
-      "title": "Memória nebulosa",
-      "hiddenCard": "Carta oculta {{number}}",
-      "hiddenPile": "Última carta oculta",
-      "instruction": "Jogue às cegas. Errou: +2 e passa.",
-      "affected": "{{name}} está sob a maldição da memória.",
-      "miss": "{{name}} errou a tentativa às cegas e comprou {{amount}}.",
-      "rules": "Uma carta rara Alzheimer mantém a cor atual e esconde a mão e a cor para o próximo jogador. Jogue uma carta às cegas: acertar a cor ou um coringa válido encerra a maldição; errar mantém a carta na mão, compra duas e passa a vez. Não dá para escapar comprando ou passando; o tempo esgotado também compra duas. Um coringa às cegas mantém a cor atual. O efeito termina ao encerrar a rodada ou sair o jogador afetado."
-    },
-    "addBot": "Adicionar jogador bot",
-    "removeBot": "Remover jogador bot {{name}}",
-    "botName": "Bot Juno {{number}}",
-    "practice": "Treino",
-    "practiceHint": "Partidas com bots são de treino: não dão XP, vitórias ou rodadas no ranking.",
-    "nextTurn": "Próximo jogador",
-    "turnTime": "Tempo restante do turno",
-    "announcedBy": "{{name}} gritou JUNO!",
-    "report": "Denunciar",
-    "reportPlayer": "Denunciar {{name}} por não dizer JUNO",
-    "reportTime": "{{seconds}} segundos para denunciar",
-    "reportConfirmed": "{{reporter}} denunciou {{target}} por não dizer JUNO: +{{amount}}.",
-    "legacyJunoRules": "Com duas cartas, aperte o botão JUNO antes de jogar e ficar com uma; caso contrário, compre duas.",
-    "reportRules": "Com duas cartas, aperte JUNO antes de jogar e ficar com uma. Se esquecer, outro jogador da mesa pode denunciar em até 10 segundos para você comprar duas cartas. Sem denúncia, não há punição. A partida continua; comprar cartas, sair ou terminar a rodada encerra a janela. Computadores não denunciam automaticamente.",
-    "rankingTitle": "Ranking do espaço",
-    "spaceRanking": "Ranking de {{space}}",
-    "roundResults": "Resultado da rodada",
-    "victory": "Vitória!",
-    "xpEarned": "+{{xp}} XP ganhos",
-    "totalXp": "XP total",
-    "rank": "Posição",
-    "noRank": "Ainda sem posição",
-    "yourStats": "Seu progresso",
-    "winsLabel": "Vitórias",
-    "roundsLabel": "Rodadas",
-    "wins_one": "{{count}} vitória",
-    "wins_many": "{{count}} vitórias",
-    "wins_other": "{{count}} vitórias",
-    "rounds_one": "{{count}} rodada",
-    "rounds_many": "{{count}} rodadas",
-    "rounds_other": "{{count}} rodadas",
-    "emptyRanking": "Nenhuma rodada concluída ainda. Jogue a primeira para começar o ranking deste espaço.",
-    "creditPending": "Salvando o XP desta rodada. Aguarde antes de abrir uma nova mesa.",
-    "abandoned": "Saiu da rodada",
-    "unranked": "Sem XP nesta rodada",
-    "rankingUnavailable": "O servidor deste espaço ainda não oferece ranking do Juno.",
-    "backToGame": "Voltar à mesa",
-    "previousPage": "Página anterior",
-    "nextPage": "Próxima página",
-    "scoreHint": "O XP do Juno pertence a este espaço e soma todos os seus canais de voz.",
-    "scoreRules": "1º: 120 XP · 2º: 80 XP · 3º: 40 XP · 4º: 20 XP · 5º: 10 XP · 6º: 5 XP de base, mais bônus pequenos por cartas, tamanho da mesa e ausência de desistências. Empates compartilham posição e XP. Só contam rodadas concluídas com vencedor; sair antes não rende XP.",
-    "chooseGame": "Escolha um jogo para jogar com quem está na chamada.",
-    "name": "Juno",
-    "games": "Jogos",
-    "open": "Abrir Juno",
-    "tagline": "Uma boa rivalidade entre amigos",
-    "invitation": "A próxima rodada começa aqui",
-    "description": "Combine cores, vire o jogo e seja o primeiro a ficar sem cartas. Um jogo original para 2 a 6 pessoas neste canal de voz.",
-    "create": "Criar uma mesa",
-    "lobbyTitle": "Puxe uma cadeira",
-    "lobbyHint": "Quem está na chamada pode entrar. O anfitrião começa quando a mesa estiver pronta.",
-    "join": "Entrar na mesa",
-    "leave": "Sair do jogo",
-    "leaveConfirm": "Sair deste jogo? Seu lugar e suas cartas serão liberados. Você continua na chamada.",
-    "start": "Iniciar rodada",
-    "rematch": "Abrir uma nova mesa",
-    "waitingHost": "Esperando o anfitrião começar…",
-    "seats": "{{occupied}} / {{max}} lugares",
-    "emptySeat": "Lugar disponível",
-    "full": "Mesa cheia",
-    "host": "Anfitrião",
-    "ready": "Pronto",
-    "you": "(você)",
-    "players": "Jogadores",
-    "inProgress": "Rodada em andamento",
-    "mosaic": "Voltar ao mosaico",
-    "reconnecting": "Reconectando à chamada. Seu lugar é mantido durante o período de reconexão da voz.",
-    "yourTurn": "Sua vez",
-    "theirTurn": "Vez de {{name}}",
-    "yourHand": "Suas cartas",
-    "playHint": "Escolha uma carta destacada ou compre uma",
-    "waitHint": "Prepare sua próxima jogada",
-    "drawnHint": "Jogue a carta que acabou de comprar ou passe",
-    "draw": "Comprar uma",
-    "pass": "Passar a vez",
-    "drawPile": "Comprar",
-    "discardPile": "Última carta",
-    "playCard": "Jogar {{card}}",
-    "card": "{{face}} {{color}}",
-    "chooseColor": "Escolha a próxima cor",
-    "sayJuno": "Dizer Juno antes de jogar",
-    "missedJuno": "Não disse Juno: compre duas cartas.",
-    "lastPlay": "{{name}} jogou {{card}}.",
-    "activeColor": "Cor: {{color}}",
-    "clockwise": "Sentido horário",
-    "counterclockwise": "Sentido anti-horário",
-    "spectating": "Você está assistindo. Entre na próxima mesa para jogar.",
-    "winner": "{{name}} venceu!",
-    "finished": "Rodada encerrada",
-    "results": {
-      "playersLeft": "Não há jogadores suficientes para continuar. Esta rodada não tem vencedor.",
-      "stalemate": "Não é possível comprar nem jogar cartas. A rodada empatou.",
-      "expired": "Esta mesa atingiu o limite de duas horas. Abra uma nova mesa."
-    },
-    "cardCount_one": "{{count}} carta",
-    "cardCount_many": "{{count}} cartas",
-    "cardCount_other": "{{count}} cartas",
-    "colors": {
-      "coral": "Vermelho",
-      "amber": "Amarelo",
-      "mint": "Verde",
-      "sky": "Azul"
-    },
-    "faces": {
-      "skip": "Bloqueio",
-      "reverse": "Inverter",
-      "draw2": "Comprar duas",
-      "wild": "Coringa",
-      "draw4": "Coringa comprar quatro",
-      "memory": "Carta Alzheimer"
-    },
-    "rules": "Como jogar",
-    "rulesText": "Cada jogador recebe 7 cartas. Combine a cor ou o símbolo da última carta, ou jogue um coringa e escolha a cor. Fique sem cartas para vencer.\nBloqueio pula o próximo jogador; inverter muda o sentido (com dois jogadores, pula o adversário). +2 e +4 fazem o próximo comprar e perder a vez. Não acumulam. +4 só pode ser jogado sem nenhuma carta da cor ativa; não há desafios.\nCompre uma: só pode jogar essa nova carta, se combinar, ou passar. Se ela não combinar, a vez passa automaticamente.\nSão 45 segundos por turno. Ao acabar o tempo, compre uma e passe; se já comprou, apenas passe. Ao sair, suas cartas voltam ao baralho; com menos de dois jogadores a rodada termina sem vencedor. Uma reconexão rápida da voz mantém seu lugar. Reiniciar o servidor encerra os jogos.",
-    "comingSoon": "Em breve",
-    "options": {
-      "title": "Opções da partida",
-      "specials": "Cartas especiais",
-      "specialsHint": "Memória, Entorpecido, Pizza Maluca, Monarca, Zika e Galinhauves. Desligado: baralho clássico de 108 cartas.",
-      "stacking": "Permitir empilhar",
-      "stackingHint": "+2 e +4 empilham uns sobre os outros. Sem carta para responder? Compre a pilha toda.",
-      "mode": "Modo de jogo",
-      "single": "Individual",
-      "duos": "Duplas",
-      "duosHint": "Dois times de dois. Você vê a mão do parceiro; a dupla vence junta."
-    },
-    "stackPending": "+{{amount}} para comprar",
-    "stackTaken": "{{name}} comprou {{amount}} cartas da pilha",
-    "teamA": "Dupla A",
-    "teamB": "Dupla B",
-    "partnerHand": "Mão da dupla"
   },
   "soundboard": {
     "title": "Painel de áudios",
@@ -430,8 +141,7 @@
       "microphone": "Microfone",
       "camera": "Câmera",
       "screen": "Tela",
-      "screenAudio": "Áudio da tela",
-      "unknown": "Desconhecido"
+      "screenAudio": "Áudio da tela"
     },
     "remoteParticipant": "Remoto",
     "acceleration": {
@@ -454,16 +164,6 @@
     }
   },
   "screenPicker": {
-    "borderless": {
-      "deniedUser": "A permissão para compartilhar sem o contorno de captura do Windows foi negada. O compartilhamento está bloqueado.",
-      "deniedSystem": "O Windows ou um administrador bloqueou a captura sem contorno. Libere o acesso antes de tentar novamente.",
-      "notDeclared": "Esta instalação não pode solicitar captura sem contorno. Atualize ou repare o aplicativo desktop.",
-      "unsupported": "Este aplicativo ou esta versão do Windows não pode garantir captura SDR sem contorno. Atualize antes de compartilhar com Forçar SDR.",
-      "cancelled": "A solicitação de captura sem contorno foi cancelada. Nenhuma transmissão foi iniciada.",
-      "timeout": "O Windows não concluiu a solicitação de permissão a tempo. Nenhuma transmissão foi iniciada.",
-      "failed": "Não foi possível confirmar a permissão de captura sem contorno. O compartilhamento continua bloqueado.",
-      "requestAgain": "Solicitar permissão novamente"
-    },
     "title": "Compartilhar sua tela",
     "tabs": {
       "screens": "Telas",
@@ -481,13 +181,10 @@
     "choose": "Escolher",
     "chooseAgain": "Escolher outra coisa",
     "preview": "Pré-visualizar",
-    "audioNeedsRepick": "A configuração de áudio do sistema só vale depois que você escolher de novo.",
     "cancelled": "Nada foi escolhido.",
     "unsupported": "Este navegador não consegue compartilhar sua tela.",
     "unsupportedAndroid": "O compartilhamento de tela no Android exige Android 10 ou superior e uma versão atualizada do aplicativo Veyvox via HTTPS.",
     "captureFailed": "Não foi possível iniciar a captura.",
-    "startFailed": "Não foi possível iniciar a transmissão.",
-    "audioCaptureFailed": "Não foi possível iniciar a captura com o áudio do sistema. Desative o áudio do sistema se o seu sistema não for compatível.",
     "start": "Iniciar transmissão",
     "subtitle": "Escolha o que compartilhar e comece. A qualidade se ajusta sozinha.",
     "stageIdle": "Nada selecionado ainda",
@@ -495,8 +192,7 @@
     "permissionHintMac": "O macOS bloqueia a captura de tela até que o Veyvox tenha permissão de Gravação de Tela. Conceda-a em Ajustes do Sistema → Privacidade e Segurança → Gravação de Tela e tente novamente.",
     "retrySources": "Tentar novamente",
     "kind": {
-      "monitor": "Tela",
-      "window": "Janela"
+      "monitor": "Tela"
     }
   },
   "streamSettings": {
@@ -550,7 +246,6 @@
     "softwareH264Fallback": "A codificação H264 por hardware não está disponível. O OpenH264 por software está em uso; o VP9 pode ter melhor desempenho."
   },
   "stream": {
-    "sharingYourScreen": "Você está compartilhando sua tela",
     "quality": "Qualidade da transmissão",
     "qualityValue": "{{height}}p {{fps}}fps",
     "volume": "Volume da transmissão",
@@ -577,18 +272,15 @@
     "publisherNetwork": "A rede de quem transmite está instável",
     "publisherCpu": "O computador de quem transmite não consegue codificar o vídeo rápido o suficiente",
     "viewerNetwork": "Sua conexão está instável",
-    "reconnecting": "Conexão perdida — reconectando…",
-    "unknown": "A conexão está instável; não foi possível determinar o lado afetado"
+    "reconnecting": "Conexão perdida — reconectando…"
   },
   "voiceDiagnostics": {
     "selfNetwork": "Sua conexão está instável",
-    "participantNetwork": "{{name}} está com a conexão instável",
     "reconnecting": "A conexão com o servidor de voz foi interrompida — reconectando…"
   },
   "channelDuration": "Canal ativo há {{duration}}",
   "controls": {
     "hideNonVideo": "Ocultar participantes sem vídeo",
-    "showNonVideo": "Mostrar participantes sem vídeo",
     "spaceMutedSelfMuted": "Silenciado no espaço (você também se silenciou)",
     "unmuteShortcut": "Reativar microfone (M)",
     "muteShortcut": "Silenciar (M)",
@@ -627,11 +319,6 @@
   "camera": {
     "front": "Frontal",
     "rear": "Traseira",
-    "auto": "Automático",
-    "autoSystemDefault": "Automático (padrão do sistema)",
-    "selected": "Câmera selecionada",
-    "fallbackName": "Câmera {{index}}",
-    "select": "Selecionar câmera",
     "switch": "Trocar câmera",
     "turnOn": "Ligar câmera",
     "turnOff": "Desligar câmera"
@@ -641,14 +328,12 @@
     "peopleInVoice_many": "{{count}} pessoas na voz",
     "peopleInVoice_other": "{{count}} pessoas na voz",
     "switchNotice": "Você vai sair de <current>{{current}}</current> e entrar em <target>{{target}}</target>",
-    "checkingCamera": "Verificando câmera…",
     "tapToPreview": "Toque para pré-visualizar a câmera",
     "cameraDenied": "Permissão de câmera negada.",
     "stopPreview": "Parar pré-visualização",
     "enablePreview": "Ativar pré-visualização da câmera",
     "previewError": {
       "inUse": "A câmera está sendo usada por outro aplicativo.",
-      "unavailable": "A câmera selecionada não está disponível.",
       "notFound": "Nenhuma câmera detectada.",
       "failed": "Não foi possível iniciar a pré-visualização da câmera."
     },
@@ -682,8 +367,6 @@
     "notFound": "Nenhum microfone encontrado. Você entrou como ouvinte."
   },
   "micRetry": {
-    "stillDenied": "O acesso ao microfone continua negado. Permita-o para este site nas configurações do navegador ou do dispositivo.",
-    "notFound": "Nenhum microfone encontrado.",
     "failed": "Não foi possível acessar o microfone."
   },
   "history": {
@@ -726,9 +409,6 @@
     "pushToTalkConflict": "Este jogo também usa {{key}}, a sua tecla de “Pressionar para falar”. Você pode trocar o atalho nas Configurações.",
     "leaveRoom": "Sair da sala",
     "leaveShort": "Sair",
-    "leaveConfirmTitle": "Sair da sala de jogo?",
-    "leaveConfirm": "Você sairá desta sala de jogo, mas continuará conectado à chamada de voz.",
-    "minimize": "Minimizar",
     "createNewRoom": "Criar nova sala",
     "creatingRoom": "Criando sala…",
     "createFailed": "Não foi possível criar a sala de jogo. Tente novamente.",

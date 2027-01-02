@@ -1,6 +1,5 @@
 {
   "server": {
-    "windowTitle": "Veyvox — اتصال",
     "welcomeTitle": "مرحبًا بك في Veyvox",
     "welcomeSubtitle": "اتصل بنسختك",
     "switchTitle": "تبديل النسخة",
@@ -10,11 +9,9 @@
     "cancel": "إلغاء",
     "connecting": "جارٍ الاتصال…",
     "errorEmpty": "أدخل URL نسخة",
-    "errorTimeout": "انتهت مهلة الاتصال. تحقق من URL وحاول مجددًا.",
     "errorUnreachable": "تعذّر الاتصال. تحقق من URL وحاول مجددًا.",
     "errorStatus": "تعذّر الاتصال. أجاب الخادم بالحالة {{status}}.",
     "errorNotVeyvox": "هذا العنوان ليس نسخة Veyvox.",
-    "errorOther": "تعذّر الاتصال: {{message}}",
     "tooDifferentTitle": "هذا الخادم وهذا التطبيق من إصدارين متباعدين",
     "tooDifferent": "حدّث التطبيق أو اطلب من مسؤول الخادم تحديثه.",
     "insecure": "يستخدم هذا العنوان HTTP، لذا يمكن للآخرين على الطريق قراءة كل شيء، حتى كلمة مرورك. استخدمه فقط على شبكة تثق بها.",
@@ -66,11 +63,7 @@
     "cut": "قص",
     "copy": "نسخ",
     "paste": "لصق",
-    "selectAll": "تحديد الكل",
-    "addToDictionary": "إضافة إلى القاموس",
-    "noSuggestions": "لا توجد اقتراحات إملائية",
-    "copyLink": "نسخ الرابط",
-    "copyImage": "نسخ الصورة"
+    "selectAll": "تحديد الكل"
   },
   "shortcut": {
     "toggleMute": "تبديل الميكروفون",
@@ -82,7 +75,6 @@
   },
   "menu": {
     "about": "عن {{name}}",
-    "sourceAttribution": "AGPL-3.0-only · المصدر: {{url}}",
     "hideApp": "إخفاء {{name}}",
     "hideOthers": "إخفاء الآخرين",
     "showAll": "إظهار الكل",
@@ -112,8 +104,6 @@
     "notificationRestart": "انقر لإعادة التشغيل وتثبيت النسخة {{version}}.",
     "notificationAvailable": "يتوفر Veyvox {{version}}",
     "notificationDownload": "انقر لفتح صفحة التنزيل.",
-    "unavailableBuild": "المحدّث غير متاح في هذه النسخة.",
-    "restartFailed": "تعذّر إعادة تشغيل التطبيق لتثبيت التحديث.",
     "check": "التحقق من التحديثات…",
     "checkAfterFailure": "التحقق من التحديثات… (فشلت المحاولة الأخيرة)",
     "checking": "جارٍ التحقق من التحديثات…",
@@ -121,8 +111,7 @@
     "ready": "التحديث جاهز",
     "available": "التحديث متاح",
     "restartToInstall": "أعد التشغيل لتثبيت التحديث",
-    "downloadVersion": "تنزيل Veyvox {{version}}…",
-    "download": "تنزيل التحديث…"
+    "downloadVersion": "تنزيل Veyvox {{version}}…"
   },
   "tray": {
     "show": "إظهار Veyvox",
@@ -133,10 +122,6 @@
   },
   "badge": {
     "description": "إشعارات غير مقروءة: {{count}}"
-  },
-  "profile": {
-    "closeOldApp": "لا يزال {{name}} قيد التشغيل. أغلقه تمامًا، بما في ذلك من شريط النظام، ثم افتح Veyvox مرة أخرى. عندها يُنقل حسابك وإعداداتك.",
-    "removeOldApp": "تولّى Veyvox حسابك وإعداداتك. يمكنك نقل التطبيق القديم إلى سلة المهملات: {{path}}"
   },
   "emoji": {
     "search": "البحث",

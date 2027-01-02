@@ -68,7 +68,6 @@
     "editRoles": "Sửa vai trò",
     "viewFull": "Xem hồ sơ đầy đủ",
     "addFriend": "Thêm bạn",
-    "playingNow": "Đang chơi",
     "status": {
       "change": "Đổi trạng thái",
       "changeFailed": "Không thể đổi trạng thái: {{reason}}"
@@ -79,8 +78,7 @@
       "playing": "Đang chơi game",
       "listening": "Đang nghe nhạc",
       "streaming": "Đang phát trực tiếp",
-      "watching": "Đang xem",
-      "custom": "Trạng thái tùy chỉnh"
+      "watching": "Đang xem"
     },
     "players": {
       "cloudmusic": "NetEase Cloud Music",

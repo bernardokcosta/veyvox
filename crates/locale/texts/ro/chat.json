@@ -1,13 +1,8 @@
 {
   "feedback": {
-    "openedInNewTab": "Deschis într-o filă nouă",
     "copiedGifLink": "Linkul GIF copiat",
     "copiedImageLink": "Linkul imaginii copiat",
-    "uploadExpired": "Nu s-a putut trimite „{{content}}” — încărcarea a expirat.",
-    "attachmentOnly": "(doar atașament)",
-    "copiedImage": "Imagine copiată",
-    "copyImageFailed": "Imaginea nu a putut fi copiată",
-    "sendExpired": "Nu s-a putut trimite „{{content}}”: mesajul a așteptat prea mult."
+    "copiedImage": "Imagine copiată"
   },
   "message": {
     "edit": {
@@ -31,7 +26,6 @@
       "unknownRole": "Rol necunoscut"
     },
     "reactions": {
-      "picker": "Selector de reacții",
       "you": "Tu",
       "others_one": "{{count}} altul",
       "others_few": "{{count}} alții",
@@ -82,8 +76,7 @@
   "composer": {
     "noPermission": "Nu ai permisiunea de a trimite mesaje în acest canal",
     "placeholder": {
-      "channel": "Mesaj pentru #{{name}}",
-      "dm": "Mesaj pentru @{{name}}"
+      "channel": "Mesaj pentru #{{name}}"
     },
     "replyingTo": "Răspuns la",
     "cancelReply": "Anulează răspunsul",
@@ -103,8 +96,6 @@
     "emojiPicker": "Selector de emoji",
     "send": "Trimite",
     "sendMessage": "Trimite mesajul",
-    "uploadFailed": "Încărcarea {{file}} a eșuat: {{reason}}",
-    "uploadFailedReason": "Încărcarea a eșuat",
     "typing": {
       "named_one": "{{names}} scrie",
       "named_few": "{{names}} scriu",
@@ -133,7 +124,6 @@
     "editMessage": "Editează mesajul",
     "deleteMessage": "Șterge mesajul",
     "linkCopied": "Link copiat",
-    "linkCopyFailed": "Copierea linkului a eșuat",
     "pinMessage": "Fixează mesajul",
     "unpinMessage": "Anulează fixarea mesajului"
   },
@@ -143,11 +133,7 @@
     },
     "video": {
       "cannotPlayDownload": "Nu poate fi redat aici — descarcă",
-      "unsupportedFormat": "Format video neacceptat",
-      "unsupportedBrowser": "Browserul tău nu acceptă redarea video."
-    },
-    "audio": {
-      "unsupportedBrowser": "Browserul tău nu acceptă redarea audio."
+      "unsupportedFormat": "Format video neacceptat"
     }
   },
   "gif": {
@@ -187,7 +173,6 @@
   },
   "commands": {
     "title": "Comenzi",
-    "failed": "Comanda nu a putut fi trimisă",
     "extraText": "Această comandă nu acceptă text liber, dar a rămas „{{text}}”. Pune opțiunile primele și textul la final",
     "invalidOption": "Valoarea pentru {{option}} nu se potrivește acestei comenzi.",
     "optionsTitle": "Parametri",
@@ -233,7 +218,6 @@
     "dropImage": "Fă clic sau trage o imagine aici",
     "pasteHint": "Poți lipi și o imagine din clipboard",
     "uploading": "Se adaugă stickerul…",
-    "singleImage": "Alege câte o imagine odată.",
     "invalidSize": "Alege o imagine care nu este goală, de până la 5 MB.",
     "invalidType": "Sunt acceptate doar imagini PNG, JPEG, WebP și GIF.",
     "invalidImage": "Această imagine nu poate fi previzualizată. Alege o imagine validă.",
@@ -262,13 +246,11 @@
     "search": "Caută stickere",
     "noResults": "Niciun sticker găsit",
     "store": "Magazin de stickere",
-    "myCollection": "Stickerele mele",
     "packs": "Pachete de stickere",
     "explore": "Explorează",
     "myPacks": "Create de mine",
     "install": "Adaugă",
     "installed": "Adăugat",
-    "uninstall": "Elimină",
     "createPack": "Creează pachet",
     "editPack": "Editează pachetul",
     "packName": "Numele pachetului",
@@ -284,10 +266,6 @@
     "stickersCount_few": "{{count}} stickere",
     "stickersCount_other": "{{count}} stickere.",
     "noPacks": "Niciun pachet de stickere găsit",
-    "viewPack": "Vezi pachetul",
-    "saveDraft": "Salvează ca ciornă",
-    "packCreated": "Pachet creat cu succes",
-    "reviewSubmitted": "Trimis spre verificarea administratorului",
     "reviews": "Verificare",
     "noReviews": "Niciun pachet de stickere în așteptarea verificării",
     "approve": "Aprobă",
@@ -302,10 +280,7 @@
     "creator": "Autor",
     "viewStickers": "Vezi stickerele",
     "pendingReviewHint": "În verificare la administrator; va apărea în Explorează după aprobare",
-    "invalidName": "Alege un nume vizibil de până la 100 de caractere.",
     "favoritesTitle": "Stickere favorite",
-    "favorite": "Sticker favorit",
-    "favorited": "Sticker adăugat la favorite.",
     "serverEmpty": "Acest spațiu nu are încă un album de stickere.",
     "serverEmptyHint": "Un gestionar al spațiului poate adăuga unul în Setări spațiu → Stickerele spațiului."
   },
@@ -319,7 +294,6 @@
     "empty": "Niciun mesaj fixat încă.",
     "jump": "Sari la mesaj",
     "unpin": "Anulează fixarea",
-    "deletedMessage": "Mesaj șters",
     "attachmentOnly": "Atașament",
     "system": "{{actor}} a fixat <message>un mesaj</message>",
     "titleUnseen": "Mesaje fixate, cu noutăți"

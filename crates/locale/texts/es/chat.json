@@ -1,13 +1,8 @@
 {
   "feedback": {
-    "openedInNewTab": "Abierto en una pestaña nueva",
     "copiedGifLink": "Enlace del GIF copiado",
     "copiedImageLink": "Enlace de la imagen copiado",
-    "uploadExpired": "No se pudo enviar «{{content}}» porque la subida ha caducado.",
-    "attachmentOnly": "(solo archivos adjuntos)",
-    "copiedImage": "Imagen copiada",
-    "copyImageFailed": "No se pudo copiar la imagen",
-    "sendExpired": "No se pudo enviar \"{{content}}\": esperó demasiado tiempo."
+    "copiedImage": "Imagen copiada"
   },
   "message": {
     "edit": {
@@ -31,7 +26,6 @@
       "unknownRole": "Rol desconocido"
     },
     "reactions": {
-      "picker": "Selector de reacciones",
       "you": "Tú",
       "others_one": "{{count}} persona más",
       "others_many": "{{count}} personas más",
@@ -82,8 +76,7 @@
   "composer": {
     "noPermission": "No tienes permiso para enviar mensajes en este canal",
     "placeholder": {
-      "channel": "Mensaje en #{{name}}",
-      "dm": "Mensaje para @{{name}}"
+      "channel": "Mensaje en #{{name}}"
     },
     "replyingTo": "Respondiendo a",
     "cancelReply": "Cancelar respuesta",
@@ -103,8 +96,6 @@
     "emojiPicker": "Selector de emojis",
     "send": "Enviar",
     "sendMessage": "Enviar mensaje",
-    "uploadFailed": "No se pudo subir {{file}}: {{reason}}",
-    "uploadFailedReason": "No se pudo subir el archivo",
     "typing": {
       "named_one": "{{names}} está escribiendo",
       "named_many": "{{names}} están escribiendo",
@@ -133,7 +124,6 @@
     "editMessage": "Editar mensaje",
     "deleteMessage": "Eliminar mensaje",
     "linkCopied": "Enlace copiado",
-    "linkCopyFailed": "No se pudo copiar el enlace",
     "pinMessage": "Fijar mensaje",
     "unpinMessage": "Desfijar mensaje"
   },
@@ -143,11 +133,7 @@
     },
     "video": {
       "cannotPlayDownload": "No se puede reproducir aquí. Descárgalo.",
-      "unsupportedFormat": "Formato de vídeo no compatible",
-      "unsupportedBrowser": "Tu navegador no permite reproducir vídeo."
-    },
-    "audio": {
-      "unsupportedBrowser": "Tu navegador no permite reproducir audio."
+      "unsupportedFormat": "Formato de vídeo no compatible"
     }
   },
   "gif": {
@@ -187,7 +173,6 @@
   },
   "commands": {
     "title": "Comandos",
-    "failed": "No se pudo enviar el comando",
     "extraText": "Este comando no admite texto libre, pero sobra «{{text}}». Coloca primero las opciones y después el texto",
     "invalidOption": "El valor de {{option}} no es válido para este comando.",
     "optionsTitle": "Parámetros",
@@ -233,7 +218,6 @@
     "dropImage": "Haz clic o suelta una imagen aquí",
     "pasteHint": "También puedes pegar una imagen del portapapeles",
     "uploading": "Añadiendo sticker…",
-    "singleImage": "Elige una imagen cada vez.",
     "invalidSize": "Elige una imagen que no esté vacía y ocupe como máximo 5 MB.",
     "invalidType": "Solo se admiten imágenes PNG, JPEG, WebP y GIF.",
     "invalidImage": "No se puede mostrar una vista previa de esta imagen. Elige una imagen válida.",
@@ -262,13 +246,11 @@
     "search": "Buscar stickers",
     "noResults": "No se encontraron stickers",
     "store": "Tienda de stickers",
-    "myCollection": "Mis stickers",
     "packs": "Paquetes de stickers",
     "explore": "Explorar",
     "myPacks": "Creados por mí",
     "install": "Añadir",
     "installed": "Añadido",
-    "uninstall": "Quitar",
     "createPack": "Crear paquete",
     "editPack": "Editar paquete",
     "packName": "Nombre del paquete",
@@ -284,10 +266,6 @@
     "stickersCount_many": "{{count}} stickers",
     "stickersCount_other": "{{count}} pegatinas.",
     "noPacks": "No se encontraron paquetes de stickers",
-    "viewPack": "Ver paquete",
-    "saveDraft": "Guardar como borrador",
-    "packCreated": "Paquete creado correctamente",
-    "reviewSubmitted": "Enviado a revisión del administrador",
     "reviews": "Revisión",
     "noReviews": "No hay paquetes de stickers pendientes de revisión",
     "approve": "Aprobar",
@@ -302,10 +280,7 @@
     "creator": "Creador",
     "viewStickers": "Ver stickers",
     "pendingReviewHint": "El administrador lo está revisando. Aparecerá en Explorar cuando se apruebe",
-    "invalidName": "Elige un nombre visible de hasta 100 caracteres.",
     "favoritesTitle": "Pegatinas favoritas",
-    "favorite": "Pegatina favorita",
-    "favorited": "Pegatina añadida a favoritas.",
     "serverEmpty": "Este espacio aún no tiene álbum de pegatinas.",
     "serverEmptyHint": "Un gestor del espacio puede añadirlo en Ajustes del espacio → Pegatinas del espacio."
   },
@@ -319,7 +294,6 @@
     "empty": "Aún no hay mensajes fijados.",
     "jump": "Ir al mensaje",
     "unpin": "Desfijar",
-    "deletedMessage": "Mensaje eliminado",
     "attachmentOnly": "Archivo adjunto",
     "system": "{{actor}} ha fijado <message>un mensaje</message>",
     "titleUnseen": "Mensajes fijados, con novedades"

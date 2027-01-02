@@ -4,8 +4,7 @@
     "directMessage": "私信",
     "theGroup": "该群组",
     "unknownHandle": "未知",
-    "groupFallback": "群私信",
-    "emptyGroup": "空群组"
+    "groupFallback": "群私信"
   },
   "preview": {
     "image": "图片",
@@ -48,24 +47,16 @@
   "kick": {
     "title": "移出群组",
     "description": "确定要将 {{name}} 移出此群组吗？他们将无法再看到新消息。",
-    "success": "已将 {{name}} 移出群组",
-    "failed": "移出成员失败"
+    "success": "已将 {{name}} 移出群组"
   },
   "transfer": {
     "title": "转让群主",
     "description": "确定要将群主权限转让给 {{name}} 吗？您将失去群主特权。",
     "confirm": "转让",
-    "success": "已将群主权限转让给 {{name}}",
-    "failed": "转让群主失败"
-  },
-  "removeFriend": {
-    "failed": "删除好友失败"
+    "success": "已将群主权限转让给 {{name}}"
   },
   "leave": {
     "title": "退出群组",
-    "description": "确定要退出“{{name}}”吗？您将不再接收此对话的消息。",
-    "inProgress": "正在退出…",
-    "failed": "退出群组失败",
     "explanation": "您将不再接收此对话的消息。其他成员将看到一条系统提示。"
   },
   "search": {
@@ -75,8 +66,7 @@
     "conversations": "会话",
     "users": "用户",
     "searching": "正在搜索…",
-    "noResults": "未找到结果",
-    "createFailed": "创建私信失败"
+    "noResults": "未找到结果"
   },
   "list": {
     "resizeHandle": "调整私信列表大小",
@@ -107,14 +97,11 @@
     "addCount_other": "添加 {{count}} 位好友",
     "adding": "正在添加…",
     "noOtherMember": "无法确定该会话中的另一位成员。",
-    "failed": "添加成员失败",
     "yourBots": "您的机器人"
   },
   "groupSettings": {
-    "title": "群组设置",
     "general": "常规",
     "overview": "概览",
-    "backToMenu": "返回群私信设置菜单",
     "changeIcon": "更改群头像",
     "icon": "群头像",
     "clickToUpload": "点击上传",
@@ -130,9 +117,7 @@
   },
   "groupInfo": {
     "title": "群组信息",
-    "plainTitle": "信息",
     "notFound": "未找到会话。",
-    "notGroup": "该会话没有群组信息。",
     "cancelEdit": "取消编辑",
     "memberCount_other": "{{count}} 名成员"
   }

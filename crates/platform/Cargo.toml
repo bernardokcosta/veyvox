@@ -91,6 +91,9 @@ objc2-service-management.workspace = true
 objc2-user-notifications.workspace = true
 tray-icon.workspace = true
 
+[target.'cfg(windows)'.dev-dependencies]
+windows = { workspace = true, features = ["Win32_Security", "Win32_System_StationsAndDesktops"] }
+
 [target.'cfg(target_os = "linux")'.dev-dependencies]
 x11rb = { workspace = true, features = ["xinput", "xtest"] }
 zbus = { workspace = true, features = ["p2p"] }

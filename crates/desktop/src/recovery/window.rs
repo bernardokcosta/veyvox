@@ -118,7 +118,7 @@ pub(crate) fn open(
         proxy: proxy.clone(),
         window: Arc::default(),
     };
-    updater.begin({
+    updater.begin(false, {
         let door = door.clone();
         move || door.leave()
     });

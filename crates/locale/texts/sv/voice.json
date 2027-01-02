@@ -1,7 +1,5 @@
 {
   "feedback": {
-    "micDeniedListener": "Mikrofonåtkomst nekad. Du gick med som lyssnare — tryck på \"Tillåt mikrofon\" för att ge åtkomst.",
-    "micRestoreFailed": "Kunde inte återställa mikrofonen",
     "micPermissionRevoked": "Mikrofontillståndet återkallades",
     "micDisconnectedDefault": "Mikrofon frånkopplad — växlade till systemstandard",
     "micDisconnected": "Mikrofon frånkopplad",
@@ -11,252 +9,6 @@
     "cameraDisconnected": "Kamera frånkopplad",
     "joinedOtherSession": "Röst frånkopplad — gick med från en annan session",
     "outputDisconnectedDefault": "Högtalare frånkopplad — växlade till systemstandard"
-  },
-  "juno": {
-    "pizza": {
-      "title": "Galna pizzan",
-      "rules": "Kan spelas på vilken färg eller siffra som helst utan att ändra färgen. Lottar ett tal från 1 till 5 med lika stor sannolikhet för varje hand och tar så många kort, eller färre så att minst ett blir kvar. Varje kort går slumpmässigt till en annan spelare med lika stor sannolikhet; du kan få fler än fem totalt. Bytet tar 5 sekunder; flyttade kort behåller mjölet även när de spelas.",
-      "resolving": "Galna pizzan blandar korten i händerna…",
-      "floured": "Mjölbestänkt"
-    },
-    "monarch": {
-      "title": "Monark",
-      "rules": "Kan spelas på vilken färg eller siffra som helst utan att ändra aktiv färg. Tvingar dig att välja en annan spelare och byta hela din hand med dem. Som sista kort vinner du direkt utan byte.",
-      "chooseTarget": "Kungligt dekret",
-      "chooseSubtitle": "Välj en spelare att byta hela din hand med",
-      "swapWith": "Byt hand med {{name}}",
-      "swapped": "{{actor}} bytte hand med {{target}}!",
-      "banner": "Monarkin har börjat!"
-    },
-    "zika": {
-      "title": "Zika",
-      "rules": "Kan spelas på vilken färg eller siffra som helst utan att byta aktiv färg. Tar bort alla special- och handlingskort från nästa spelares hand (+2, Vänd, Hoppa över, Vild, +4 och sällsynta kort) och ersätter varje med ett slumpmässigt sifferkort från högen med samma antal kort. Som sista kort vinner du direkt.",
-      "banner": "ZIKA!",
-      "swappedOne": "{{target}} träffades av Zika! 1 specialkort byttes ut mot ett vanligt kort.",
-      "swapped": "{{target}} träffades av Zika! {{amount}} specialkort byttes ut mot vanliga kort.",
-      "escaped": "{{target}} klarade sig från Zika! Hade bara vanliga kort.",
-      "showcaseTitle": "Din hand träffades av Zika!",
-      "showcaseSubtitle": "Specialkort ersatta med slumpmässiga sifferkort"
-    },
-    "galinhauves": {
-      "title": "Galinhauves",
-      "rules": "Kan spelas på vilken färg eller siffra som helst utan att byta aktiv färg. Hönan flyger över nästa spelares hand och täcker 1 till 4 slumpade kort med ägg. De kan spelas i blindo: om kortet passar läggs det med en lätt fläck; annars avslöjas det med en lätt fläck på hand och du drar 2 kort. Som sista kort vinner du direkt.",
-      "banner": "GALINHAUVES!",
-      "eggedOne": "{{target}} fick ägg på handen! 1 kort är täckt av ägg.",
-      "egged": "{{target}} fick ägg på handen! {{amount}} kort är täckta av ägg.",
-      "escaped": "{{target}} hade redan alla kort täckta av ägg!",
-      "coveredCard": "Äggtäckt kort",
-      "stainedCard": "äggfläckat",
-      "missBanner": "Krossat ägg!",
-      "miss": "{{name}} gissade fel i blindo och drar {{amount}} kort!"
-    },
-    "intoxicated": {
-      "title": "Omtöcknad",
-      "instruction": "Omtöcknad denna tur: 50% risk för fel kort eller jokerfärg.",
-      "affected": "{{name}} är omtöcknad.",
-      "miss": "{{name}} spelade fel och drog {{amount}}. Korten stannar på handen.",
-      "colorChanged": "{{name}} valde en annan färg i omtöcknat tillstånd.",
-      "rules": "Ett sällsynt kort som kan spelas på alla färger eller symboler utan att ändra färgen. Nästa spelare är omtöcknad i en tur: ett vanligt kort har 50% risk att misslyckas, båda korten stannar på handen, spelaren drar två och passar. En joker har i stället 50% risk att välja en av de tre andra färgerna utan detta extra straff. Effekten upphör efter turen."
-    },
-    "guide": {
-      "subtitle": "Lär dig bordet, läs korten, gör ditt drag.",
-      "contents": "Guidens innehåll",
-      "sections": {
-        "start": "Kom igång",
-        "turn": "Din tur",
-        "special": "Aktionskort",
-        "juno": "Ropa JUNO",
-        "memory": "Specialkort",
-        "score": "Resultat och XP",
-        "table": "Runt bordet"
-      },
-      "start": {
-        "goal": "Bli först med att inte ha några kort kvar.",
-        "deal": "Alla börjar med sju kort. Det finns fyra färger; den klassiska leken har 108 kort. Det första öppna kortet är ett nummer och spelet går medurs.",
-        "setup": "Juno har två till sex platser i ett rums röstkanal. Värden skapar bordet och startar rundan när spelarna gått med."
-      },
-      "turn": {
-        "match": "Matcha den aktiva färgen eller det senaste kortets nummer eller symbol. En tillåten wild är ett annat sätt. Alla dessa exempel passar på en blå 5:",
-        "draw": "Du får dra ett kort, inte fortsätta dra tills något passar. Passar det nya kortet, spela det kortet eller passa; efter dragning får du inte spela ett annat kort från handen. Passar det inte avslutas din tur automatiskt. Du kan inte bara passa innan du dragit ett spelbart kort.",
-        "clock": "Du har {{seconds}} sekunder för hela turen, inklusive valet efter dragning. Vid tidsutgång, dra ett och passa; har du redan dragit, passa bara. Att ropa JUNO startar inte om klockan. Minnesförbannelsen har ett annat timeoutstraff."
-      },
-      "examples": {
-        "top": "Blå 5 · senaste kort",
-        "color": "Blå 9 · samma färg",
-        "number": "Röd 5 · samma nummer",
-        "wild": "Wild · välj en färg"
-      },
-      "effects": {
-        "skip": "Nästa spelare förlorar sin tur. Med två spelare spelar du igen.",
-        "reverse": "Vänd spelriktningen. Med två spelare hoppar detta över din motståndare, så du spelar igen.",
-        "draw2": "Nästa spelare drar två kort och förlorar sin tur. Den kan inte svara med ett annat dragkort.",
-        "wild": "Spela över valfri färg eller symbol och välj nästa aktiva färg.",
-        "draw4": "Välj en färg; nästa spelare drar fyra och förlorar sin tur. Du får spela detta endast om du inte har kort i den aktiva färgen, även om ett nummer eller symbol i annan färg skulle passa.",
-        "limits": "Ingen stapling och inga +4-utmaningar. Är ditt sista kort +2 eller +4 gäller dragstraffet fortfarande innan slutplaceringarna beräknas."
-      },
-      "announce": "Med två kort, tryck på JUNO-loggan innan du går ner till ett. Detta är en knapp, inte röstigenkänning. Ett sent rop lagar inte ett missat tillkännagivande, och att få kort rensar ditt tidigare rop.",
-      "reporting": {
-        "unknown": "Detta beror på bordet: nyare värdar använder spelarrapporter, medan äldre använder det automatiska straffet nedan. Den gällande regeln bekräftas när ett bord är tillgängligt.",
-        "detail": "Den första giltiga rapporten får den anklagade att dra två utan att ändra aktuell tur eller återställa dess klocka. Du kan rapportera utanför din egen tur, men inte dig själv. Åskådare kan inte rapportera. Fönstret stängs efter tio sekunder, när den anklagade får kort eller går, eller när rundan slutar. En vinst öppnas aldrig på nytt av en rapport."
-      },
-      "memory": {
-        "intro": "En utökad lek lägger till exakt ett sällsynt Alzheimer-kort till de klassiska 108. Spela det över valfritt kort: det behåller den aktiva färgen och får nästa spelare i aktuell riktning att spela blind. Endast den spelarens hand, mittkort och aktiva färg är dolda.",
-        "play": "Välj ett av dina dolda kort utan förhandsvisning. En laglig match eller tillåten wild häver förbannelsen och tillämpar det kortets normala effekt. En blind wild behåller den ärvda färgen utan färgval; +4-begränsningen gäller fortfarande.",
-        "miss": "Ett felaktigt val håller det försökta kortet dolt i din hand, drar två, häver förbannelsen och passar en gång. Tidsutgång drar också två, häver förbannelsen och passar.",
-        "limits": "Du kan inte dra eller passa för att undvika det blinda försöket. Rapporter botar inte förbannelsen. Är minneskortet ditt sista kort vinner du utan att lämna en annan spelare förbannad.",
-        "inactive": "Inte aktiv i denna runda: dess klassiska lek innehåller inte det sällsynta minneskortet.",
-        "lobby": "Det sällsynta kortet är bara på när alla människors klienter stöder det. Ett bord med blandade versioner kan använda den klassiska leken; dess lek är låst för den rundan."
-      },
-      "score": {
-        "ranking": "Den första tomma handen vinner. Övriga slutplaceringar rankas efter återstående kort, inklusive eventuell dragstraff för sista kortet.",
-        "award": "XP utdelad",
-        "ties": "Vid oavgjort delas samma plats och XP: två spelare på delad andraplats får båda 80 XP som bas, och nästa plats är fjärde. Endast avslutade rundor utan bottar med vinnare räknas; endast vinnaren får en vinst. Att gå tidigt ger ingen plats eller XP.",
-        "practice": "En runda startad med en bot förblir träning, även om boten senare går: ingen XP, vinst eller rankad runda tillgodoräknas. XP hör till detta rum och förenar dess röstkanaler, inte andra rum.",
-        "pending": "Medan resultat sparas är XP fortfarande väntande, inte redan intjänad. Ett nytt bord blir tillgängligt när detta resultat har behandlats."
-      },
-      "table": {
-        "seats": "En pågående runda kan tittas på, men nya spelare kan inte ta plats halvvägs. Efter resultatet öppnar värden en ny lobby; alla andra går uttryckligen med i det nya bordet.",
-        "leave": "Att lämna spelet frigör din plats och lägger tillbaka korten i leken, men kopplar inte bort dig från röst av sig själv. Att återvända till mosaiken döljer bara bordet: det lämnar inte spelet. Med färre än två spelare slutar rundan utan vinnare.",
-        "deck": "När dragleken tar slut blandas kasserade kort tillbaka utom det översta. Ett straff drar bara tillgängliga kort om hela mängden inte kan ges. Om en hel cykel varken har tillgänglig dragning eller lagligt spel slutar rundan oavgjort, utan XP.",
-        "connection": "En kort röståteranslutning behåller din plats endast medan befintlig återanslutningsrespit gäller. Livebord är tillfälliga: omstart av servern avslutar dem.",
-        "expiry": "En runda går också ut efter två timmar, utan vinnare eller XP. Rundor som slutar för att spelare går eller inga drag finns ger inte heller XP."
-      }
-    },
-    "settings": {
-      "title": "Juno-inställningar",
-      "languageGroup": "Språk",
-      "language": "Spelspråk",
-      "automatic": "Automatiskt (Veyvox)",
-      "automaticDubbing": "Automatiskt (Veyvox)",
-      "dubbing": "Dubbing och korttext",
-      "brazilianPortuguese": "Portugisiska (Brasilien)",
-      "audioGroup": "Ljud",
-      "effects": "Ljudeffekter",
-      "music": "Bakgrundsmusik",
-      "autoplayBlocked": "Webbläsaren pausade musiken. Tryck på Spela musik för att slå på den.",
-      "musicFailed": "Musiken kunde inte spelas. Du kan försöka igen.",
-      "playMusic": "Spela musik"
-    },
-    "memory": {
-      "title": "Dimmigt minne",
-      "hiddenCard": "Dolt kort {{number}}",
-      "hiddenPile": "Dolt senaste kort",
-      "instruction": "Spela blind. En miss drar två och passar.",
-      "affected": "{{name}} är under minnesförbannelsen.",
-      "miss": "{{name}} gjorde ett ogiltigt blindt försök och drog {{amount}}.",
-      "rules": "Ett sällsynt Alzheimer-kort behåller aktuell färg och döljer nästa spelares hand och färg. Spela ett kort blindt: rätt färg eller laglig wild häver förbannelsen; en miss behåller kortet i din hand, drar två och passar. Du kan inte dra eller passa för att undkomma; tidsutgång drar också två. En blind wild behåller aktuell färg. Effekten slutar när rundan eller den drabbade spelarens deltagande slutar."
-    },
-    "addBot": "Lägg till datorspelare",
-    "removeBot": "Ta bort datorspelaren {{name}}",
-    "botName": "Juno-bot {{number}}",
-    "practice": "Träning",
-    "practiceHint": "Rundor med datorspelare är träning: ingen XP, vinst eller rankad runda tillgodoräknas.",
-    "nextTurn": "Nästa spelare",
-    "turnTime": "Tid kvar på denna tur",
-    "announcedBy": "{{name}} ropade JUNO!",
-    "report": "Rapportera",
-    "reportPlayer": "Rapportera {{name}} för missad JUNO",
-    "reportTime": "{{seconds}} sekunder kvar att rapportera",
-    "reportConfirmed": "{{reporter}} rapporterade {{target}} för missad JUNO: +{{amount}}.",
-    "legacyJunoRules": "Med två kort, tryck på JUNO-knappen innan du går ner till ett; annars drar du två.",
-    "reportRules": "Med två kort, tryck på JUNO innan du går ner till ett. Glömmer du kan en annan spelare vid bordet rapportera dig inom 10 sekunder för två kort. Ingen rapport betyder inget straff. Spelet fortsätter; att få kort, gå eller att rundan slutar stänger fönstret. Datorspelare rapporterar aldrig automatiskt.",
-    "rankingTitle": "Rumsranking",
-    "spaceRanking": "Rankning · {{space}}",
-    "roundResults": "Rundresultat",
-    "victory": "Seger!",
-    "xpEarned": "+{{xp}} XP intjänad",
-    "totalXp": "Totalt XP",
-    "rank": "Plats",
-    "noRank": "Inte rankad ännu",
-    "yourStats": "Dina framsteg",
-    "winsLabel": "Vinster",
-    "roundsLabel": "Rundor",
-    "wins_one": "{{count}} vinst",
-    "wins_other": "{{count}} vinster",
-    "rounds_one": "{{count}} runda",
-    "rounds_other": "{{count}} rundor",
-    "emptyRanking": "Inga avslutade rundor ännu. Spela första rundan för att starta detta rums ranking.",
-    "creditPending": "Sparar XP för denna runda. Vänta innan du öppnar en ny lobby.",
-    "abandoned": "Lämnade rundan",
-    "unranked": "Ingen XP denna runda",
-    "rankingUnavailable": "Detta rums server stöder inte Juno-ranking ännu.",
-    "backToGame": "Tillbaka till bordet",
-    "previousPage": "Föregående sida",
-    "nextPage": "Nästa sida",
-    "scoreHint": "Juno-XP hör till detta rum, över alla dess röstkanaler.",
-    "scoreRules": "1:a: 120 XP · 2:a: 80 XP · 3:a: 40 XP · 4:a: 20 XP · 5:a: 10 XP · 6:a: 5 XP som bas plus små bonusar. Vid oavgjort delas plats och XP. Endast avslutade rundor med vinnare räknas; tidigt avhopp ger ingen XP.",
-    "chooseGame": "Välj ett spel att spela med personerna i ditt samtal.",
-    "name": "Juno",
-    "games": "Spel",
-    "open": "Öppna Juno",
-    "tagline": "Lite vänlig rivalitet",
-    "invitation": "Din nästa runda börjar här",
-    "description": "Matcha färger, vänd borden och bli först med att tömma handen. Ett originellt kortspel för 2–6 personer i denna röstkanal.",
-    "create": "Skapa ett bord",
-    "lobbyTitle": "Slå dig ner",
-    "lobbyHint": "Alla i samtalet kan gå med. Värden startar när bordet är klart.",
-    "join": "Sätt dig vid bordet",
-    "leave": "Lämna spelet",
-    "leaveConfirm": "Lämna detta spel? Din plats och hand frigörs. Du stannar i samtalet.",
-    "start": "Starta runda",
-    "rematch": "Öppna en ny lobby",
-    "waitingHost": "Väntar på att värden startar…",
-    "seats": "{{occupied}} / {{max}} platser",
-    "emptySeat": "Plats ledig",
-    "full": "Bordet fullt",
-    "host": "Värd",
-    "ready": "Klar",
-    "you": "(du)",
-    "players": "Spelare",
-    "inProgress": "Runda pågår",
-    "mosaic": "Tillbaka till mosaiken",
-    "reconnecting": "Återansluter till samtalet. Din plats behålls under röstens återanslutningsrespit.",
-    "yourTurn": "Din tur",
-    "theirTurn": "Tur för {{name}}",
-    "yourHand": "Din hand",
-    "playHint": "Välj ett markerat kort eller dra ett",
-    "waitHint": "Planera nästa drag",
-    "drawnHint": "Spela kortet du just drog eller passa",
-    "draw": "Dra ett",
-    "pass": "Passa",
-    "drawPile": "Draglek",
-    "discardPile": "Senaste kort",
-    "playCard": "Spela {{card}}",
-    "card": "{{color}} {{face}}",
-    "chooseColor": "Välj nästa färg",
-    "sayJuno": "Säg Juno innan du spelar",
-    "missedJuno": "Inget Juno-rop: två korts straff.",
-    "lastPlay": "{{name}} spelade {{card}}.",
-    "activeColor": "Färg: {{color}}",
-    "clockwise": "Medurs",
-    "counterclockwise": "Moturs",
-    "spectating": "Du tittar. Gå med i nästa lobby för att spela.",
-    "winner": "{{name}} vinner!",
-    "finished": "Runda avslutad",
-    "results": {
-      "playersLeft": "Inte tillräckligt med spelare för att fortsätta. Ingen vinnare denna runda.",
-      "stalemate": "Inga kort kan dras eller spelas. Denna runda är oavgjord.",
-      "expired": "Detta bord nådde tvåtimmarsgränsen. Öppna en ny lobby."
-    },
-    "cardCount_one": "{{count}} kort",
-    "cardCount_other": "{{count}} kort",
-    "colors": {
-      "coral": "Röd",
-      "amber": "Gul",
-      "mint": "Grön",
-      "sky": "Blå"
-    },
-    "faces": {
-      "skip": "Stopp",
-      "reverse": "Vänd",
-      "draw2": "Dra två",
-      "wild": "Färgval",
-      "draw4": "Färgval +4",
-      "memory": "Alzheimer"
-    },
-    "rules": "Hur man spelar",
-    "rulesText": "Varje spelare får 7 kort. Matcha det senaste kortets färg eller symbol, eller spela en wild och välj en färg. Töm handen för att vinna.\nStopp hoppar över nästa spelare; vänd ändrar riktning (med två spelare hoppar den över). +2 och +4 får nästa spelare att omedelbart dra kort och hoppar över dess tur. Ingen stapling. +4 endast när du inte har kort i den aktiva färgen; inga utmaningar.\nDra ett: spela endast det nya kortet om det passar, eller passa. En ospelbar dragning passar automatiskt.\nDu har 45 sekunder per tur. Tidsutgång drar ett och passar; efter dragning passar den bara. Går någon, går dess kort tillbaka till leken; färre än två spelare avslutar rundan utan vinnare. En kort röståteranslutning behåller platsen. Omstart av servern avslutar spel.",
-    "comingSoon": "Kommer snart"
   },
   "soundboard": {
     "title": "Ljudtavla",
@@ -389,8 +141,7 @@
       "microphone": "Mikrofon",
       "camera": "Kamera",
       "screen": "Skärm",
-      "screenAudio": "Skärmljud",
-      "unknown": "Okänd"
+      "screenAudio": "Skärmljud"
     },
     "remoteParticipant": "Extern",
     "acceleration": {
@@ -413,16 +164,6 @@
     }
   },
   "screenPicker": {
-    "borderless": {
-      "deniedUser": "Tillstånd att dela utan Windows-inspelningsram nekades. Delning blockerad.",
-      "deniedSystem": "Windows eller en administratör blockerade ramlös inspelning. Tillåt åtkomst innan du försöker igen.",
-      "notDeclared": "Denna datorinstallation kan inte begära ramlös inspelning. Uppdatera eller reparera datorappen.",
-      "unsupported": "Denna datorapp eller Windows-version kan inte garantera ramlös SDR-inspelning. Uppdatera innan delning med Tvinga SDR.",
-      "cancelled": "Begäran om ramlös inspelning avbröts. Ingen ström startades.",
-      "timeout": "Windows slutförde inte tillståndsbegäran i tid. Ingen ström startades.",
-      "failed": "Ramlös inspelningstillstånd kunde inte bekräftas. Delning förblir blockerad.",
-      "requestAgain": "Be om tillstånd igen"
-    },
     "title": "Dela din skärm",
     "tabs": {
       "screens": "Skärmar",
@@ -440,13 +181,10 @@
     "choose": "Välj",
     "chooseAgain": "Välj något annat",
     "preview": "Förhandsvisning",
-    "audioNeedsRepick": "Systemljudinställningen gäller när du väljer igen.",
     "cancelled": "Inget valt.",
     "unsupported": "Denna webbläsare kan inte dela din skärm.",
     "unsupportedAndroid": "Skärmdelning på Android kräver Android 10 eller senare och en uppdaterad Veyvox-app över HTTPS.",
     "captureFailed": "Inspelningen kunde inte startas.",
-    "startFailed": "Strömmen kunde inte startas.",
-    "audioCaptureFailed": "Inspelningen med systemljud kunde inte startas. Stäng av systemljud om ditt system inte stöder det.",
     "start": "Starta stream",
     "subtitle": "Välj vad du vill dela och börja. Kvaliteten anpassar sig själv.",
     "stageIdle": "Inget valt ännu",
@@ -454,8 +192,7 @@
     "permissionHintMac": "macOS blockerar skärminspelning tills Veyvox har skärminspelningsbehörighet. Ge den i Systeminställningar → Integritet och säkerhet → Skärminspelning och försök sedan igen.",
     "retrySources": "Försök igen",
     "kind": {
-      "monitor": "Skärm",
-      "window": "Fönster"
+      "monitor": "Skärm"
     }
   },
   "streamSettings": {
@@ -509,7 +246,6 @@
     "softwareH264Fallback": "Hårdvaru-H264-kodning inte tillgänglig. Programvaru-OpenH264 används; VP9 kan prestera bättre."
   },
   "stream": {
-    "sharingYourScreen": "Du delar din skärm",
     "quality": "Streamkvalitet",
     "qualityValue": "{{height}}p {{fps}}fps",
     "volume": "Streamvolym",
@@ -534,18 +270,15 @@
     "publisherNetwork": "Streamarens nätverk är instabilt",
     "publisherCpu": "Streamarens dator hinner inte koda video tillräckligt snabbt",
     "viewerNetwork": "Din anslutning är instabil",
-    "reconnecting": "Anslutningen förlorad — återansluter…",
-    "unknown": "Anslutningen är instabil; den drabbade sidan kunde inte avgöras"
+    "reconnecting": "Anslutningen förlorad — återansluter…"
   },
   "voiceDiagnostics": {
     "selfNetwork": "Din anslutning är instabil",
-    "participantNetwork": "{{name}} har en instabil anslutning",
     "reconnecting": "Anslutningen till röstservern avbröts — återansluter…"
   },
   "channelDuration": "Kanal aktiv i {{duration}}",
   "controls": {
     "hideNonVideo": "Dölj deltagare utan video",
-    "showNonVideo": "Visa deltagare utan video",
     "spaceMutedSelfMuted": "Mutad i rummet (självmutad)",
     "unmuteShortcut": "Sluta muta (M)",
     "muteShortcut": "Muta (M)",
@@ -584,11 +317,6 @@
   "camera": {
     "front": "Fram",
     "rear": "Bak",
-    "auto": "Auto",
-    "autoSystemDefault": "Auto (systemstandard)",
-    "selected": "Vald kamera",
-    "fallbackName": "Kamera {{index}}",
-    "select": "Välj kamera",
     "switch": "Växla kamera",
     "turnOn": "Sätt på kamera",
     "turnOff": "Stäng av kamera"
@@ -597,14 +325,12 @@
     "peopleInVoice_one": "{{count}} person i röst",
     "peopleInVoice_other": "{{count}} personer i röst",
     "switchNotice": "Du lämnar <current>{{current}}</current> och går med i <target>{{target}}</target>",
-    "checkingCamera": "Kontrollerar kamera…",
     "tapToPreview": "Tryck för att förhandsvisa kamera",
     "cameraDenied": "Kameraåtkomst nekad.",
     "stopPreview": "Stoppa förhandsvisning",
     "enablePreview": "Aktivera kameraförhandsvisning",
     "previewError": {
       "inUse": "Kameran används av ett annat program.",
-      "unavailable": "Vald kamera är inte tillgänglig.",
       "notFound": "Ingen kamera upptäckt.",
       "failed": "Kunde inte starta kameraförhandsvisning."
     },
@@ -637,8 +363,6 @@
     "notFound": "Ingen mikrofon upptäckt. Du gick med som lyssnare."
   },
   "micRetry": {
-    "stillDenied": "Mikrofonåtkomsten är fortfarande nekad. Tillåt den för denna webbplats i webbläsar- eller enhetsinställningar.",
-    "notFound": "Ingen mikrofon upptäckt.",
     "failed": "Kunde inte få åtkomst till mikrofonen."
   },
   "history": {

@@ -3,7 +3,6 @@
   "create": {
     "icon": {
       "upload": "Prześlij",
-      "previewAlt": "Podgląd ikony",
       "colorLabel": "Kolor ikony",
       "cropTitle": "Przytnij ikonę przestrzeni",
       "uploadFailed": "Nie udało się przesłać ikony"
@@ -41,7 +40,6 @@
       "categoryLabel": "Kategoria",
       "noCategory": "Bez kategorii",
       "nameRequired": "Nazwa kanału jest wymagana",
-      "noSpaceSelected": "Nie wybrano przestrzeni",
       "submit": "Utwórz kanał",
       "submitting": "Tworzenie…"
     },
@@ -87,7 +85,6 @@
       "namePlaceholder": "nowa-kategoria",
       "hint": "Kategoria grupuje kanały na liście.",
       "nameRequired": "Nazwa kategorii jest wymagana",
-      "noSpaceSelected": "Nie wybrano przestrzeni",
       "submit": "Utwórz kategorię",
       "submitting": "Tworzenie…"
     },
@@ -130,13 +127,11 @@
     },
     "shareLink": "Albo udostępnij link",
     "generating": "Generowanie…",
-    "generateFailed": "Nie udało się wygenerować linku",
     "failure": {
       "inviteInvalid": "Link już nieważny",
       "notAFriend": "Nie znajomy",
       "userNotFound": "Nie znaleziono użytkownika",
       "alreadyMember": "Już członek",
-      "upstream": "Nie udało się zweryfikować zaproszenia, spróbuj ponownie",
       "cannotInviteSelf": "Nie możesz zaprosić siebie",
       "invalidBody": "Nieprawidłowe żądanie",
       "invalidTarget": "Nieprawidłowy cel",
@@ -175,7 +170,6 @@
     }
   },
   "settings": {
-    "title": "Ustawienia przestrzeni",
     "nav": {
       "general": "Ogólne",
       "management": "Zarządzanie",
@@ -187,11 +181,8 @@
     },
     "discardChanges": "Odrzuć",
     "overview": {
-      "identity": "Tożsamość przestrzeni",
       "iconLabel": "Ikona przestrzeni",
-      "iconAlt": "Ikona przestrzeni",
       "colorLabel": "Kolor ikony",
-      "bannerLabel": "Baner przestrzeni",
       "bannerAlt": "Baner przestrzeni",
       "uploadBanner": "Prześlij baner (16:9)",
       "removeBanner": "Usuń baner",
@@ -205,22 +196,17 @@
         "prompt": "Przekazać własność <strong>{{name}}</strong>?",
         "button": "Przekaż własność",
         "confirm": "Przekaż",
-        "transferring": "Przekazywanie…",
-        "success": "Przekazano własność {{name}}",
-        "failed": "Nie udało się przekazać własności"
+        "transferring": "Przekazywanie…"
       },
       "delete": {
         "description": "Trwale usuń tę przestrzeń i wszystkie jej dane. Nie można tego cofnąć.",
         "button": "Usuń przestrzeń",
-        "confirmAgain": "Kliknij ponownie, aby potwierdzić usunięcie",
-        "failed": "Nie udało się usunąć przestrzeni"
+        "confirmAgain": "Kliknij ponownie, aby potwierdzić usunięcie"
       }
     },
     "access": {
-      "title": "Dostęp i opis",
       "visibility": {
         "label": "Widoczność",
-        "hint": "Określ, jak osoby z zaproszeniem wchodzą do tej przestrzeni.",
         "options": {
           "private": {
             "label": "Prywatna",
@@ -244,8 +230,7 @@
       },
       "requests": {
         "title": "Oczekujące prośby o dołączenie",
-        "empty": "Brak oczekujących próśb",
-        "actionFailed": "Akcja nie powiodła się"
+        "empty": "Brak oczekujących próśb"
       }
     },
     "members": {
@@ -261,9 +246,6 @@
         "banDescription": "Ta osoba zostanie trwale zbanowana w tej przestrzeni, dopóki ban nie zostanie zdjęty.",
         "kickDescription": "Ta osoba może dołączyć ponownie z linkiem."
       },
-      "updateRolesFailed": "Nie udało się zaktualizować ról",
-      "kickFailed": "Nie udało się wyrzucić członka",
-      "banFailed": "Nie udało się zbanować członka",
       "rolesAboveYou": "Role na poziomie Twojej najwyższej lub wyżej są zablokowane.",
       "rolesUnheld": "Ról z uprawnieniami, których nie masz, nie można nadać.",
       "rolesManagedByBot": "Własna rola bota zostaje przy bocie.",
@@ -301,9 +283,7 @@
     "listHeading": "Bany ({{total}})",
     "bannedBy": "Zbanował {{moderator}} dnia {{date}}",
     "bannedByWithReason": "Zbanował {{moderator}} dnia {{date}}: {{reason}}",
-    "unban": "Odbanuj",
-    "loadFailed": "Nie udało się wczytać banów",
-    "unbanFailed": "Nie udało się odbanować użytkownika"
+    "unban": "Odbanuj"
   },
   "roles": {
     "title": "Role",
@@ -338,14 +318,8 @@
     },
     "saved": "Zapisano rolę",
     "copy": "Kopiuj rolę",
-    "copying": "Kopiowanie…",
     "delete": "Usuń rolę",
-    "deleting": "Usuwanie…",
     "confirmDelete": "Potwierdzić?",
-    "createFailed": "Nie udało się utworzyć roli",
-    "saveFailed": "Nie udało się zapisać roli",
-    "deleteFailed": "Nie udało się usunąć roli",
-    "copyFailed": "Nie udało się skopiować roli",
     "unheldLocked": "Możesz przełączać tylko uprawnienia, które sam masz. Pozostałe są zablokowane.",
     "unheldPermission": "Nie masz tego uprawnienia",
     "copyUnheld": "Ta rola ma uprawnienia, których nie masz, więc nie możesz jej skopiować.",
@@ -423,12 +397,6 @@
     "addRole": "Dodaj rolę",
     "addMember": "Dodaj członka",
     "noMoreRoles": "Brak więcej ról do dodania",
-    "loadFailed": "Nie udało się wczytać nadpisań",
-    "saveFailed": "Nie udało się zapisać nadpisań",
-    "partialFailure_one": "Nie udało się zapisać {{count}} nadpisania",
-    "partialFailure_few": "Nie udało się zapisać {{count}} nadpisań",
-    "partialFailure_many": "Nie udało się zapisać {{count}} nadpisań",
-    "partialFailure_other": "Nie udało się zapisać {{count}} nadpisania",
     "unheldLocked": "Możesz przełączać tylko uprawnienia, które sam masz. Pozostałe są zablokowane.",
     "unheldPermission": "Nie masz tego uprawnienia",
     "removeUnheld": "To nadpisanie ustawia uprawnienia, których nie masz. Usunąć może je tylko ktoś, kto je ma.",
@@ -475,17 +443,14 @@
     "space": {
       "inviteCopied": "Skopiowano link do schowka",
       "inviteCopiedRequest": "Skopiowano link. Osoby, które go otworzą, mogą poprosić o dołączenie.",
-      "inviteFailed": "Nie udało się wygenerować zaproszenia",
       "transferOwnership": "Przekaż własność",
       "settings": "Ustawienia przestrzeni",
       "leave": "Wyjdź z przestrzeni",
       "leaveConfirm": {
-        "title": "Wyjdź z przestrzeni",
         "titleNamed": "Wyjdź z {{name}}",
         "description": "Czy na pewno chcesz wyjść z tej przestrzeni? Do ponownego dołączenia potrzebujesz zaproszenia."
       },
       "left": "Wyszedłeś z przestrzeni",
-      "leaveFailed": "Nie udało się wyjść z przestrzeni",
       "voiceActive": "Ktoś jest na kanale głosowym",
       "voiceHeading_one": "Na głosowym — {{count}}",
       "voiceHeading_many": "Na głosowym — {{count}}",
@@ -495,7 +460,6 @@
       "voiceMore_many": "Jeszcze {{count}} osób na głosowym",
       "voiceMore_other": "Jeszcze {{count}} osoby na głosowym",
       "voiceMore_few": "Jeszcze {{count}} osoby na głosowym",
-      "voiceLoading": "Wczytywanie…",
       "unreadMentions": "Nieprzeczytane wzmianki: {{n}}"
     },
     "dmList": {
@@ -540,7 +504,6 @@
   },
   "channels": {
     "resizeHandle": "Zmień rozmiar listy kanałów",
-    "loading": "Ładowanie kanałów",
     "create": "Utwórz kanał",
     "add": "Utwórz kanał lub kategorię",
     "settings": "Ustawienia kanału",
@@ -558,9 +521,7 @@
       "description": "Czy na pewno chcesz usunąć tę kategorię? Kanały w niej trafią do nieprzypisanych — żaden kanał nie zostanie usunięty."
     },
     "deleted": "Usunięto kanał",
-    "deleteFailed": "Nie udało się usunąć kanału",
-    "categoryDeleted": "Usunięto kategorię",
-    "categoryDeleteFailed": "Nie udało się usunąć kategorii"
+    "categoryDeleted": "Usunięto kategorię"
   },
   "members": {
     "titleWithCount_one": "Członkowie — {{count}}",
@@ -592,9 +553,6 @@
       "shownAs": "Pseudonim w tej przestrzeni: {{nickname}}"
     }
   },
-  "mobile": {
-    "muteUser": "Wycisz użytkownika (lokalnie)"
-  },
   "main": {
     "selectChannel": "Wybierz kanał",
     "selectChannelHint": "Wybierz kanał tekstowy albo głosowy, aby zacząć",
@@ -619,7 +577,6 @@
       "join": "Dołącz do głosu"
     },
     "dm": {
-      "fallbackName": "Wiadomość bezpośrednia",
       "composerPlaceholder": "Wiadomość do {{target}}",
       "calling": "Dzwonienie do {{name}}…",
       "groupSettings": "Ustawienia grupy",
@@ -641,9 +598,7 @@
     "regularMember": "Staniesz się zwykłym członkiem.",
     "transferring": "Przekazywanie…",
     "confirm": "Przekaż",
-    "loading": "Ładowanie członków…",
-    "success": "Przekazano własność {{name}}",
-    "failed": "Nie udało się przekazać własności"
+    "success": "Przekazano własność {{name}}"
   },
   "notifications": {
     "open": "Ustawienia powiadomień",
@@ -669,7 +624,6 @@
     "mutedIndefinitely": "Wyciszone, dopóki nie wyłączysz",
     "spaceMuted": "Ta przestrzeń jest wyciszona, więc jej kanały też.",
     "mutedIndicator": "Wyciszone",
-    "saveFailed": "Nie udało się zapisać ustawień powiadomień",
     "suppressEveryone": "Tłum @everyone i @here",
     "suppressRoles": "Tłum wzmianki o rolach",
     "massHeading": "Wzmianki grupowe",

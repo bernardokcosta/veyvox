@@ -26,6 +26,10 @@
     },
     "restartNow": "今すぐ再起動",
     "download": "ダウンロード",
-    "later": "後で"
+    "later": "後で",
+    "opening": {
+      "installing": "{{version}} をインストールしています。Veyvox は自動的に開き直します。",
+      "skip": "今すぐ開いて後で更新"
+    }
   }
 }

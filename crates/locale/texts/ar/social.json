@@ -76,7 +76,6 @@
     "editRoles": "تعديل الأدوار",
     "viewFull": "عرض الملف الكامل",
     "addFriend": "إضافة صديق",
-    "playingNow": "يلعب الآن",
     "status": {
       "change": "تغيير الحالة",
       "changeFailed": "تعذّر تغيير حالتك: {{reason}}"
@@ -87,8 +86,7 @@
       "playing": "يلعب لعبة",
       "listening": "يستمع إلى الموسيقى",
       "streaming": "يبث",
-      "watching": "يشاهد",
-      "custom": "حالة مخصصة"
+      "watching": "يشاهد"
     },
     "players": {
       "cloudmusic": "NetEase Cloud Music",

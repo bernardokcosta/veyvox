@@ -185,7 +185,6 @@
       "terms": "약관 및 개인정보"
     },
     "logOut": "로그아웃",
-    "backToMenu": "설정 메뉴로 돌아가기",
     "more": "더 보기"
   },
   "appearance": {
@@ -197,7 +196,6 @@
       "sectionTitle": "프로필 사용자 지정",
       "avatar": {
         "label": "아바타",
-        "alt": "내 아바타",
         "change": "아바타 변경",
         "uploadFailed": "아바타를 업로드할 수 없습니다",
         "cropTitle": "아바타 자르기"
@@ -249,7 +247,6 @@
       "tooShort": "새 비밀번호는 최소 {{min}}자",
       "mismatch": "비밀번호가 일치하지 않습니다",
       "changed": "비밀번호 변경됨",
-      "changeFailed": "비밀번호를 변경할 수 없습니다",
       "submit": "비밀번호 변경",
       "submitting": "변경 중…"
     },
@@ -258,8 +255,7 @@
       "deleteButton": "계정 삭제"
     },
     "save": {
-      "updated": "프로필 업데이트됨",
-      "failed": "프로필을 업데이트할 수 없습니다"
+      "updated": "프로필 업데이트됨"
     },
     "deletion": {
       "title": "계정 삭제",
@@ -285,13 +281,7 @@
         "deleting": "삭제 중…"
       },
       "complete": {
-        "title": "계정 삭제됨",
-        "redirecting": "로그인으로 리디렉션 중…"
-      },
-      "errors": {
-        "usernameMismatch": "사용자 이름이 일치하지 않습니다",
-        "spacesFailed": "스페이스를 처리할 수 없습니다",
-        "deleteFailed": "계정을 삭제할 수 없습니다"
+        "title": "계정 삭제됨"
       }
     }
   },
@@ -434,7 +424,6 @@
       }
     },
     "updates": {
-      "appName": "Veyvox Desktop",
       "versionLabel": "버전 {{version}}",
       "checking": "업데이트 확인 중…",
       "checkingShort": "확인 중…",
@@ -588,8 +577,7 @@
       "change": "아바타 변경",
       "remove": "아바타 삭제",
       "cropTitle": "봇 아바타 자르기",
-      "uploadFailed": "아바타를 업로드할 수 없습니다",
-      "notImage": "이미지 파일 선택"
+      "uploadFailed": "아바타를 업로드할 수 없습니다"
     },
     "spaces": {
       "title": "스페이스에 추가",

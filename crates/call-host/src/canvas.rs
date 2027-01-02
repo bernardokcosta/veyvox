@@ -10,7 +10,7 @@ use anyhow::{Context as _, Result};
 use parking_lot::{Condvar, Mutex};
 use veyvox_call::engine::{Drawn, EngineNews, Place, View};
 use veyvox_rtc::PictureSink;
-use veyvox_video::{Picture, Show, Way};
+use veyvox_video::{Picture, Show, Size, Way};
 
 use crate::news::News;
 
@@ -156,6 +156,8 @@ struct Frame {
     in_memory: bool,
     /// Whether the app knows a place.
     is_placed: bool,
+    /// How large the app knows the pictures to be before they are made to fit.
+    whole: Option<Size>,
 }
 
 impl Frame {
@@ -169,6 +171,7 @@ impl Frame {
             longest: drawn.longest,
             in_memory: drawn.in_memory,
             is_placed: false,
+            whole: None,
         }
     }
 }
@@ -229,10 +232,19 @@ fn show(
     if frame.in_memory != drawn.in_memory {
         *frame = Frame {
             is_placed: frame.is_placed,
+            whole: frame.whole,
             ..Frame::new(&drawn)
         };
     }
     frame.longest = drawn.longest;
+    let whole = picture.size();
+    if frame.whole.replace(whole) != Some(whole) {
+        news.tell(EngineNews::Whole {
+            view,
+            width: whole.width,
+            height: whole.height,
+        });
+    }
 
     match frame.show.show(picture, drawn.longest) {
         Ok(None) => true,
@@ -250,6 +262,7 @@ fn show(
         Err(problem) => {
             tracing::warn!(%problem, "a picture cannot be shown");
             if std::mem::take(&mut frame.is_placed) {
+                frame.whole = None;
                 news.tell(EngineNews::Placed(view, None));
             }
             false
@@ -264,7 +277,7 @@ mod tests {
     use tokio::{sync::mpsc, time::timeout};
     use veyvox_domain::ids::UserId;
     use veyvox_protocol::media::Source;
-    use veyvox_video::{MemoryPicture, Size};
+    use veyvox_video::MemoryPicture;
 
     use super::*;
 
@@ -337,6 +350,43 @@ mod tests {
         assert_eq!(placed(&mut told).await, Some((320, 180)));
         canvas.draw(drawn(160));
         assert_eq!(placed(&mut told).await, Some((160, 90)));
+    }
+
+    /// Whoever asks for a size must not learn it from the answer: see `Film` of the user
+    /// interface.
+    #[tokio::test]
+    async fn how_large_a_picture_is_by_itself_is_told_once_whatever_is_asked_for() {
+        let (canvas, mut told) = canvas();
+        let look = canvas.looker().look(VIEW);
+        look.picture(picture());
+        canvas.draw(drawn(101));
+        let whole = |(width, height)| EngineNews::Whole {
+            view: VIEW,
+            width,
+            height,
+        };
+        assert_eq!(next(&mut told).await, whole((320, 180)));
+        assert!(placed(&mut told).await.is_some());
+
+        for longest in [102, 104, 300] {
+            canvas.draw(drawn(longest));
+            loop {
+                match next(&mut told).await {
+                    EngineNews::Placed(..) => break,
+                    news => assert_eq!(news, EngineNews::Pictures(vec![VIEW])),
+                }
+            }
+        }
+        look.picture(Arc::new(MemoryPicture::new(Size::new(180, 320))));
+        loop {
+            match next(&mut told).await {
+                EngineNews::Pictures(_) => {}
+                news => {
+                    assert_eq!(news, whole((180, 320)));
+                    break;
+                }
+            }
+        }
     }
 
     #[tokio::test]

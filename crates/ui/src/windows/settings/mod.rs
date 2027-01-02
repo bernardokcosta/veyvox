@@ -17,6 +17,8 @@ mod stickers;
 mod terms;
 mod voice;
 
+pub(crate) use self::desktop::rate;
+
 use dioxus::prelude::*;
 use veyvox_domain::ids::UserId;
 

@@ -1,6 +1,5 @@
 {
   "server": {
-    "windowTitle": "Veyvox — कनेक्ट करें",
     "welcomeTitle": "Veyvox में स्वागत",
     "welcomeSubtitle": "अपने इंस्टेंस से कनेक्ट करें",
     "switchTitle": "इंस्टेंस बदलें",
@@ -10,11 +9,9 @@
     "cancel": "रद्द करें",
     "connecting": "कनेक्ट हो रहा…",
     "errorEmpty": "इंस्टेंस URL डालें",
-    "errorTimeout": "कनेक्शन समय समाप्त। URL जांचें और पुनः प्रयास करें।",
     "errorUnreachable": "कनेक्ट नहीं हो सका। URL जांचें और पुनः प्रयास करें।",
     "errorStatus": "कनेक्ट नहीं हो सका। सर्वर ने स्थिति {{status}} से उत्तर दिया।",
     "errorNotVeyvox": "वह पता Veyvox इंस्टेंस नहीं।",
-    "errorOther": "कनेक्ट नहीं हो सका: {{message}}",
     "tooDifferentTitle": "इस सर्वर और इस ऐप के संस्करण बहुत अलग हैं",
     "tooDifferent": "ऐप अपडेट करें या सर्वर के व्यवस्थापक से उसे अपडेट करने को कहें।",
     "insecure": "यह पता HTTP का उपयोग करता है, इसलिए रास्ते में दूसरे लोग सब कुछ पढ़ सकते हैं, आपका पासवर्ड भी। इसे केवल भरोसेमंद नेटवर्क पर उपयोग करें।",
@@ -66,11 +63,7 @@
     "cut": "काटें",
     "copy": "कॉपी करें",
     "paste": "चिपकाएँ",
-    "selectAll": "सभी चुनें",
-    "addToDictionary": "शब्दकोश में जोड़ें",
-    "noSuggestions": "वर्तनी का कोई सुझाव नहीं",
-    "copyLink": "लिंक कॉपी करें",
-    "copyImage": "छवि कॉपी करें"
+    "selectAll": "सभी चुनें"
   },
   "shortcut": {
     "toggleMute": "माइक्रोफ़ोन टॉगल करें",
@@ -82,7 +75,6 @@
   },
   "menu": {
     "about": "{{name}} के बारे में",
-    "sourceAttribution": "AGPL-3.0-only · स्रोत: {{url}}",
     "hideApp": "{{name}} छिपाएं",
     "hideOthers": "अन्य छिपाएं",
     "showAll": "सभी दिखाएं",
@@ -112,8 +104,6 @@
     "notificationRestart": "पुनः प्रारंभ कर संस्करण {{version}} इंस्टॉल हेतु क्लिक करें।",
     "notificationAvailable": "Veyvox {{version}} उपलब्ध",
     "notificationDownload": "डाउनलोड पृष्ठ खोलने हेतु क्लिक करें।",
-    "unavailableBuild": "अपडेटर इस बिल्ड में उपलब्ध नहीं।",
-    "restartFailed": "अपडेट इंस्टॉल हेतु ऐप पुनः प्रारंभ नहीं हो सका।",
     "check": "अपडेट जांचें…",
     "checkAfterFailure": "अपडेट जांचें… (अंतिम प्रयास विफल)",
     "checking": "अपडेट जांची जा रही…",
@@ -121,8 +111,7 @@
     "ready": "अपडेट तैयार",
     "available": "अपडेट उपलब्ध",
     "restartToInstall": "इंस्टॉल हेतु पुनः प्रारंभ करें",
-    "downloadVersion": "Veyvox {{version}} डाउनलोड करें…",
-    "download": "अपडेट डाउनलोड करें…"
+    "downloadVersion": "Veyvox {{version}} डाउनलोड करें…"
   },
   "tray": {
     "show": "Veyvox दिखाएं",
@@ -133,10 +122,6 @@
   },
   "badge": {
     "description": "अपठित सूचनाएँ: {{count}}"
-  },
-  "profile": {
-    "closeOldApp": "{{name}} अभी भी चल रहा है। इसे ट्रे सहित पूरी तरह बंद करें और Veyvox फिर से खोलें। तब आपका खाता और सेटिंग्स इसमें आ जाएँगी।",
-    "removeOldApp": "Veyvox ने आपका खाता और सेटिंग्स संभाल ली हैं। आप पुराने ऐप को ट्रैश में डाल सकते हैं: {{path}}"
   },
   "emoji": {
     "search": "खोज",

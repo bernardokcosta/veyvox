@@ -1,8 +1,4 @@
 {
-  "message": {
-    "add": "Favoritar",
-    "remove": "Remover favorito"
-  },
   "menu": {
     "add": "Favoritar mensagem",
     "remove": "Remover favorito"

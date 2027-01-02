@@ -1,13 +1,8 @@
 {
   "feedback": {
-    "openedInNewTab": "Đã mở trong tab mới",
     "copiedGifLink": "Đã sao chép liên kết GIF",
     "copiedImageLink": "Đã sao chép liên kết hình",
-    "uploadExpired": "Không thể gửi \"{{content}}\" — tải lên hết hạn.",
-    "attachmentOnly": "(chỉ tệp đính kèm)",
-    "copiedImage": "Đã sao chép hình ảnh",
-    "copyImageFailed": "Không thể sao chép hình ảnh",
-    "sendExpired": "Không thể gửi \"{{content}}\": tin nhắn đã chờ quá lâu."
+    "copiedImage": "Đã sao chép hình ảnh"
   },
   "message": {
     "edit": {
@@ -31,7 +26,6 @@
       "unknownRole": "Vai trò không rõ"
     },
     "reactions": {
-      "picker": "Chọn biểu tượng",
       "you": "Bạn",
       "others_one": "{{count}} người khác",
       "others_other": "{{count}} người khác",
@@ -81,8 +75,7 @@
   "composer": {
     "noPermission": "Bạn không có quyền gửi tin nhắn trong kênh này",
     "placeholder": {
-      "channel": "Nhắn #{{name}}",
-      "dm": "Nhắn @{{name}}"
+      "channel": "Nhắn #{{name}}"
     },
     "replyingTo": "Đang trả lời",
     "cancelReply": "Hủy trả lời",
@@ -101,8 +94,6 @@
     "emojiPicker": "Chọn emoji",
     "send": "Gửi",
     "sendMessage": "Gửi tin nhắn",
-    "uploadFailed": "Không thể tải lên {{file}}: {{reason}}",
-    "uploadFailedReason": "Tải lên thất bại",
     "typing": {
       "named_one": "{{names}} đang nhập",
       "named_other": "{{names}} đang nhập",
@@ -130,7 +121,6 @@
     "editMessage": "Sửa tin nhắn",
     "deleteMessage": "Xóa tin nhắn",
     "linkCopied": "Đã sao chép liên kết",
-    "linkCopyFailed": "Không thể sao chép liên kết",
     "pinMessage": "Ghim tin nhắn",
     "unpinMessage": "Bỏ ghim tin nhắn"
   },
@@ -140,11 +130,7 @@
     },
     "video": {
       "cannotPlayDownload": "Không phát được ở đây — tải xuống",
-      "unsupportedFormat": "Định dạng video không hỗ trợ",
-      "unsupportedBrowser": "Trình duyệt của bạn không hỗ trợ phát video."
-    },
-    "audio": {
-      "unsupportedBrowser": "Trình duyệt của bạn không hỗ trợ phát âm thanh."
+      "unsupportedFormat": "Định dạng video không hỗ trợ"
     }
   },
   "gif": {
@@ -183,7 +169,6 @@
   },
   "commands": {
     "title": "Lệnh",
-    "failed": "Không thể gửi lệnh",
     "extraText": "Lệnh này không nhận văn bản tự do, nhưng \"{{text}}\" còn thừa. Hãy đặt tùy chọn trước, văn bản sau cùng",
     "invalidOption": "Giá trị của {{option}} không hợp cho lệnh này.",
     "optionsTitle": "Tham số",
@@ -229,7 +214,6 @@
     "dropImage": "Nhấn hoặc kéo hình vào đây",
     "pasteHint": "Bạn cũng dán được hình từ khay nhớ",
     "uploading": "Đang thêm nhãn dán…",
-    "singleImage": "Chọn một hình mỗi lần.",
     "invalidSize": "Chọn hình không rỗng tới 5 MB.",
     "invalidType": "Chỉ hỗ trợ hình PNG, JPEG, WebP và GIF.",
     "invalidImage": "Không thể xem trước hình này. Hãy chọn hình hợp lệ.",
@@ -254,13 +238,11 @@
     "search": "Tìm nhãn dán",
     "noResults": "Không tìm thấy nhãn dán",
     "store": "Cửa hàng nhãn dán",
-    "myCollection": "Nhãn dán của tôi",
     "packs": "Gói nhãn dán",
     "explore": "Khám phá",
     "myPacks": "Do tôi tạo",
     "install": "Thêm",
     "installed": "Đã thêm",
-    "uninstall": "Gỡ",
     "createPack": "Tạo gói",
     "editPack": "Sửa gói",
     "packName": "Tên gói",
@@ -275,10 +257,6 @@
     "stickersCount_one": "{{count}} nhãn dán.",
     "stickersCount_other": "{{count}} nhãn dán.",
     "noPacks": "Không tìm thấy gói nhãn dán",
-    "viewPack": "Xem gói",
-    "saveDraft": "Lưu thành nháp",
-    "packCreated": "Đã tạo gói",
-    "reviewSubmitted": "Đã gửi quản trị duyệt",
     "reviews": "Duyệt",
     "noReviews": "Không có gói nhãn dán chờ duyệt",
     "approve": "Duyệt",
@@ -293,10 +271,7 @@
     "creator": "Tác giả",
     "viewStickers": "Xem nhãn dán",
     "pendingReviewHint": "Đang chờ quản trị duyệt; hiện ở Khám phá sau duyệt",
-    "invalidName": "Chọn tên hiển thị tối đa 100 ký tự.",
     "favoritesTitle": "Nhãn dán yêu thích",
-    "favorite": "Nhãn dán yêu thích",
-    "favorited": "Đã thêm nhãn dán vào yêu thích.",
     "serverEmpty": "Không gian này chưa có album nhãn dán.",
     "serverEmptyHint": "Người quản lý có thể thêm trong Cài đặt không gian → Nhãn dán của không gian."
   },
@@ -310,7 +285,6 @@
     "empty": "Chưa có tin nhắn ghim.",
     "jump": "Nhảy tới tin nhắn",
     "unpin": "Bỏ ghim",
-    "deletedMessage": "Tin nhắn đã xóa",
     "attachmentOnly": "Tệp đính kèm",
     "system": "{{actor}} đã ghim <message>một tin nhắn</message>",
     "titleUnseen": "Tin nhắn ghim, có tin mới"

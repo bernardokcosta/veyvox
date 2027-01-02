@@ -132,6 +132,34 @@ export function asked(rust, parts) {
   return [...rust.matchAll(key)].map(([, found]) => found);
 }
 
+/**
+ * The texts that no code asks for, neither by name nor by what the name begins with. Each of
+ * them would be translated, loaded and kept for nothing.
+ */
+export function unused(code, part, bases) {
+  const asked = [...code.matchAll(new RegExp(`${part}:([\\w.-]+)(\\{?)`, 'g'))];
+  const begun = new Set(asked.map(([, name]) => name.replace(/\.$/, '')));
+  // `"native:tone{number}"` names all that begin so.
+  const starts = asked.filter(([, , isCut]) => isCut).map(([, name]) => name);
+  return bases.filter((base) => {
+    const names = base.split('.');
+    return !names.some((_, index) => begun.has(names.slice(0, index + 1).join('.'))) && !starts.some((start) => base.startsWith(start));
+  });
+}
+
+/** What asks for texts: the Rust, and the Java of the app for Android. */
+function checkUse(root, english) {
+  const code = readdirSync(path.join(root, 'crates'), { recursive: true })
+    .filter((file) => /\.(rs|java)$/.test(file) && !/[\\/](tests|target)\b/.test(file))
+    .map((file) => readFileSync(path.join(root, 'crates', file), 'utf8'))
+    .join('\n');
+  return [...english]
+    // The server says which of these it means.
+    .filter(([part]) => part !== ERRORS)
+    .flatMap(([part, texts]) => unused(code, part, [...families(part, texts).keys()])
+      .map((base) => `${TEXTS}/${SOURCE}/${part}.json: nothing asks for "${base}"`));
+}
+
 function rustFiles(root) {
   return readdirSync(path.join(root, 'crates'), { recursive: true })
     .map((file) => `crates/${file.replaceAll('\\', '/')}`)
@@ -183,7 +211,7 @@ export function check(root) {
       ].map((finding) => `${TEXTS}/${language}/${file}: ${finding}`));
     }
   }
-  return [...findings, ...checkCode(root, english)];
+  return [...findings, ...checkCode(root, english), ...checkUse(root, english)];
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

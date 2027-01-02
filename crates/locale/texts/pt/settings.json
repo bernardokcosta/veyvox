@@ -185,7 +185,6 @@
       "terms": "Termos e privacidade"
     },
     "logOut": "Sair",
-    "backToMenu": "Voltar ao menu de configurações",
     "more": "Mais"
   },
   "appearance": {
@@ -197,7 +196,6 @@
       "sectionTitle": "Personalização do perfil",
       "avatar": {
         "label": "Avatar",
-        "alt": "Seu avatar",
         "change": "Alterar avatar",
         "uploadFailed": "Falha ao enviar o avatar",
         "cropTitle": "Recortar avatar"
@@ -249,7 +247,6 @@
       "tooShort": "A nova senha deve ter pelo menos {{min}} caracteres",
       "mismatch": "As senhas não coincidem",
       "changed": "Senha alterada",
-      "changeFailed": "Falha ao alterar a senha",
       "submit": "Alterar senha",
       "submitting": "Alterando…"
     },
@@ -258,8 +255,7 @@
       "deleteButton": "Excluir conta"
     },
     "save": {
-      "updated": "Perfil atualizado",
-      "failed": "Falha ao atualizar o perfil"
+      "updated": "Perfil atualizado"
     },
     "deletion": {
       "title": "Excluir conta",
@@ -287,13 +283,7 @@
         "deleting": "Excluindo…"
       },
       "complete": {
-        "title": "Conta excluída",
-        "redirecting": "Redirecionando para o login…"
-      },
-      "errors": {
-        "usernameMismatch": "O nome de usuário não corresponde",
-        "spacesFailed": "Falha ao processar os espaços",
-        "deleteFailed": "Falha ao excluir a conta"
+        "title": "Conta excluída"
       }
     }
   },
@@ -437,7 +427,6 @@
       }
     },
     "updates": {
-      "appName": "Veyvox Desktop",
       "versionLabel": "Versão {{version}}",
       "checking": "Verificando atualizações…",
       "checkingShort": "Verificando…",
@@ -591,8 +580,7 @@
       "change": "Alterar avatar",
       "remove": "Remover avatar",
       "cropTitle": "Recortar avatar do bot",
-      "uploadFailed": "Falha ao enviar o avatar",
-      "notImage": "Escolha um arquivo de imagem"
+      "uploadFailed": "Falha ao enviar o avatar"
     },
     "spaces": {
       "title": "Adicionar a um espaço",

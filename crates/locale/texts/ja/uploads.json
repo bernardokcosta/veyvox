@@ -1,18 +1,9 @@
 {
   "failure": {
-    "notAuthenticated": "このインスタンスで認証されていません",
-    "invalidResponse": "アップロード応答を解析できませんでした",
     "uploadError": "アップロードエラー",
     "downloadError": "ダウンロードエラー",
     "fileUnavailable": "ファイルは利用できません — 破棄して再アップロード",
-    "noDestination": "宛先ハンドルなし — 再開不可",
-    "destinationMissing": "宛先ハンドルなし",
-    "permissionDenied": "権限が拒否されました",
-    "lostDownload": "ダウンロードを再開できません — データ喪失。最初から開始してください。",
-    "uploadHandleMissing": "ファイルハンドルなし — 破棄して再アップロード",
-    "downloadHandleMissing": "宛先ハンドルなし — ダウンロードを最初から開始",
-    "downloadFailed": "ダウンロード失敗: {{status}}",
-    "resumeFailed": "再開失敗: {{status}}"
+    "permissionDenied": "権限が拒否されました"
   },
   "transfers": {
     "title": "転送",

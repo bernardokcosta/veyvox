@@ -7,6 +7,7 @@
 
 pub mod autostart;
 pub mod badge;
+pub mod frame;
 pub mod identity;
 pub mod instance;
 pub mod keys;

@@ -8,7 +8,7 @@ use veyvox_update::{Package, Version};
 use super::way::Offer;
 
 /// How often to look when everything goes well.
-const EVERY: Duration = Duration::from_hours(4);
+const EVERY: Duration = Duration::from_hours(1);
 /// How soon to look again after something went wrong, and how many times longer after each
 /// further time.
 const AFTER_FAILURE: Duration = Duration::from_mins(5);
@@ -31,6 +31,8 @@ pub(super) enum News {
     NotInstalled,
     /// Somebody could read long enough that there is nothing new.
     Read,
+    /// The start of the app waited long enough, or somebody does not want to wait.
+    GoOn,
 }
 
 /// Something to do.
@@ -58,6 +60,11 @@ pub(super) struct Machine {
     /// What is loading or ready.
     offered: Option<(Version, Package)>,
     failures: u32,
+    /// Whether the start of the app waits for this.
+    is_waited_for: bool,
+    /// What an earlier start installed. If that is offered again, it did not work, and
+    /// another start must not end in the same way.
+    tried: Option<Version>,
 }
 
 impl Machine {
@@ -68,7 +75,23 @@ impl Machine {
             state: UpdateState::Unknown,
             offered: None,
             failures: 0,
+            is_waited_for: false,
+            tried: None,
         }
+    }
+
+    /// The same while the app starts: a new version is installed as soon as it is here.
+    pub(super) fn at_start(way: UpdateWay, tried: Option<Version>) -> Self {
+        Self {
+            is_waited_for: matches!(way, UpdateWay::Own),
+            tried,
+            ..Self::new(way)
+        }
+    }
+
+    /// Whether the app has to wait before somebody can use it.
+    pub(super) const fn is_waited_for(&self) -> bool {
+        self.is_waited_for
     }
 
     /// What somebody is shown.
@@ -96,6 +119,13 @@ impl Machine {
     }
 
     pub(super) fn hear(&mut self, news: News) -> Option<Task> {
+        let task = self.follow(news);
+        // Nothing comes any more that is worth waiting for.
+        self.is_waited_for &= self.work != Work::Nothing;
+        task
+    }
+
+    fn follow(&mut self, news: News) -> Option<Task> {
         match news {
             News::Look => self.look(),
             News::Found(offer) if self.work == Work::Looking => self.found(offer),
@@ -110,6 +140,9 @@ impl Machine {
                     self.state = UpdateState::Ready {
                         version: self.version(),
                     };
+                    if self.is_waited_for {
+                        return self.follow(News::Install);
+                    }
                 } else {
                     self.fail();
                 }
@@ -129,6 +162,11 @@ impl Machine {
                 if self.state == UpdateState::Newest {
                     self.state = UpdateState::Unknown;
                 }
+                None
+            }
+            News::GoOn => {
+                // What is being installed ends the app in a moment.
+                self.is_waited_for &= self.work == Work::Installing;
                 None
             }
             News::Found(_) | News::Received { .. } | News::Loaded(_) => None,
@@ -176,6 +214,7 @@ impl Machine {
                     return None;
                 }
                 self.work = Work::Loading;
+                self.is_waited_for &= self.tried != Some(version);
                 self.offered = Some((version, package.clone()));
                 self.received(0, 0);
                 Some(Task::Load(package))
@@ -211,6 +250,11 @@ impl Machine {
             version: Some(self.version()),
         };
         self.offered = None;
+    }
+
+    /// What is loading or ready.
+    pub(super) fn offered(&self) -> Option<Version> {
+        self.offered.as_ref().map(|(version, _)| *version)
     }
 
     fn version(&self) -> String {
@@ -290,6 +334,68 @@ mod tests {
         // Whoever clicks twice wants it once.
         assert_eq!(machine.hear(News::Install), None);
         assert_eq!(machine.hear(News::Look), None);
+    }
+
+    fn at_start(tried: Option<&str>) -> Machine {
+        let tried = tried.map(|version| version.parse().unwrap());
+        let mut machine = Machine::at_start(UpdateWay::Own, tried);
+        assert_eq!(machine.hear(News::Look), Some(Task::Look));
+        assert!(machine.is_waited_for());
+        machine
+    }
+
+    #[test]
+    fn the_start_waits_for_a_new_version_and_installs_it_by_itself() {
+        let mut machine = at_start(None);
+        assert!(matches!(machine.hear(offer(NEW)), Some(Task::Load(_))));
+        assert!(machine.is_waited_for());
+
+        let install = machine.hear(News::Loaded(true));
+
+        assert_eq!(install, Some(Task::Install(package("2.0.0.exe"))));
+        // It is too late for that.
+        machine.hear(News::GoOn);
+        assert!(machine.is_waited_for());
+        machine.hear(News::NotInstalled);
+        assert!(!machine.is_waited_for());
+    }
+
+    #[test]
+    fn the_start_goes_on_when_there_is_nothing_to_wait_for() {
+        for found in [None, Some(Offer::Nothing)] {
+            let mut machine = at_start(None);
+            assert_eq!(machine.hear(News::Found(found)), None);
+            assert!(!machine.is_waited_for());
+        }
+        let mut machine = at_start(None);
+        machine.hear(offer(NEW));
+        machine.hear(News::Loaded(false));
+        assert!(!machine.is_waited_for());
+        assert!(!Machine::at_start(UpdateWay::ByHand, None).is_waited_for());
+    }
+
+    #[test]
+    fn whoever_does_not_wait_is_asked_once_it_is_ready() {
+        let mut machine = at_start(None);
+        machine.hear(offer(NEW));
+        machine.hear(News::GoOn);
+        assert!(!machine.is_waited_for());
+
+        assert_eq!(machine.hear(News::Loaded(true)), None);
+        assert!(machine.ready().is_some());
+    }
+
+    /// Else the app would only ever start to end.
+    #[test]
+    fn what_did_not_work_at_one_start_is_not_tried_at_the_next() {
+        let mut machine = at_start(Some(NEW));
+        machine.hear(offer(NEW));
+        assert!(!machine.is_waited_for());
+        assert_eq!(machine.hear(News::Loaded(true)), None);
+
+        let mut machine = at_start(Some("1.9.0"));
+        machine.hear(offer(NEW));
+        assert!(machine.is_waited_for());
     }
 
     #[test]
@@ -380,13 +486,12 @@ mod tests {
     }
 
     #[rstest]
-    #[case(0, 240)]
+    #[case(0, 60)]
     #[case(1, 5)]
     #[case(2, 15)]
     #[case(3, 45)]
-    #[case(4, 135)]
-    #[case(5, 240)]
-    #[case(100, 240)]
+    #[case(4, 60)]
+    #[case(100, 60)]
     fn after_failures_it_waits_ever_longer(#[case] failures: u32, #[case] minutes: u64) {
         let mut machine = Machine::new(UpdateWay::Own);
         for _ in 0..failures {

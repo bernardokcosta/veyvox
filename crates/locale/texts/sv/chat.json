@@ -1,13 +1,8 @@
 {
   "feedback": {
-    "openedInNewTab": "Öppnad i ny flik",
     "copiedGifLink": "GIF-länk kopierad",
     "copiedImageLink": "Bildlänk kopierad",
-    "uploadExpired": "Kunde inte skicka \"{{content}}\" — uppladdningen gick ut.",
-    "attachmentOnly": "(endast bilaga)",
-    "copiedImage": "Bilden har kopierats",
-    "copyImageFailed": "Det gick inte att kopiera bilden",
-    "sendExpired": "Det gick inte att skicka ”{{content}}”: det väntade för länge."
+    "copiedImage": "Bilden har kopierats"
   },
   "message": {
     "edit": {
@@ -31,7 +26,6 @@
       "unknownRole": "Okänd roll"
     },
     "reactions": {
-      "picker": "Reaktionsväljare",
       "you": "Du",
       "others_one": "{{count}} annan",
       "others_other": "{{count}} andra",
@@ -81,8 +75,7 @@
   "composer": {
     "noPermission": "Du har inte behörighet att skicka meddelanden i denna kanal",
     "placeholder": {
-      "channel": "Meddelande #{{name}}",
-      "dm": "Meddelande @{{name}}"
+      "channel": "Meddelande #{{name}}"
     },
     "replyingTo": "Svarar på",
     "cancelReply": "Avbryt svar",
@@ -101,8 +94,6 @@
     "emojiPicker": "Emojiväljare",
     "send": "Skicka",
     "sendMessage": "Skicka meddelande",
-    "uploadFailed": "Kunde inte ladda upp {{file}}: {{reason}}",
-    "uploadFailedReason": "Uppladdningen misslyckades",
     "typing": {
       "named_one": "{{names}} skriver",
       "named_other": "{{names}} skriver",
@@ -130,7 +121,6 @@
     "editMessage": "Redigera meddelande",
     "deleteMessage": "Ta bort meddelande",
     "linkCopied": "Länk kopierad",
-    "linkCopyFailed": "Kunde inte kopiera länk",
     "pinMessage": "Fäst meddelande",
     "unpinMessage": "Lossa meddelande"
   },
@@ -140,11 +130,7 @@
     },
     "video": {
       "cannotPlayDownload": "Kan inte spela här — ladda ner",
-      "unsupportedFormat": "Videoformat som inte stöds",
-      "unsupportedBrowser": "Din webbläsare stöder inte videouppspelning."
-    },
-    "audio": {
-      "unsupportedBrowser": "Din webbläsare stöder inte ljuduppspelning."
+      "unsupportedFormat": "Videoformat som inte stöds"
     }
   },
   "gif": {
@@ -183,7 +169,6 @@
   },
   "commands": {
     "title": "Kommandon",
-    "failed": "Kommandot kunde inte skickas",
     "extraText": "Detta kommando tar ingen fritext, men \"{{text}}\" blev över. Sätt alternativen först, texten sist",
     "invalidOption": "Värdet för {{option}} passar inte detta kommando.",
     "optionsTitle": "Parametrar",
@@ -229,7 +214,6 @@
     "dropImage": "Klicka eller dra en bild hit",
     "pasteHint": "Du kan också klistra in en bild från urklipp",
     "uploading": "Lägger till dekal…",
-    "singleImage": "Välj en bild åt gången.",
     "invalidSize": "Välj en icke-tom bild upp till 5 MB.",
     "invalidType": "Endast PNG-, JPEG-, WebP- och GIF-bilder stöds.",
     "invalidImage": "Den bilden kan inte förhandsvisas. Välj en giltig bild.",
@@ -254,13 +238,11 @@
     "search": "Sök dekaler",
     "noResults": "Inga dekaler hittades",
     "store": "Dekalbutik",
-    "myCollection": "Mina dekaler",
     "packs": "Dekalpaket",
     "explore": "Utforska",
     "myPacks": "Skapade av mig",
     "install": "Lägg till",
     "installed": "Tillagd",
-    "uninstall": "Ta bort",
     "createPack": "Skapa paket",
     "editPack": "Redigera paket",
     "packName": "Paketnamn",
@@ -275,10 +257,6 @@
     "stickersCount_one": "{{count}} klistermärke.",
     "stickersCount_other": "{{count}} klistermärken.",
     "noPacks": "Inga dekalpaket hittades",
-    "viewPack": "Visa paket",
-    "saveDraft": "Spara som utkast",
-    "packCreated": "Paket skapat",
-    "reviewSubmitted": "Inskickat för admingranskning",
     "reviews": "Granskning",
     "noReviews": "Inga dekalpaket väntar på granskning",
     "approve": "Godkänn",
@@ -293,10 +271,7 @@
     "creator": "Skapare",
     "viewStickers": "Visa dekaler",
     "pendingReviewHint": "Hos administratör för granskning; visas i Utforska efter godkännande",
-    "invalidName": "Välj ett synligt namn på upp till 100 tecken.",
     "favoritesTitle": "Favoritklistermärken",
-    "favorite": "Favoritklistermärke",
-    "favorited": "Klistermärke tillagt till favoriter.",
     "serverEmpty": "Detta rum har ännu inget klistermärkesalbum.",
     "serverEmptyHint": "En rumsansvarig kan lägga till ett under Ruminställningar → Rummets klistermärken."
   },
@@ -310,7 +285,6 @@
     "empty": "Inga fästa meddelanden ännu.",
     "jump": "Hoppa till meddelande",
     "unpin": "Lossa",
-    "deletedMessage": "Meddelande borttaget",
     "attachmentOnly": "Bilaga",
     "system": "{{actor}} fäste <message>ett meddelande</message>",
     "titleUnseen": "Fästa meddelanden, med nya"

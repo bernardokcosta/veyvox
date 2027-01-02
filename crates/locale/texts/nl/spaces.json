@@ -3,7 +3,6 @@
   "create": {
     "icon": {
       "upload": "Uploaden",
-      "previewAlt": "Pictogramvoorbeeld",
       "colorLabel": "Pictogramkleur",
       "cropTitle": "Ruimtepictogram bijsnijden",
       "uploadFailed": "Pictogram uploaden mislukt"
@@ -41,7 +40,6 @@
       "categoryLabel": "Categorie",
       "noCategory": "Geen categorie",
       "nameRequired": "Kanaalnaam is vereist",
-      "noSpaceSelected": "Geen ruimte geselecteerd",
       "submit": "Kanaal aanmaken",
       "submitting": "Aanmaken…"
     },
@@ -87,7 +85,6 @@
       "namePlaceholder": "nieuwe-categorie",
       "hint": "Een categorie houdt kanalen in de lijst bij elkaar.",
       "nameRequired": "Categorienaam is vereist",
-      "noSpaceSelected": "Geen ruimte geselecteerd",
       "submit": "Categorie aanmaken",
       "submitting": "Aanmaken…"
     },
@@ -128,13 +125,11 @@
     },
     "shareLink": "Of deel een link",
     "generating": "Genereren…",
-    "generateFailed": "Uitnodigingslink genereren mislukt",
     "failure": {
       "inviteInvalid": "Uitnodigingslink niet meer geldig",
       "notAFriend": "Geen vriend",
       "userNotFound": "Gebruiker niet gevonden",
       "alreadyMember": "Al lid",
-      "upstream": "Uitnodiging kon niet worden geverifieerd, probeer opnieuw",
       "cannotInviteSelf": "Je kunt jezelf niet uitnodigen",
       "invalidBody": "Ongeldig verzoek",
       "invalidTarget": "Ongeldig doel",
@@ -173,7 +168,6 @@
     }
   },
   "settings": {
-    "title": "Ruimte-instellingen",
     "nav": {
       "general": "Algemeen",
       "management": "Beheer",
@@ -185,11 +179,8 @@
     },
     "discardChanges": "Verwerpen",
     "overview": {
-      "identity": "Ruimte-identiteit",
       "iconLabel": "Ruimtepictogram",
-      "iconAlt": "Ruimtepictogram",
       "colorLabel": "Pictogramkleur",
-      "bannerLabel": "Ruimtebanner",
       "bannerAlt": "Ruimtebanner",
       "uploadBanner": "Banner uploaden (16:9)",
       "removeBanner": "Banner verwijderen",
@@ -203,22 +194,17 @@
         "prompt": "Eigendom overdragen aan <strong>{{name}}</strong>?",
         "button": "Eigendom overdragen",
         "confirm": "Overdragen",
-        "transferring": "Overdragen…",
-        "success": "Eigendom overgedragen aan {{name}}",
-        "failed": "Eigendom overdragen mislukt"
+        "transferring": "Overdragen…"
       },
       "delete": {
         "description": "Deze ruimte en al zijn gegevens definitief verwijderen. Dit kan niet ongedaan worden gemaakt.",
         "button": "Ruimte verwijderen",
-        "confirmAgain": "Klik opnieuw om verwijderen te bevestigen",
-        "failed": "Ruimte verwijderen mislukt"
+        "confirmAgain": "Klik opnieuw om verwijderen te bevestigen"
       }
     },
     "access": {
-      "title": "Toegang en beschrijving",
       "visibility": {
         "label": "Zichtbaarheid",
-        "hint": "Bepaal hoe mensen met een uitnodiging deze ruimte binnenkomen.",
         "options": {
           "private": {
             "label": "Privé",
@@ -242,8 +228,7 @@
       },
       "requests": {
         "title": "Openstaande deelnameverzoeken",
-        "empty": "Geen openstaande deelnameverzoeken",
-        "actionFailed": "Actie mislukt"
+        "empty": "Geen openstaande deelnameverzoeken"
       }
     },
     "members": {
@@ -259,9 +244,6 @@
         "banDescription": "Deze persoon wordt definitief uit deze ruimte verbannen tot de ban wordt opgeheven.",
         "kickDescription": "Deze persoon kan met een uitnodigingslink opnieuw deelnemen."
       },
-      "updateRolesFailed": "Rollen bijwerken mislukt",
-      "kickFailed": "Lid verwijderen mislukt",
-      "banFailed": "Lid verbannen mislukt",
       "rolesAboveYou": "Rollen op of boven je hoogste rol zijn vergrendeld.",
       "rolesUnheld": "Rollen met permissies die je niet hebt kunnen niet worden gegeven.",
       "rolesManagedByBot": "De eigen rol van een bot blijft bij de bot.",
@@ -299,9 +281,7 @@
     "listHeading": "Verbanningen ({{total}})",
     "bannedBy": "Verbannen door {{moderator}} op {{date}}",
     "bannedByWithReason": "Verbannen door {{moderator}} op {{date}}: {{reason}}",
-    "unban": "Debannen",
-    "loadFailed": "Bans laden mislukt",
-    "unbanFailed": "Gebruiker debannen mislukt"
+    "unban": "Debannen"
   },
   "roles": {
     "title": "Rollen",
@@ -336,14 +316,8 @@
     },
     "saved": "Rol opgeslagen",
     "copy": "Rol kopiëren",
-    "copying": "Kopiëren…",
     "delete": "Rol verwijderen",
-    "deleting": "Verwijderen…",
     "confirmDelete": "Bevestigen?",
-    "createFailed": "Rol aanmaken mislukt",
-    "saveFailed": "Rol opslaan mislukt",
-    "deleteFailed": "Rol verwijderen mislukt",
-    "copyFailed": "Rol kopiëren mislukt",
     "unheldLocked": "Je kunt alleen permissies wisselen die je zelf hebt. De rest is vergrendeld.",
     "unheldPermission": "Je hebt deze permissie niet",
     "copyUnheld": "Deze rol heeft permissies die je niet hebt, dus je kunt hem niet kopiëren.",
@@ -419,10 +393,6 @@
     "addRole": "Rol toevoegen",
     "addMember": "Lid toevoegen",
     "noMoreRoles": "Geen rollen meer om toe te voegen",
-    "loadFailed": "Overrides laden mislukt",
-    "saveFailed": "Overrides opslaan mislukt",
-    "partialFailure_one": "{{count}} override opslaan mislukt",
-    "partialFailure_other": "{{count}} overrides opslaan mislukt",
     "unheldLocked": "Je kunt alleen permissies wisselen die je zelf hebt. De rest is vergrendeld.",
     "unheldPermission": "Je hebt deze permissie niet",
     "removeUnheld": "Deze override stelt permissies in die je niet hebt. Alleen wie ze heeft kan hem verwijderen.",
@@ -465,23 +435,19 @@
     "space": {
       "inviteCopied": "Uitnodigingslink naar klembord gekopieerd",
       "inviteCopiedRequest": "Uitnodigingslink gekopieerd. Wie hem opent kan vragen om deel te nemen.",
-      "inviteFailed": "Uitnodiging genereren mislukt",
       "transferOwnership": "Eigendom overdragen",
       "settings": "Ruimte-instellingen",
       "leave": "Ruimte verlaten",
       "leaveConfirm": {
-        "title": "Ruimte verlaten",
         "titleNamed": "{{name}} verlaten",
         "description": "Weet je zeker dat je deze ruimte wilt verlaten? Om opnieuw deel te nemen heb je een uitnodiging nodig."
       },
       "left": "Ruimte verlaten",
-      "leaveFailed": "Ruimte verlaten mislukt",
       "voiceActive": "Er zitten mensen in spraak",
       "voiceHeading_one": "In spraak — {{count}}",
       "voiceHeading_other": "In spraak — {{count}}",
       "voiceMore_one": "Nog {{count}} persoon in spraak",
       "voiceMore_other": "Nog {{count}} mensen in spraak",
-      "voiceLoading": "Laden…",
       "unreadMentions": "Ongelezen vermeldingen: {{n}}"
     },
     "dmList": {
@@ -524,7 +490,6 @@
   },
   "channels": {
     "resizeHandle": "Kanallijst groter of kleiner maken",
-    "loading": "Kanalen laden",
     "create": "Kanaal aanmaken",
     "add": "Kanaal of categorie aanmaken",
     "settings": "Kanaalinstellingen",
@@ -542,9 +507,7 @@
       "description": "Weet je zeker dat je deze categorie wilt verwijderen? Kanalen erin verhuizen naar ongecategoriseerd — er worden geen kanalen verwijderd."
     },
     "deleted": "Kanaal verwijderd",
-    "deleteFailed": "Kanaal verwijderen mislukt",
-    "categoryDeleted": "Categorie verwijderd",
-    "categoryDeleteFailed": "Categorie verwijderen mislukt"
+    "categoryDeleted": "Categorie verwijderd"
   },
   "members": {
     "titleWithCount_one": "Leden — {{count}}",
@@ -574,9 +537,6 @@
       "shownAs": "Bijnaam in deze ruimte: {{nickname}}"
     }
   },
-  "mobile": {
-    "muteUser": "Gebruiker dempen"
-  },
   "main": {
     "selectChannel": "Selecteer een kanaal",
     "selectChannelHint": "Selecteer een tekst- of spraakkanaal om te beginnen",
@@ -597,7 +557,6 @@
       "join": "Aan voice deelnemen"
     },
     "dm": {
-      "fallbackName": "Privébericht",
       "composerPlaceholder": "Bericht aan {{target}}",
       "calling": "{{name}} bellen…",
       "groupSettings": "Groepsinstellingen",
@@ -617,9 +576,7 @@
     "regularMember": "Je wordt een gewoon lid.",
     "transferring": "Overdragen…",
     "confirm": "Overdragen",
-    "loading": "Leden laden…",
-    "success": "Eigendom overgedragen aan {{name}}",
-    "failed": "Eigendom overdragen mislukt"
+    "success": "Eigendom overgedragen aan {{name}}"
   },
   "notifications": {
     "open": "Meldingsinstellingen",
@@ -645,7 +602,6 @@
     "mutedIndefinitely": "Gedempt tot je het opheft",
     "spaceMuted": "Deze ruimte is gedempt, dus zijn kanalen ook.",
     "mutedIndicator": "Gedempt",
-    "saveFailed": "Meldingsinstellingen opslaan mislukt",
     "suppressEveryone": "@everyone en @here onderdrukken",
     "suppressRoles": "Rol-vermeldingen onderdrukken",
     "massHeading": "Groepsvermeldingen",

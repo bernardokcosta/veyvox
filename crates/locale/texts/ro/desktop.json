@@ -26,6 +26,10 @@
     },
     "restartNow": "Repornește acum",
     "download": "Descarcă",
-    "later": "Mai târziu"
+    "later": "Mai târziu",
+    "opening": {
+      "installing": "Se instalează {{version}}. Veyvox se redeschide singur.",
+      "skip": "Deschide acum, actualizează mai târziu"
+    }
   }
 }

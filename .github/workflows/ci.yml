@@ -165,6 +165,14 @@ jobs:
           cargo clippy --locked -p veyvox-page --all-targets -- -D warnings
           cargo test --locked -p veyvox-page
           cargo test --locked -p veyvox-web --bin veyvox-web
+      # It has its own workspace, so nothing above sees it.
+      - name: Check the example of a game
+        run: |
+          cd examples/games/arena/rules
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
+          node ../build.mjs http://localhost:8099
       - name: Try the page in a browser
         run: |
           cargo run --locked -p veyvox-page -- target/page --fast

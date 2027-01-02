@@ -4,8 +4,7 @@
     "directMessage": "Direktemelding",
     "theGroup": "gruppen",
     "unknownHandle": "ukjent",
-    "groupFallback": "Gruppe-DM",
-    "emptyGroup": "Tom gruppe"
+    "groupFallback": "Gruppe-DM"
   },
   "preview": {
     "image": "Bilde",
@@ -49,24 +48,16 @@
   "kick": {
     "title": "Fjern fra gruppen",
     "description": "Fjern {{name}} fra denne gruppen? Nye meldinger ses ikke.",
-    "success": "{{name}} fjernet fra gruppen",
-    "failed": "Kunne ikke fjerne medlem"
+    "success": "{{name}} fjernet fra gruppen"
   },
   "transfer": {
     "title": "Overfør eierskap",
     "description": "Overføre eierskapet til {{name}}? Du mister eierrettigheter.",
     "confirm": "Overfør",
-    "success": "Eierskap overført til {{name}}",
-    "failed": "Kunne ikke overføre eierskap"
-  },
-  "removeFriend": {
-    "failed": "Kunne ikke fjerne venn"
+    "success": "Eierskap overført til {{name}}"
   },
   "leave": {
     "title": "Forlat gruppen",
-    "description": "Forlate “{{name}}”? Du mottar da ingen meldinger fra denne samtalen.",
-    "inProgress": "Forlater…",
-    "failed": "Kunne ikke forlate gruppen",
     "explanation": "Du mottar da ingen meldinger fra denne samtalen. Andre medlemmer ser en systemmelding."
   },
   "search": {
@@ -76,8 +67,7 @@
     "conversations": "Samtaler",
     "users": "Brukere",
     "searching": "Søker…",
-    "noResults": "Ingen resultater",
-    "createFailed": "Kunne ikke opprette direktemelding"
+    "noResults": "Ingen resultater"
   },
   "list": {
     "resizeHandle": "Endre størrelse på direktemeldinger",
@@ -112,14 +102,11 @@
     "addCount_other": "Legg til {{count}} venner",
     "adding": "Legger til…",
     "noOtherMember": "Kunne ikke avgjøre den andre deltageren i denne samtalen.",
-    "failed": "Kunne ikke legge til medlemmer",
     "yourBots": "Dine boter"
   },
   "groupSettings": {
-    "title": "Gruppeinnstillinger",
     "general": "Generelt",
     "overview": "Oversikt",
-    "backToMenu": "Tilbake til innstillingsmenyen for gruppe-DM",
     "changeIcon": "Bytt gruppeikon",
     "icon": "Gruppeikon",
     "clickToUpload": "Klikk for å laste opp",
@@ -135,9 +122,7 @@
   },
   "groupInfo": {
     "title": "Gruppeinfo",
-    "plainTitle": "Info",
     "notFound": "Samtalen ble ikke funnet.",
-    "notGroup": "Denne samtalen har ingen gruppeinfo.",
     "cancelEdit": "Avbryt redigering",
     "memberCount_one": "{{count}} medlem",
     "memberCount_other": "{{count}} medlemmer"

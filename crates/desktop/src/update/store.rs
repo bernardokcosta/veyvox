@@ -7,7 +7,7 @@ use std::{
 };
 
 use sha2::{Digest as _, Sha256};
-use veyvox_update::{Digest, Package};
+use veyvox_update::{Digest, Package, Version};
 
 use super::trouble::Trouble;
 
@@ -49,6 +49,22 @@ impl Store {
                 tracing::info!(%error, "an old package stays for now");
             }
         }
+    }
+
+    /// Which version was installed last without anybody asking for it.
+    pub(super) fn tried(&self) -> Option<Version> {
+        let text = fs::read_to_string(self.note()).ok()?;
+        text.trim().parse().ok()
+    }
+
+    /// Notes that this one is being installed.
+    pub(super) fn note_try(&self, version: Version) -> io::Result<()> {
+        fs::write(self.note(), version.to_string())
+    }
+
+    /// Beside the folder: everything in that goes when a package does.
+    fn note(&self) -> PathBuf {
+        self.0.with_extension("tried")
     }
 
     /// Opens a package and looks at every byte of it once more: since it was loaded, any

@@ -3,7 +3,6 @@
   "create": {
     "icon": {
       "upload": "Ladda upp",
-      "previewAlt": "Ikonförhandsvisning",
       "colorLabel": "Ikonfärg",
       "cropTitle": "Beskär rumsikon",
       "uploadFailed": "Kunde inte ladda upp ikon"
@@ -41,7 +40,6 @@
       "categoryLabel": "Kategori",
       "noCategory": "Ingen kategori",
       "nameRequired": "Kanalnamn krävs",
-      "noSpaceSelected": "Inget rum valt",
       "submit": "Skapa kanal",
       "submitting": "Skapar…"
     },
@@ -87,7 +85,6 @@
       "namePlaceholder": "ny-kategori",
       "hint": "En kategori samlar kanaler i listan.",
       "nameRequired": "Kategorinamn krävs",
-      "noSpaceSelected": "Inget rum valt",
       "submit": "Skapa kategori",
       "submitting": "Skapar…"
     },
@@ -128,13 +125,11 @@
     },
     "shareLink": "Eller dela en länk",
     "generating": "Genererar…",
-    "generateFailed": "Kunde inte generera inbjudningslänk",
     "failure": {
       "inviteInvalid": "Inbjudningslänk inte längre giltig",
       "notAFriend": "Inte vän",
       "userNotFound": "Användare hittades inte",
       "alreadyMember": "Redan medlem",
-      "upstream": "Kunde inte verifiera inbjudan, försök igen",
       "cannotInviteSelf": "Du kan inte bjuda in dig själv",
       "invalidBody": "Ogiltig förfrågan",
       "invalidTarget": "Ogiltigt mål",
@@ -173,7 +168,6 @@
     }
   },
   "settings": {
-    "title": "Rumsinställningar",
     "nav": {
       "general": "Allmänt",
       "management": "Hantering",
@@ -185,11 +179,8 @@
     },
     "discardChanges": "Kasta",
     "overview": {
-      "identity": "Rumsidentitet",
       "iconLabel": "Rumsikon",
-      "iconAlt": "Rumsikon",
       "colorLabel": "Ikonfärg",
-      "bannerLabel": "Rumsbanner",
       "bannerAlt": "Rumsbanner",
       "uploadBanner": "Ladda upp banner (16:9)",
       "removeBanner": "Ta bort banner",
@@ -203,22 +194,17 @@
         "prompt": "Överföra ägarskapet till <strong>{{name}}</strong>?",
         "button": "Överför ägarskap",
         "confirm": "Överför",
-        "transferring": "Överför…",
-        "success": "Ägarskapet överfört till {{name}}",
-        "failed": "Kunde inte överföra ägarskap"
+        "transferring": "Överför…"
       },
       "delete": {
         "description": "Ta permanent bort detta rum och alla dess data. Detta kan inte ångras.",
         "button": "Ta bort rum",
-        "confirmAgain": "Klicka igen för att bekräfta borttagning",
-        "failed": "Kunde inte ta bort rum"
+        "confirmAgain": "Klicka igen för att bekräfta borttagning"
       }
     },
     "access": {
-      "title": "Åtkomst och beskrivning",
       "visibility": {
         "label": "Synlighet",
-        "hint": "Bestäm hur människor med inbjudan kommer in i detta rum.",
         "options": {
           "private": {
             "label": "Privat",
@@ -242,8 +228,7 @@
       },
       "requests": {
         "title": "Väntande ansökningar",
-        "empty": "Inga väntande ansökningar",
-        "actionFailed": "Åtgärden misslyckades"
+        "empty": "Inga väntande ansökningar"
       }
     },
     "members": {
@@ -259,9 +244,6 @@
         "banDescription": "Denna person blir permanent bannlyst från detta rum tills bannen hävs.",
         "kickDescription": "Denna person kan gå med igen med en inbjudningslänk."
       },
-      "updateRolesFailed": "Kunde inte uppdatera roller",
-      "kickFailed": "Kunde inte sparka ut medlem",
-      "banFailed": "Kunde inte bannlysa medlem",
       "rolesAboveYou": "Roller på eller över din högsta roll är låsta.",
       "rolesUnheld": "Roller med behörigheter du inte har kan inte ges.",
       "rolesManagedByBot": "En bots egen roll stannar hos boten.",
@@ -299,9 +281,7 @@
     "listHeading": "Bannlysningar ({{total}})",
     "bannedBy": "Bannlyst av {{moderator}} den {{date}}",
     "bannedByWithReason": "Bannlyst av {{moderator}} den {{date}}: {{reason}}",
-    "unban": "Häv bannlysning",
-    "loadFailed": "Kunde inte ladda bannlysningar",
-    "unbanFailed": "Kunde inte häva bannlysning"
+    "unban": "Häv bannlysning"
   },
   "roles": {
     "title": "Roller",
@@ -336,14 +316,8 @@
     },
     "saved": "Roll sparad",
     "copy": "Kopiera roll",
-    "copying": "Kopierar…",
     "delete": "Ta bort roll",
-    "deleting": "Tar bort…",
     "confirmDelete": "Bekräfta?",
-    "createFailed": "Kunde inte skapa roll",
-    "saveFailed": "Kunde inte spara roll",
-    "deleteFailed": "Kunde inte ta bort roll",
-    "copyFailed": "Kunde inte kopiera roll",
     "unheldLocked": "Du kan bara växla behörigheter du själv har. Resten är låsta.",
     "unheldPermission": "Du har inte denna behörighet",
     "copyUnheld": "Denna roll har behörigheter du inte har, så du kan inte kopiera den.",
@@ -419,10 +393,6 @@
     "addRole": "Lägg till roll",
     "addMember": "Lägg till medlem",
     "noMoreRoles": "Inga fler roller att lägga till",
-    "loadFailed": "Kunde inte ladda överskridningar",
-    "saveFailed": "Kunde inte spara överskridningar",
-    "partialFailure_one": "{{count}} överskridning kunde inte sparas",
-    "partialFailure_other": "{{count}} överskridningar kunde inte sparas",
     "unheldLocked": "Du kan bara växla behörigheter du själv har. Resten är låsta.",
     "unheldPermission": "Du har inte denna behörighet",
     "removeUnheld": "Denna överskridning ställer in behörigheter du inte har. Endast den som har dem kan ta bort den.",
@@ -465,23 +435,19 @@
     "space": {
       "inviteCopied": "Inbjudningslänk kopierad till urklipp",
       "inviteCopiedRequest": "Inbjudningslänk kopierad. De som öppnar den kan be om att få gå med.",
-      "inviteFailed": "Kunde inte generera inbjudan",
       "transferOwnership": "Överför ägarskap",
       "settings": "Rumsinställningar",
       "leave": "Lämna rum",
       "leaveConfirm": {
-        "title": "Lämna rum",
         "titleNamed": "Lämna {{name}}",
         "description": "Är du säker på att du vill lämna detta rum? För att gå med igen behöver du en inbjudan."
       },
       "left": "Lämnade rummet",
-      "leaveFailed": "Kunde inte lämna rummet",
       "voiceActive": "Det finns personer i röst",
       "voiceHeading_one": "I röst — {{count}}",
       "voiceHeading_other": "I röst — {{count}}",
       "voiceMore_one": "{{count}} person till i röst",
       "voiceMore_other": "{{count}} personer till i röst",
-      "voiceLoading": "Läser in…",
       "unreadMentions": "Olästa omnämnanden: {{n}}"
     },
     "dmList": {
@@ -524,7 +490,6 @@
   },
   "channels": {
     "resizeHandle": "Ändra storlek på kanallistan",
-    "loading": "Laddar kanaler",
     "create": "Skapa kanal",
     "add": "Skapa kanal eller kategori",
     "settings": "Kanalinställningar",
@@ -542,9 +507,7 @@
       "description": "Är du säker på att du vill ta bort denna kategori? Kanaler i den flyttas till okategoriserade — inga kanaler tas bort."
     },
     "deleted": "Kanal borttagen",
-    "deleteFailed": "Kunde inte ta bort kanal",
-    "categoryDeleted": "Kategori borttagen",
-    "categoryDeleteFailed": "Kunde inte ta bort kategori"
+    "categoryDeleted": "Kategori borttagen"
   },
   "members": {
     "titleWithCount_one": "Medlemmar — {{count}}",
@@ -574,9 +537,6 @@
       "shownAs": "Smeknamn i detta rum: {{nickname}}"
     }
   },
-  "mobile": {
-    "muteUser": "Muta användare"
-  },
   "main": {
     "selectChannel": "Välj en kanal",
     "selectChannelHint": "Välj en text- eller röstkanal för att börja",
@@ -597,7 +557,6 @@
       "join": "Gå med i röst"
     },
     "dm": {
-      "fallbackName": "Direktmeddelande",
       "composerPlaceholder": "Meddelande till {{target}}",
       "calling": "Ringer {{name}}…",
       "groupSettings": "Gruppinställningar",
@@ -617,9 +576,7 @@
     "regularMember": "Du blir en vanlig medlem.",
     "transferring": "Överför…",
     "confirm": "Överför",
-    "loading": "Laddar medlemmar…",
-    "success": "Ägarskapet överfört till {{name}}",
-    "failed": "Kunde inte överföra ägarskap"
+    "success": "Ägarskapet överfört till {{name}}"
   },
   "notifications": {
     "open": "Aviseringsinställningar",
@@ -645,7 +602,6 @@
     "mutedIndefinitely": "Mutad tills du slår på aviseringar igen",
     "spaceMuted": "Detta rum är mutat, så dess kanaler också.",
     "mutedIndicator": "Mutad",
-    "saveFailed": "Kunde inte spara aviseringsinställningar",
     "suppressEveryone": "Tysta @everyone och @here",
     "suppressRoles": "Tysta rollomnämnanden",
     "massHeading": "Gruppomnämnanden",

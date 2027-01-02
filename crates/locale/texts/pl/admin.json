@@ -190,7 +190,6 @@
     "title": "Dysk",
     "description": "Monitoruj użycie dysku i sprzątaj osierocone pliki po usuniętych treściach lub zastąpionych awatarach/banerach.",
     "loading": "Ładowanie statystyk dysku…",
-    "loadFailed": "Nie udało się wczytać statystyk dysku",
     "refresh": "Odśwież statystyki",
     "overview": {
       "label": "Przegląd dysku",
@@ -239,8 +238,7 @@
       "cleanedToast_one": "Posprzątano {{count}} plik ({{size}})",
       "cleanedToast_few": "Posprzątano {{count}} pliki ({{size}})",
       "cleanedToast_many": "Posprzątano {{count}} plików ({{size}})",
-      "cleanedToast_other": "Posprzątano {{count}} pliku ({{size}})",
-      "failed": "Sprzątanie nie powiodło się"
+      "cleanedToast_other": "Posprzątano {{count}} pliku ({{size}})"
     },
     "stale": {
       "label": "Nieaktualne przesłania",
@@ -253,8 +251,7 @@
       "cleanedToast_one": "Posprzątano {{count}} nieaktywną sesję przesyłania ({{size}})",
       "cleanedToast_few": "Posprzątano {{count}} nieaktywne sesje przesyłania ({{size}})",
       "cleanedToast_many": "Posprzątano {{count}} nieaktywnych sesji przesyłania ({{size}})",
-      "cleanedToast_other": "Posprzątano {{count}} nieaktywnej sesji przesyłania ({{size}})",
-      "failed": "Sprzątanie nieaktualnych przesłań nie powiodło się"
+      "cleanedToast_other": "Posprzątano {{count}} nieaktywnej sesji przesyłania ({{size}})"
     },
     "media": {
       "label": "Retencja multimediów",
@@ -269,8 +266,7 @@
       "deletedToast_one": "Usunięto {{count}} plik ({{size}})",
       "deletedToast_few": "Usunięto {{count}} pliki ({{size}})",
       "deletedToast_many": "Usunięto {{count}} plików ({{size}})",
-      "deletedToast_other": "Usunięto {{count}} pliku ({{size}})",
-      "failed": "Sprzątanie multimediów nie powiodło się"
+      "deletedToast_other": "Usunięto {{count}} pliku ({{size}})"
     },
     "diskCleanup": {
       "label": "Automatyczne czyszczenie",
@@ -380,8 +376,6 @@
     },
     "description": "Co działa na tej instancji i jak ruszyć dalej.",
     "loading": "Ładowanie statusu aktualizacji…",
-    "loadFailed": "Nie udało się wczytać statusu aktualizacji.",
-    "copyFailed": "Nie udało się skopiować. Zaznacz komendę i skopiuj ją ręcznie.",
     "running": {
       "label": "Działa",
       "commit": "commit {{commit}} · ",

@@ -10,8 +10,7 @@
   },
   "chat": {
     "openCall": "Avaa puhelu",
-    "cancelCall": "Peruuta puhelu",
-    "unknownChannel": "kanava"
+    "cancelCall": "Peruuta puhelu"
   },
   "android": {
     "channels": {

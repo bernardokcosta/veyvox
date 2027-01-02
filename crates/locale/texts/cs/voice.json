@@ -1,7 +1,5 @@
 {
   "feedback": {
-    "micDeniedListener": "Přístup k mikrofonu odepřen. Připojil ses jako posluchač — klikni „Povolit mikrofon” pro udělení přístupu.",
-    "micRestoreFailed": "Mikrofon se nepodařilo obnovit",
     "micPermissionRevoked": "Povolení mikrofonu odvoláno",
     "micDisconnectedDefault": "Mikrofon odpojen — přepnuto na systémové výchozí",
     "micDisconnected": "Mikrofon odpojen",
@@ -11,258 +9,6 @@
     "cameraDisconnected": "Kamera odpojena",
     "joinedOtherSession": "Hlas odpojen — připojení z jiné relace",
     "outputDisconnectedDefault": "Reproduktor odpojen — přepnuto na systémový výchozí"
-  },
-  "juno": {
-    "pizza": {
-      "title": "Bláznivá pizza",
-      "rules": "Lze zahrát na libovolnou barvu nebo číslo beze změny barvy. Pro každou ruku vylosuje číslo od 1 do 5 se stejnou pravděpodobností a odebere tolik karet, nebo méně, aby alespoň jedna zůstala. Každá karta jde náhodně k jinému hráči se stejnou pravděpodobností; celkem můžete dostat více než pět karet. Výměna trvá 5 sekund; přesunuté karty si zachovají mouku i po zahrání.",
-      "resolving": "Bláznivá pizza míchá karty v rukou…",
-      "floured": "Poprášená moukou"
-    },
-    "monarch": {
-      "title": "Monarcha",
-      "rules": "Lze zahrát na jakoukoli barvu nebo číslo bez změny aktivní barvy. Nutí tě vybrat jiného hráče a vyměnit si s ním celou ruku. Jako poslední karta vyhrává okamžitě bez výměny.",
-      "chooseTarget": "Dekret monarchy",
-      "chooseSubtitle": "Vyber hráče, se kterým si vyměníš celou ruku",
-      "swapWith": "Vyměnit ruku s {{name}}",
-      "swapped": "{{actor}} si vyměnil(a) ruku s {{target}}!",
-      "banner": "Monarchie začala!"
-    },
-    "zika": {
-      "title": "Zika",
-      "rules": "Lze zahrát na jakoukoli barvu nebo číslo bez změny aktivní barvy. Odstraní všechny akční a speciální karty z ruky dalšího hráče (+2, Otočit, Přeskočit, Žolík, +4 i vzácné) a nahradí každou náhodnou číselnou kartou z balíčku při stejném počtu karet. Jako poslední karta okamžitě vyhrává.",
-      "banner": "ZIKA!",
-      "swappedOne": "{{target}} dostal Ziku! 1 speciální karta nahrazena normální.",
-      "swapped": "{{target}} dostal Ziku! {{amount}} speciálních karet nahrazeno normálními.",
-      "escaped": "{{target}} unikl Zice! Měl už jen normální karty.",
-      "showcaseTitle": "Tvá ruka dostala Ziku!",
-      "showcaseSubtitle": "Speciální karty nahrazeny náhodnými číselnými kartami"
-    },
-    "galinhauves": {
-      "title": "Galinhauves",
-      "rules": "Lze zahrát na jakoukoli barvu či číslo bez změny aktivní barvy. Slepice přeletí nad rukou dalšího hráče a zakryje 1 až 4 náhodné karty vejcem. Lze je hrát naslepo: pokud karta sedí, jde na stůl s lehkou skvrnou; jinak zůstane v ruce odkrytá s lehkou skvrnou a dobereš 2 karty. Jako poslední karta okamžitě vyhrává.",
-      "banner": "GALINHAUVES!",
-      "eggedOne": "{{target}} dostal zásah vejcem! 1 karta je pokrytá vejcem.",
-      "egged": "{{target}} dostal zásah vejci! {{amount}} karty jsou pokryté vejcem.",
-      "escaped": "{{target}} už měl všechny karty pokryté vejcem!",
-      "coveredCard": "Karta pokrytá vejcem",
-      "stainedCard": "potřísněná vejcem",
-      "missBanner": "Rozbité vejce!",
-      "miss": "{{name}} netrefil naslepo a bere {{amount}} karty!"
-    },
-    "intoxicated": {
-      "title": "Omámený",
-      "instruction": "Omámení na tento tah: 50% šance na chybnou kartu nebo barvu žolíka.",
-      "affected": "{{name}} je omámený.",
-      "miss": "{{name}} zahrál chybně a lízl si {{amount}}. Karty zůstávají v ruce.",
-      "colorChanged": "{{name}} v omámení zvolil jinou barvu.",
-      "rules": "Vzácnou kartu lze zahrát na libovolnou barvu či symbol, aniž by změnila barvu. Další hráč je na jeden tah omámený: běžná karta má 50% šanci na chybu, obě karty zůstanou v ruce, hráč si lízne dvě a předá tah. Žolík má místo toho 50% šanci zvolit jednu ze tří jiných barev bez tohoto trestu navíc. Po tahu účinek končí."
-    },
-    "guide": {
-      "subtitle": "Poznej stůl, přečti karty, udělej tah.",
-      "contents": "Obsah průvodce",
-      "sections": {
-        "start": "Začínáme",
-        "turn": "Tvůj tah",
-        "special": "Akční karty",
-        "juno": "Volání JUNO",
-        "memory": "Speciální karty",
-        "score": "Výsledky a XP",
-        "table": "Kolem stolu"
-      },
-      "start": {
-        "goal": "První se zbav všech karet.",
-        "deal": "Každý začíná se sedmi kartami. Jsou čtyři barvy; klasický balíček má 108 karet. První lícová karta je číslo a hraje se po směru hodin.",
-        "setup": "Juno má dvě až šest míst v hlasovém kanálu prostoru. Hostitel vytvoří stůl a spustí kolo, jakmile se hráči přidají."
-      },
-      "turn": {
-        "match": "Shoduj aktivní barvu či číslo nebo symbol poslední karty. Povolená divoká je další cesta. Všechny tyto příklady se hodí k modré 5:",
-        "draw": "Smíš vzít jednu kartu, ne brát, dokud něco nesedne. Sedne-li nová karta, zahraj ji či passni; po dobrání už nesmíš zahrát jinou kartu z ruky. Nesedne-li, tvůj tah končí automaticky. Před dobráním hratelné karty prostě passnout nesmíš.",
-        "clock": "Na celý tah máš {{seconds}} sekund, včetně volby po dobrání. Po vypršení vezmi jednu a passni; už jsi-li po dobrání, jen passni. Volání JUNO hodiny nerestartuje. Prokletí paměti má jiný postih za timeout."
-      },
-      "examples": {
-        "top": "Modrá 5 · poslední karta",
-        "color": "Modrá 9 · stejná barva",
-        "number": "Červená 5 · stejné číslo",
-        "wild": "Divoká · vyber barvu"
-      },
-      "effects": {
-        "skip": "Další hráč ztrácí tah. Ve dvou hraješ znovu.",
-        "reverse": "Obrať směr hry. Ve dvou protivníka přeskočí, takže hraješ znovu.",
-        "draw2": "Další hráč bere dvě karty a ztrácí tah. Nemůže odpovědět další kartou braní.",
-        "wild": "Zahraj přes jakoukoli barvu či symbol a vyber další aktivní barvu.",
-        "draw4": "Vyber barvu; další hráč bere čtyři a ztrácí tah. Smíš ji jen bez karty aktivní barvy, i kdyby sedělo číslo či symbol jiné barvy.",
-        "limits": "Bez kumulace a bez výzev +4. Je-li tvá poslední karta +2 či +4, postih za dobrání platí před započtením konečných míst."
-      },
-      "announce": "Se dvěma kartami stiskni logo JUNO, než sestoupíš na jednu. Je to tlačítko, ne rozpoznání hlasu. Pozdní volání napravené opomenutí nespraví a dobrání karet tvé dřívější volání ruší.",
-      "reporting": {
-        "unknown": "Záleží na stole: novější hostitelé používají hlášení hráčů, starší automatický postih níže. Platné pravidlo se potvrdí, až je stůl dostupný.",
-        "detail": "První platné hlášení nutí obviněného vzít dvě beze změny aktuálního tahu a resetu jeho hodin. Hlásit smíš i mimo svůj tah, ale ne sebe. Diváci hlásit nesmějí. Okno se zavírá po deseti sekundách, když obviněný dobere karty či odejde, nebo když kolo skončí. Výhra se hlášením nikdy neruší."
-      },
-      "memory": {
-        "intro": "Rozšířený balíček přidává ke klasickým 108 právě jednu vzácnou kartu Alzheimer. Zahraj ji přes jakoukoli kartu: drží aktivní barvu a nutí dalšího hráče v aktuálním směru hrát naslepo. Skryta je jen ruka toho hráče, prostřední karta a aktivní barva.",
-        "play": "Vyber jednu ze svých skrytých karet bez náhledu. Platná shoda či povolená divoká kletbu snímá a uplatní běžný efekt té karty. Slepá divoká drží zděděnou barvu bez výběru barvy; omezení +4 platí dál.",
-        "miss": "Špatná volba nechá zkoušenou kartu skrytou ve tvé ruce, dober dvě, sejme kletbu a jednou passne. Konec času také bere dvě, snímá kletbu a passne.",
-        "limits": "Dobráním či passem se slepému pokusu nevyhneš. Hlášení kletbu neléčí. Je-li karta paměti tvou poslední kartou, vyhráváš bez prokletí dalšího hráče.",
-        "inactive": "V tomto kole neaktivní: jeho klasický balíček vzácnou kartu paměti neobsahuje.",
-        "lobby": "Vzácná karta se zapíná, jen když ji podporují klienti všech lidí. Stůl se smíšenými verzemi může použít klasický balíček; jeho balíček je pro to kolo pevný."
-      },
-      "score": {
-        "ranking": "Vyhrává první prázdná ruka. Ostatní končící se řadí podle zbylých karet, včetně případného postihu za dobrání poslední karty.",
-        "award": "Uděleno XP",
-        "ties": "Remízy dělí stejné místo i XP: dva hráči dělení druzí berou po 80 XP základu a další místo je čtvrté. Počítají se jen dokončená kola bez botů s vítězem; jen vítěz bere výhru. Předčasný odchod nedává místo ani XP.",
-        "practice": "Kolo načaté s botem zůstává tréninkové, i když bot později odejde: bez XP, výher a rankovaných kol. XP patří tomuto prostoru a spojuje jeho hlasové kanály, ne jiné prostory.",
-        "pending": "Zatímco se výsledky ukládají, XP je ještě čekající, ne už získané. Nový stůl bude dostupný, jakmile se tento výsledek zúčtuje."
-      },
-      "table": {
-        "seats": "Běžící kolo lze sledovat, ale noví hráči nemohou v půli nastoupit. Po výsledku hostitel otevře nové lobby; ostatní se k novému stolu přidají výslovně.",
-        "leave": "Opuštění hry uvolní tvé místo a vrátí karty do balíčku, ale samo tě od hlasu neodpojí. Návrat do mozaiky stůl jen skryje: není to opuštění hry. S méně než dvěma hráči kolo končí bez vítěze.",
-        "deck": "Dojde-li balíček k dobírání, odhozené se zamíchají zpět kromě vrchní. Postih bere jen dostupné karty, nelze-li dát plný počet. Není-li za plný cyklus ani dostupné dobrání, ani legální tah, kolo končí remízou, bez XP.",
-        "connection": "Krátké nové připojení k hlasu drží tvé místo jen po dobu platné ochranné lhůty. Živé stoly jsou dočasné: restart serveru je ukončí.",
-        "expiry": "Kolo také expiruje po dvou hodinách, bez vítěze a XP. Kola končící odchody hráčů či bez tahů XP také nedávají."
-      }
-    },
-    "settings": {
-      "title": "Nastavení Juno",
-      "languageGroup": "Jazyk",
-      "language": "Jazyk hry",
-      "automatic": "Automaticky (Veyvox)",
-      "automaticDubbing": "Automaticky (Veyvox)",
-      "dubbing": "Dabing a text karet",
-      "brazilianPortuguese": "portugalština (Brazílie)",
-      "audioGroup": "Zvuk",
-      "effects": "Zvukové efekty",
-      "music": "Hudba na pozadí",
-      "autoplayBlocked": "Prohlížeč hudbu pozastavil. Stiskem přehrávání ji zapni.",
-      "musicFailed": "Hudba se nepřehrála. Můžeš to zkusit znovu.",
-      "playMusic": "Přehrát hudbu"
-    },
-    "memory": {
-      "title": "Mlhavá paměť",
-      "hiddenCard": "Skrytá karta {{number}}",
-      "hiddenPile": "Skrytá poslední karta",
-      "instruction": "Hraj naslepo. Chyba bere dvě a passne.",
-      "affected": "{{name}} je pod kletbou paměti.",
-      "miss": "{{name}}: neplatný slepý pokus, dobráno {{amount}}.",
-      "rules": "Jedna vzácná karta Alzheimer drží aktuální barvu a skrývá ruku i barvu dalšího hráče. Zahraj jednu kartu naslepo: správná barva či legální divoká kletbu snímá; chyba nechá kartu ve tvé ruce, bere dvě a passne. Dobráním či passem se nevyhneš; konec času také bere dvě. Slepá divoká drží aktuální barvu. Efekt končí s koncem kola či účasti dotčeného hráče."
-    },
-    "addBot": "Přidat počítačového hráče",
-    "removeBot": "Odebrat počítačového hráče {{name}}",
-    "botName": "Bot Juno {{number}}",
-    "practice": "Trénink",
-    "practiceHint": "Kola s počítačovými hráči jsou tréninková: bez XP, výher a rankovaných kol.",
-    "nextTurn": "Další hráč",
-    "turnTime": "Čas do konce tahu",
-    "announcedBy": "{{name}} volá JUNO!",
-    "report": "Nahlásit",
-    "reportPlayer": "Nahlásit {{name}} za chybějící JUNO",
-    "reportTime": "Zbývá {{seconds}} sekund na nahlášení",
-    "reportConfirmed": "{{reporter}} hlásí {{target}} za chybějící JUNO: +{{amount}}.",
-    "legacyJunoRules": "Se dvěma kartami stiskni tlačítko JUNO, než sestoupíš na jednu; jinak bereš dvě.",
-    "reportRules": "Se dvěma kartami stiskni JUNO, než sestoupíš na jednu. Zapomeneš-li, jiný hráč u stolu tě smí do 10 sekund nahlásit a vezmeš dvě karty. Bez hlášení není postih. Hra běží dál; dobrání karet, odchod či konec kola okno zavírají. Počítače nikdy nehlásí automaticky.",
-    "rankingTitle": "Žebříček prostoru",
-    "spaceRanking": "Žebříček · {{space}}",
-    "roundResults": "Výsledky kola",
-    "victory": "Vítězství!",
-    "xpEarned": "Získáno +{{xp}} XP",
-    "totalXp": "Celkem XP",
-    "rank": "Místo",
-    "noRank": "Zatím bez ranku",
-    "yourStats": "Tvůj postup",
-    "winsLabel": "Výhry",
-    "roundsLabel": "Kola",
-    "wins_one": "{{count}} výhra",
-    "wins_few": "{{count}} výhry",
-    "wins_many": "{{count}} výher",
-    "wins_other": "{{count}} výhry",
-    "rounds_one": "{{count}} kolo",
-    "rounds_few": "{{count}} kola",
-    "rounds_many": "{{count}} kol",
-    "rounds_other": "{{count}} kola",
-    "emptyRanking": "Zatím žádná dokončená kola. Zahraj první kolo pro start žebříčku tohoto prostoru.",
-    "creditPending": "Ukládání XP tohoto kola. Počkej, než otevřeš nové lobby.",
-    "abandoned": "Opuštěno kolo",
-    "unranked": "Bez XP v tomto kole",
-    "rankingUnavailable": "Server tohoto prostoru rank Juno zatím neumí.",
-    "backToGame": "Zpět ke stolu",
-    "previousPage": "Předchozí stránka",
-    "nextPage": "Další stránka",
-    "scoreHint": "XP Juno patří tomuto prostoru, napříč všemi jeho hlasovými kanály.",
-    "scoreRules": "1.: 120 XP · 2.: 80 XP · 3.: 40 XP · 4.: 20 XP · 5.: 10 XP · 6.: 5 XP základ plus malé bonusy. Remízy dělí místo i XP. Počítají se jen dokončená kola s vítězem; předčasný odchod nedává XP.",
-    "chooseGame": "Vyber hru ke hraní s lidmi na tvém hovoru.",
-    "name": "Juno",
-    "games": "Hry",
-    "open": "Otevřít Juno",
-    "tagline": "Trocha přátelského soupeření",
-    "invitation": "Tvé další kolo začíná zde",
-    "description": "Shoduj barvy, otáčej stoly a zbav se karet jako první. Originální karetní hra pro 2–6 lidi na tomto hlasovém kanálu.",
-    "create": "Vytvořit stůl",
-    "lobbyTitle": "Zaber místo",
-    "lobbyHint": "Přidat se smí každý na hovoru. Hostitel startuje, až je stůl hotový.",
-    "join": "Přidat se ke stolu",
-    "leave": "Opustit hru",
-    "leaveConfirm": "Opustit tuto hru? Tvé místo i ruka se uvolní. V hovoru zůstaneš.",
-    "start": "Spustit kolo",
-    "rematch": "Otevřít nové lobby",
-    "waitingHost": "Čekání na start hostitele…",
-    "seats": "{{occupied}} / {{max}} míst",
-    "emptySeat": "Volné místo",
-    "full": "Stůl plný",
-    "host": "Hostitel",
-    "ready": "Připraveno",
-    "you": "(ty)",
-    "players": "Hráči",
-    "inProgress": "Kolo běží",
-    "mosaic": "Zpět do mozaiky",
-    "reconnecting": "Nové připojování k hovoru. Tvé místo drží ochranná lhůta hlasu.",
-    "yourTurn": "Tvůj tah",
-    "theirTurn": "Tah {{name}}",
-    "yourHand": "Tvá ruka",
-    "playHint": "Vyber zvýrazněnou kartu či vezmi jednu",
-    "waitHint": "Naplánuj další tah",
-    "drawnHint": "Zahraj právě vzatou kartu či passni",
-    "draw": "Vzít jednu",
-    "pass": "Passnout",
-    "drawPile": "Balíček",
-    "discardPile": "Poslední karta",
-    "playCard": "Zahrát {{card}}",
-    "card": "{{color}} {{face}}",
-    "chooseColor": "Vyber další barvu",
-    "sayJuno": "Řekni Juno před hraním",
-    "missedJuno": "Bez volání Juno: postih dvou karet.",
-    "lastPlay": "{{name}} hraje {{card}}.",
-    "activeColor": "Barva: {{color}}",
-    "clockwise": "Po směru hodin",
-    "counterclockwise": "Proti směru hodin",
-    "spectating": "Sleduješ. Pro hru se přidej k dalšímu lobby.",
-    "winner": "{{name}} vyhrává!",
-    "finished": "Kolo dokončeno",
-    "results": {
-      "playersLeft": "Na pokračování je málo hráčů. Toto kolo bez vítěze.",
-      "stalemate": "Žádné karty k dobrání ani zahrání. Toto kolo je remíza.",
-      "expired": "Tento stůl dosáhl dvouhodinového limitu. Otevři nové lobby."
-    },
-    "cardCount_one": "{{count}} karta",
-    "cardCount_few": "{{count}} karty",
-    "cardCount_many": "{{count}} karet",
-    "cardCount_other": "{{count}} karty",
-    "colors": {
-      "coral": "Červená",
-      "amber": "Žlutá",
-      "mint": "Zelená",
-      "sky": "Modrá"
-    },
-    "faces": {
-      "skip": "Stop",
-      "reverse": "Obrátit",
-      "draw2": "Vzít dvě",
-      "wild": "Divoká",
-      "draw4": "Divoká +4",
-      "memory": "Alzheimer"
-    },
-    "rules": "Jak hrát",
-    "rulesText": "Každý hráč dostane 7 karet. Shoduj barvu či symbol poslední karty, nebo zahraj divokou a vyber barvu. Vyprázdni ruku pro výhru.\nStop přeskočí dalšího hráče; obrácení mění směr (ve dvou přeskočí). +2 a +4 nutí dalšího hráče hned brát karty a přeskočí jeho tah. Bez kumulace. +4 jen bez karty aktivní barvy; bez výzev.\nVezmi jednu: zahraj jen tu novou kartu, sedne-li, či passni. Nehratelné dobrání passne automaticky.\nNa tah máš 45 sekund. Konec času bere jednu a passne; po dobrání jen passne. Odejde-li někdo, jeho karty se vrátí do balíčku; méně než dva hráči končí kolo bez vítěze. Krátké nové připojení k hlasu místo drží. Restart serveru hry ukončí.",
-    "comingSoon": "Již brzy"
   },
   "soundboard": {
     "title": "Zvuková tabule",
@@ -395,8 +141,7 @@
       "microphone": "Mikrofon",
       "camera": "Kamera",
       "screen": "Obrazovka",
-      "screenAudio": "Zvuk obrazovky",
-      "unknown": "Neznámé"
+      "screenAudio": "Zvuk obrazovky"
     },
     "remoteParticipant": "Vzdálený",
     "acceleration": {
@@ -419,16 +164,6 @@
     }
   },
   "screenPicker": {
-    "borderless": {
-      "deniedUser": "Povolení sdílet bez rámečku zachytávání Windows bylo odepřeno. Sdílení blokováno.",
-      "deniedSystem": "Windows či správce blokoval zachytávání bez rámečku. Před opakováním povol přístup.",
-      "notDeclared": "Tato instalace pro počítač nemůže žádat zachytávání bez rámečku. Aktualizuj či oprav aplikaci.",
-      "unsupported": "Tato aplikace či verze Windows nemohou zaručit zachytávání SDR bez rámečku. Před sdílením s možností „Vynutit SDR“ je aktualizuj.",
-      "cancelled": "Žádost o zachytávání bez rámečku zrušena. Tok nezačal.",
-      "timeout": "Windows žádost o povolení včas nedokončil. Tok nezačal.",
-      "failed": "Povolení zachytávání bez rámečku se nepodařilo potvrdit. Sdílení zůstává blokováno.",
-      "requestAgain": "Požádat o povolení znovu"
-    },
     "title": "Nasdílet obrazovku",
     "tabs": {
       "screens": "Obrazovky",
@@ -446,13 +181,10 @@
     "choose": "Vybrat",
     "chooseAgain": "Vybrat něco jiného",
     "preview": "Náhled",
-    "audioNeedsRepick": "Nastavení systémového zvuku se uplatní po novém výběru.",
     "cancelled": "Nic nevybráno.",
     "unsupported": "Tento prohlížeč sdílení obrazovky neumí.",
     "unsupportedAndroid": "Sdílení obrazovky v systému Android vyžaduje Android 10 nebo novější a aktualizovanou aplikaci Veyvox přes HTTPS.",
     "captureFailed": "Zachytávání se nepodařilo spustit.",
-    "startFailed": "Tok se nepodařilo spustit.",
-    "audioCaptureFailed": "Zachytávání se systémovým zvukem se nepodařilo spustit. Vypni systémový zvuk, pokud jej tvůj systém neumí.",
     "start": "Spustit stream",
     "subtitle": "Vyberte, co chcete sdílet, a začněte. Kvalita se přizpůsobí sama.",
     "stageIdle": "Zatím nic nevybráno",
@@ -460,8 +192,7 @@
     "permissionHintMac": "macOS blokuje zachytávání obrazovky, dokud Veyvox nemá povolení „Nahrávání obrazovky”. Uděl je v Nastavení systému → Soukromí a zabezpečení → Nahrávání obrazovky, pak to zkus znovu.",
     "retrySources": "Zkusit znovu",
     "kind": {
-      "monitor": "Obrazovka",
-      "window": "Okno"
+      "monitor": "Obrazovka"
     }
   },
   "streamSettings": {
@@ -515,7 +246,6 @@
     "softwareH264Fallback": "Hardwarové kódování H264 nedostupné. Použit softwarový OpenH264; VP9 může fungovat lépe."
   },
   "stream": {
-    "sharingYourScreen": "Sdílíš svou obrazovku",
     "quality": "Kvalita streamu",
     "qualityValue": "{{height}}p {{fps}}sn./s",
     "volume": "Hlasitost streamu",
@@ -544,18 +274,15 @@
     "publisherNetwork": "Síť streamujícího je nestabilní",
     "publisherCpu": "Počítač streamujícího nestíhá kódovat video",
     "viewerNetwork": "Tvé připojení je nestabilní",
-    "reconnecting": "Spojení ztraceno — připojování…",
-    "unknown": "Spojení nestabilní; postiženou stranu určit nelze"
+    "reconnecting": "Spojení ztraceno — připojování…"
   },
   "voiceDiagnostics": {
     "selfNetwork": "Tvé připojení je nestabilní",
-    "participantNetwork": "{{name}} má nestabilní připojení",
     "reconnecting": "Spojení s hlasovým serverem přerušeno — připojování…"
   },
   "channelDuration": "Kanál aktivní {{duration}}",
   "controls": {
     "hideNonVideo": "Skrýt účastníky bez videa",
-    "showNonVideo": "Zobrazit účastníky bez videa",
     "spaceMutedSelfMuted": "Ztlumen v prostoru (vlastní ztlumení)",
     "unmuteShortcut": "Zrušit ztlumení (M)",
     "muteShortcut": "Ztlumit (M)",
@@ -594,11 +321,6 @@
   "camera": {
     "front": "Přední",
     "rear": "Zadní",
-    "auto": "Auto",
-    "autoSystemDefault": "Auto (systémové výchozí)",
-    "selected": "Vybraná kamera",
-    "fallbackName": "Kamera {{index}}",
-    "select": "Vybrat kameru",
     "switch": "Přepnout kameru",
     "turnOn": "Zapnout kameru",
     "turnOff": "Vypnout kameru"
@@ -609,14 +331,12 @@
     "peopleInVoice_many": "{{count}} lidí na hlase",
     "peopleInVoice_other": "{{count}} člověka na hlase",
     "switchNotice": "Opustíš <current>{{current}}</current> a připojíš se k <target>{{target}}</target>",
-    "checkingCamera": "Ověřování kamery…",
     "tapToPreview": "Klepni pro náhled kamery",
     "cameraDenied": "Přístup ke kameře odepřen.",
     "stopPreview": "Zastavit náhled",
     "enablePreview": "Povolit náhled kamery",
     "previewError": {
       "inUse": "Kameru používá jiná aplikace.",
-      "unavailable": "Vybraná kamera je nedostupná.",
       "notFound": "Nenalezena žádná kamera.",
       "failed": "Náhled kamery se nepodařilo spustit."
     },
@@ -651,8 +371,6 @@
     "notFound": "Nenalezen žádný mikrofon. Připojil ses jako posluchač."
   },
   "micRetry": {
-    "stillDenied": "Přístup k mikrofonu je stále odepřen. Povol jej pro tuto stránku v nastavení prohlížeče či zařízení.",
-    "notFound": "Nenalezen žádný mikrofon.",
     "failed": "K mikrofonu se nepodařilo dostat."
   },
   "history": {

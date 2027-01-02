@@ -3,7 +3,6 @@
   "create": {
     "icon": {
       "upload": "Încarcă",
-      "previewAlt": "Previzualizarea pictogramei",
       "colorLabel": "Culoarea pictogramei",
       "cropTitle": "Decupează pictograma spațiului",
       "uploadFailed": "Încărcarea pictogramei a eșuat"
@@ -41,7 +40,6 @@
       "categoryLabel": "Categorie",
       "noCategory": "Fără categorie",
       "nameRequired": "Numele canalului este obligatoriu",
-      "noSpaceSelected": "Niciun spațiu selectat",
       "submit": "Creează canalul",
       "submitting": "Se creează..."
     },
@@ -87,7 +85,6 @@
       "namePlaceholder": "categorie-nouă",
       "hint": "O categorie grupează canalele din listă.",
       "nameRequired": "Numele categoriei este obligatoriu",
-      "noSpaceSelected": "Niciun spațiu selectat",
       "submit": "Creează categoria",
       "submitting": "Se creează..."
     },
@@ -129,13 +126,11 @@
     },
     "shareLink": "Sau partajează un link",
     "generating": "Se generează...",
-    "generateFailed": "Generarea linkului de invitație a eșuat",
     "failure": {
       "inviteInvalid": "Linkul de invitație nu mai este valid",
       "notAFriend": "Nu este prieten",
       "userNotFound": "Utilizatorul nu a fost găsit",
       "alreadyMember": "Deja membru",
-      "upstream": "Invitația nu a putut fi verificată, încearcă din nou",
       "cannotInviteSelf": "Nu te poți invita pe tine",
       "invalidBody": "Cerere nevalidă",
       "invalidTarget": "Destinație nevalidă",
@@ -174,7 +169,6 @@
     }
   },
   "settings": {
-    "title": "Setările spațiului",
     "nav": {
       "general": "General",
       "management": "Administrare",
@@ -186,11 +180,8 @@
     },
     "discardChanges": "Renunță",
     "overview": {
-      "identity": "Identitatea spațiului",
       "iconLabel": "Pictograma spațiului",
-      "iconAlt": "Pictograma spațiului",
       "colorLabel": "Culoarea pictogramei",
-      "bannerLabel": "Bannerul spațiului",
       "bannerAlt": "Bannerul spațiului",
       "uploadBanner": "Încarcă bannerul (16:9)",
       "removeBanner": "Elimină bannerul",
@@ -204,22 +195,17 @@
         "prompt": "Transferi proprietatea către <strong>{{name}}</strong>?",
         "button": "Transferă proprietatea",
         "confirm": "Transferă",
-        "transferring": "Se transferă...",
-        "success": "Proprietatea a fost transferată către {{name}}",
-        "failed": "Transferul proprietății a eșuat"
+        "transferring": "Se transferă..."
       },
       "delete": {
         "description": "Șterge definitiv acest spațiu și toate datele sale. Această acțiune nu poate fi anulată.",
         "button": "Șterge spațiul",
-        "confirmAgain": "Fă clic din nou pentru a confirma ștergerea",
-        "failed": "Ștergerea spațiului a eșuat"
+        "confirmAgain": "Fă clic din nou pentru a confirma ștergerea"
       }
     },
     "access": {
-      "title": "Acces și descriere",
       "visibility": {
         "label": "Vizibilitate",
-        "hint": "Controlează modul în care intră în acest spațiu persoanele care au o invitație.",
         "options": {
           "private": {
             "label": "Privat",
@@ -243,8 +229,7 @@
       },
       "requests": {
         "title": "Cereri de alăturare în așteptare",
-        "empty": "Nicio cerere de alăturare în așteptare",
-        "actionFailed": "Acțiunea a eșuat"
+        "empty": "Nicio cerere de alăturare în așteptare"
       }
     },
     "members": {
@@ -260,9 +245,6 @@
         "banDescription": "Va fi interzis definitiv în acest spațiu până când interdicția este anulată.",
         "kickDescription": "Poate reveni cu un link de invitație."
       },
-      "updateRolesFailed": "Rolurile nu au putut fi actualizate",
-      "kickFailed": "Excluderea membrului a eșuat",
-      "banFailed": "Interzicerea membrului a eșuat",
       "rolesAboveYou": "Rolurile egale sau superioare rolului tău cel mai înalt sunt blocate.",
       "rolesUnheld": "Rolurile cu permisiuni pe care nu le ai nu pot fi acordate.",
       "rolesManagedByBot": "Rolul propriu al unui bot rămâne la bot.",
@@ -300,9 +282,7 @@
     "listHeading": "Interziceri ({{total}})",
     "bannedBy": "Interzis de {{moderator}} pe {{date}}",
     "bannedByWithReason": "Interzis de {{moderator}} pe {{date}}: {{reason}}",
-    "unban": "Anulează interdicția",
-    "loadFailed": "Interdicțiile nu au putut fi încărcate",
-    "unbanFailed": "Anularea interdicției a eșuat"
+    "unban": "Anulează interdicția"
   },
   "roles": {
     "title": "Roluri",
@@ -337,14 +317,8 @@
     },
     "saved": "Rol salvat",
     "copy": "Copiază rolul",
-    "copying": "Se copiază...",
     "delete": "Șterge rolul",
-    "deleting": "Se șterge...",
     "confirmDelete": "Confirmi?",
-    "createFailed": "Crearea rolului a eșuat",
-    "saveFailed": "Salvarea rolului a eșuat",
-    "deleteFailed": "Ștergerea rolului a eșuat",
-    "copyFailed": "Copierea rolului a eșuat",
     "unheldLocked": "Poți comuta doar permisiunile pe care le ai tu însuți. Celelalte sunt blocate.",
     "unheldPermission": "Nu ai această permisiune",
     "copyUnheld": "Acest rol are permisiuni pe care nu le ai, așa că nu îl poți copia.",
@@ -421,11 +395,6 @@
     "addRole": "Adaugă rol",
     "addMember": "Adaugă membru",
     "noMoreRoles": "Niciun rol de adăugat",
-    "loadFailed": "Suprascrierile nu au putut fi încărcate",
-    "saveFailed": "Suprascrierile nu au putut fi salvate",
-    "partialFailure_one": "{{count}} suprascriere nu a putut fi salvată",
-    "partialFailure_few": "{{count}} suprascrieri nu au putut fi salvate",
-    "partialFailure_other": "{{count}} de suprascrieri nu au putut fi salvate",
     "unheldLocked": "Poți comuta doar permisiunile pe care le ai tu însuți. Celelalte sunt blocate.",
     "unheldPermission": "Nu ai această permisiune",
     "removeUnheld": "Această suprascriere setează permisiuni pe care nu le ai. Doar cineva care le are o poate elimina.",
@@ -470,17 +439,14 @@
     "space": {
       "inviteCopied": "Link de invitație copiat în clipboard",
       "inviteCopiedRequest": "Link de invitație copiat. Cei care îl deschid pot cere să se alăture.",
-      "inviteFailed": "Generarea invitației a eșuat",
       "transferOwnership": "Transferă proprietatea",
       "settings": "Setările spațiului",
       "leave": "Părăsește spațiul",
       "leaveConfirm": {
-        "title": "Părăsește spațiul",
         "titleNamed": "Părăsește {{name}}",
         "description": "Sigur vrei să părăsești acest spațiu? Vei avea nevoie de o invitație pentru a reveni."
       },
       "left": "Ai părăsit spațiul",
-      "leaveFailed": "Părăsirea spațiului a eșuat",
       "voiceActive": "Sunt persoane în voce",
       "voiceHeading_one": "În voce — {{count}}",
       "voiceHeading_other": "În voce — {{count}}",
@@ -488,7 +454,6 @@
       "voiceMore_one": "Încă {{count}} persoană în voce",
       "voiceMore_other": "Încă {{count}} de persoane în voce",
       "voiceMore_few": "Încă {{count}} persoane în voce",
-      "voiceLoading": "Se încarcă…",
       "unreadMentions": "Mențiuni necitite: {{n}}"
     },
     "dmList": {
@@ -532,7 +497,6 @@
   },
   "channels": {
     "resizeHandle": "Redimensionează lista de canale",
-    "loading": "Se încarcă canalele",
     "create": "Creează un canal",
     "add": "Creează un canal sau o categorie",
     "settings": "Setările canalului",
@@ -550,9 +514,7 @@
       "description": "Sigur vrei să ștergi această categorie? Canalele din ea vor fi mutate în afara categoriilor — niciun canal nu va fi șters."
     },
     "deleted": "Canal șters",
-    "deleteFailed": "Ștergerea canalului a eșuat",
-    "categoryDeleted": "Categorie ștearsă",
-    "categoryDeleteFailed": "Ștergerea categoriei a eșuat"
+    "categoryDeleted": "Categorie ștearsă"
   },
   "members": {
     "titleWithCount_one": "Membri — {{count}}",
@@ -583,9 +545,6 @@
       "shownAs": "Porecla în acest spațiu: {{nickname}}"
     }
   },
-  "mobile": {
-    "muteUser": "Silențiază utilizatorul"
-  },
   "main": {
     "selectChannel": "Selectează un canal",
     "selectChannelHint": "Selectează un canal text sau vocal pentru a începe",
@@ -608,7 +567,6 @@
       "join": "Alătură-te vocii"
     },
     "dm": {
-      "fallbackName": "Mesaj direct",
       "composerPlaceholder": "Mesaj către {{target}}",
       "calling": "Se apelează {{name}}…",
       "groupSettings": "Setările grupului",
@@ -629,9 +587,7 @@
     "regularMember": "Vei deveni membru obișnuit.",
     "transferring": "Se transferă…",
     "confirm": "Transferă",
-    "loading": "Se încarcă membrii…",
-    "success": "Proprietatea a fost transferată către {{name}}",
-    "failed": "Transferul proprietății a eșuat"
+    "success": "Proprietatea a fost transferată către {{name}}"
   },
   "notifications": {
     "open": "Setările notificărilor",
@@ -657,7 +613,6 @@
     "mutedIndefinitely": "Oprite până le pornești",
     "spaceMuted": "Acest spațiu are notificările oprite, deci și canalele sale.",
     "mutedIndicator": "Notificări oprite",
-    "saveFailed": "Setările de notificare nu au putut fi salvate",
     "suppressEveryone": "Suprimă @everyone și @here",
     "suppressRoles": "Suprimă mențiunile de rol",
     "massHeading": "Mențiuni de grup",

@@ -1,7 +1,5 @@
 {
   "feedback": {
-    "micDeniedListener": "Mikrofonin käyttö evätty. Liityit kuuntelijana — napauta “Salli mikrofoni” myöntääksesi käytön.",
-    "micRestoreFailed": "Mikrofonia ei voitu palauttaa",
     "micPermissionRevoked": "Mikrofonin lupa peruttu",
     "micDisconnectedDefault": "Mikrofoni irrotettu — vaihdettu järjestelmän oletukseen",
     "micDisconnected": "Mikrofoni irrotettu",
@@ -11,252 +9,6 @@
     "cameraDisconnected": "Kamera irrotettu",
     "joinedOtherSession": "Ääni katkaistu — liitytty toisesta istunnosta",
     "outputDisconnectedDefault": "Kaiutin irrotettu — vaihdettu järjestelmän oletukseen"
-  },
-  "juno": {
-    "pizza": {
-      "title": "Hullu pizza",
-      "rules": "Voidaan pelata minkä tahansa värin tai numeron päälle väriä muuttamatta. Arpoo jokaiselle kädelle luvun 1–5 yhtä suurin todennäköisyyksin ja poistaa niin monta korttia tai vähemmän, jotta vähintään yksi jää. Jokainen kortti menee satunnaisesti toiselle pelaajalle yhtä suurella todennäköisyydellä; voit saada yhteensä yli viisi korttia. Vaihto kestää 5 sekuntia; siirrettyihin kortteihin jää jauho myös pelattaessa.",
-      "resolving": "Hullu pizza sekoittaa käsien kortteja…",
-      "floured": "Jauhoinen"
-    },
-    "monarch": {
-      "title": "Monarkki",
-      "rules": "Voidaan pelata minkä tahansa värin tai numeron päälle muuttamatta aktiivista väriä. Pakottaa valitsemaan toisen pelaajan ja vaihtamaan koko käden hänen kanssaan. Viimeisenä korttina voitat heti ilman vaihtoa.",
-      "chooseTarget": "Monarkin määräys",
-      "chooseSubtitle": "Valitse pelaaja, jonka kanssa vaihdat koko kätesi",
-      "swapWith": "Vaihda käsi pelaajan {{name}} kanssa",
-      "swapped": "{{actor}} vaihtoi käden pelaajan {{target}} kanssa!",
-      "banner": "Monarkia on alkanut!"
-    },
-    "zika": {
-      "title": "Zika",
-      "rules": "Voidaan pelata minkä tahansa värin tai numeron päälle vaihtamatta väriä. Poistaa seuraavan pelaajan kädestä kaikki erikois- ja toimintokortit (+2, Suunnanvaihto, Ohitus, Villi, +4 ja harvinaiset) ja korvaa jokaisen satunnaisella numerokortilla pakasta säilyttäen käden koon. Viimeisenä korttina voitat heti.",
-      "banner": "ZIKA!",
-      "swappedOne": "{{target}} sai Zikan! 1 erikoiskortti vaihdettiin numerokorttiin.",
-      "swapped": "{{target}} sai Zikan! {{amount}} erikoiskorttia vaihdettiin numerokortteihin.",
-      "escaped": "{{target}} väisti Zikan! Kädessä oli vain numerokortteja.",
-      "showcaseTitle": "Kätesi sai Zikan!",
-      "showcaseSubtitle": "Erikoiskortit korvattiin satunnaisilla numerokorteilla"
-    },
-    "galinhauves": {
-      "title": "Galinhauves",
-      "rules": "Voidaan pelata minkä tahansa värin tai numeron päälle vaihtamatta väriä. Kana lentää seuraavan pelaajan käden yli ja peittää 1–4 satunnaista korttia kananmunalla. Niitä voi pelata sokkona: jos kortti sopii, se menee pöytään kevyellä tahralla; muuten se paljastuu kädessä kevyellä tahralla ja nostat 2 korttia. Viimeisenä korttina voitat heti.",
-      "banner": "GALINHAUVES!",
-      "eggedOne": "{{target}} sai munasta! 1 kortti peittyi kananmunaan.",
-      "egged": "{{target}} sai munista! {{amount}} korttia peittyi kananmunaan.",
-      "escaped": "{{target}} piti jo kaikki kortit kananmunan peitossa!",
-      "coveredCard": "Kananmunan peittämä kortti",
-      "stainedCard": "munatahrainen",
-      "missBanner": "Muna hajosi!",
-      "miss": "{{name}} arvasi sokkona väärin ja nosti {{amount}} korttia!"
-    },
-    "intoxicated": {
-      "title": "Tokkurainen",
-      "instruction": "Tokkurassa tämän vuoron: 50% mahdollisuus väärään korttiin tai jokerin väriin.",
-      "affected": "{{name}} on tokkurassa.",
-      "miss": "{{name}} pelasi väärin ja nosti {{amount}}. Kortit jäävät käteen.",
-      "colorChanged": "{{name}} valitsi tokkurassa toisen värin.",
-      "rules": "Harvinaisen kortin voi pelata minkä tahansa värin tai symbolin päälle vaihtamatta väriä. Seuraava pelaaja on tokkurassa yhden vuoron: tavallinen kortti epäonnistuu 50% todennäköisyydellä, molemmat kortit jäävät käteen ja pelaaja nostaa kaksi sekä päättää vuoronsa. Jokeri valitsee sen sijaan 50% todennäköisyydellä jonkin kolmesta muusta väristä ilman lisärangaistusta. Vaikutus päättyy vuoron jälkeen."
-    },
-    "guide": {
-      "subtitle": "Opi pöytä, lue kortit, tee siirtosi.",
-      "contents": "Oppaan sisältö",
-      "sections": {
-        "start": "Aloitus",
-        "turn": "Vuorosi",
-        "special": "Toimintakortit",
-        "juno": "Huuda JUNO",
-        "memory": "Erikoiskortit",
-        "score": "Tulokset ja XP",
-        "table": "Pöydän ympärillä"
-      },
-      "start": {
-        "goal": "Pääse ensimmäisenä eroon korteistasi.",
-        "deal": "Jokainen aloittaa seitsemällä kortilla. Värejä on neljä; klassisessa pakassa on 108 korttia. Ensimmäinen avoin kortti on numero, ja peli etenee myötäpäivään.",
-        "setup": "Junossa on kahdesta kuuteen paikkaa tilan äänikanavalla. Isäntä luo pöydän ja aloittaa kierroksen kun pelaajat ovat liittyneet."
-      },
-      "turn": {
-        "match": "Vastaa aktiivista väriä tai viimeisen kortin numeroa tai symbolia. Sallittu villi on toinen tapa. Kaikki nämä esimerkit sopivat siniseen 5:een:",
-        "draw": "Saat nostaa yhden kortin, et jatkaa nostamista kunnes jokin sopii. Jos uusi kortti sopii, pelaa se kortti tai passaa; nostamisen jälkeen et voi pelata toista korttia kädestäsi. Jos se ei sovi, vuorosi päättyy automaattisesti. Et voi vain passata ennen pelattavan kortin nostamista.",
-        "clock": "Sinulla on {{seconds}} sekuntia koko vuoroon, mukaan lukien valinta nostamisen jälkeen. Ajan loppuessa nosta yksi ja passaa; jos jo nostit, vain passaa. JUNOn huutaminen ei käynnistä kelloa uudelleen. Muistikirouksella on eri aikarangaistus."
-      },
-      "examples": {
-        "top": "Sininen 5 · viimeinen kortti",
-        "color": "Sininen 9 · sama väri",
-        "number": "Punainen 5 · sama numero",
-        "wild": "Villi · valitse väri"
-      },
-      "effects": {
-        "skip": "Seuraava pelaaja menettää vuoronsa. Kahdella pelaajalla pelaat uudelleen.",
-        "reverse": "Vaihda pelisuunta. Kahdella pelaajalla tämä ohittaa vastustajasi, joten pelaat uudelleen.",
-        "draw2": "Seuraava pelaaja nostaa kaksi korttia ja menettää vuoronsa. Hän ei voi vastata toisella nostokortilla.",
-        "wild": "Pelaa minkä tahansa värin tai symbolin päälle ja valitse seuraava aktiivinen väri.",
-        "draw4": "Valitse väri; seuraava pelaaja nostaa neljä ja menettää vuoronsa. Voit pelata tämän vain jos sinulla ei ole aktiivisen värin korttia, vaikka erivärinen numero tai symboli sopisikin.",
-        "limits": "Ei kasaamista eikä +4-haastoja. Jos viimeinen korttisi on +2 tai +4, nostorangaistus pätee silti ennen lopullisten sijoitusten laskentaa."
-      },
-      "announce": "Kahdella kortilla paina JUNO-logoa ennen kuin tiput yhteen. Tämä on painike, ei äänentunnistusta. Myöhäinen huuto ei korjaa missattua ilmoitusta, ja korttien saaminen tyhjentää aiemman huutosi.",
-      "reporting": {
-        "unknown": "Tämä riippuu pöydästä: uudemmat isännät käyttävät pelaajaraportteja, vanhemmat alla kuvattua automaattirangaistusta. Voimassa oleva sääntö vahvistetaan kun pöytä on saatavilla.",
-        "detail": "Ensimmäinen kelvollinen raportti pakottaa syytetyn nostamaan kaksi muuttamatta nykyistä vuoroa tai nollaamatta sen kelloa. Voit raportoida oman vuorosi ulkopuolella, muttet itseäsi. Katsojat eivät voi raportoida. Ikkuna sulkeutuu kymmenen sekunnin kuluttua, kun syytetty saa kortteja tai poistuu, tai kun kierros päättyy. Voittoa ei koskaan avata uudelleen raportilla."
-      },
-      "memory": {
-        "intro": "Laajennettu pakka lisää täsmälleen yhden harvinaisen Alzheimer-kortin klassisiin 108:aan. Pelaa se minkä tahansa kortin päälle: se pitää aktiivisen värin ja pakottaa seuraavan pelaajan nykyiseen suuntaan pelaamaan sokeasti. Piilossa ovat vain sen pelaajan käsi, keskikortti ja aktiivinen väri.",
-        "play": "Valitse yksi piilokorteistasi esikatselematta. Laillinen mätsi tai sallittu villi poistaa kirouksen ja käyttää kortin normaalia efektiä. Sokea villi pitää perityn värin ilman värivalitsinta; +4-rajoitus pätee yhä.",
-        "miss": "Väärä valinta pitää yritetyn kortin piilossa kädessäsi, nostaa kaksi, poistaa kirouksen ja passaa kerran. Ajan loppuminenkin nostaa kaksi, poistaa kirouksen ja passaa.",
-        "limits": "Et voi nostaa tai passata välttääksesi sokeaa yritystä. Raportit eivät paranna kirousta. Jos muistikortti on viimeinen korttisi, voitat jättämättä toista pelaajaa kirottuna.",
-        "inactive": "Ei aktiivinen tällä kierroksella: sen klassinen pakka ei sisällä harvinaista muistikorttia.",
-        "lobby": "Harvinainen kortti on käytössä vain kun kaikkien ihmisten asiakkaat tukevat sitä. Sekaversioinen pöytä voi käyttää klassista pakkaa; sen pakka on lukittu siksi kierrokseksi."
-      },
-      "score": {
-        "ranking": "Ensimmäinen tyhjä käsi voittaa. Muut sijoittuvat jäljellä olevien korttien mukaan, mukaan lukien mahdollinen viimeisen kortin nostorangaistus.",
-        "award": "XP myönnetty",
-        "ties": "Tasapelit jakavat saman sijan ja XP:n: kaksi jaetulla toisella sijalla olevaa saavat molemmat 80 XP pohjana, ja seuraava sija on neljäs. Vain suoritetut kierrokset ilman botteja voittajalla lasketaan; vain voittaja saa voiton. Aikainen poistuminen ei anna sijaa eikä XP:tä.",
-        "practice": "Botilla aloitettu kierros pysyy harjoituksena, vaikka botti myöhemmin poistuu: ei XP:tä, voittoja eikä rankattuja kierroksia. XP kuuluu tälle tilalle ja yhdistää sen äänikanavat, ei muita tiloja.",
-        "pending": "Kun tuloksia tallennetaan, XP on yhä odottava, ei jo ansaittu. Uusi pöytä tulee saataville kun tämä tulos on käsitelty."
-      },
-      "table": {
-        "seats": "Käynnissä olevaa kierrosta voi katsoa, mutta uudet pelaajat eivät voi istua kesken. Tuloksen jälkeen isäntä avaa uuden aulan; kaikki muut liittyvät nimenomaisesti uuteen pöytään.",
-        "leave": "Pelistä poistuminen vapauttaa paikkasi ja palauttaa kortit pakkaan, mutta ei itsessään katkaise sinua äänestä. Mosaikkiin palaaminen vain piilottaa pöydän: se ei poistu pelistä. Alle kahdella pelaajalla kierros päättyy ilman voittajaa.",
-        "deck": "Kun nostopakka loppuu, poisheitetyt sekoitetaan takaisin paitsi päällimmäinen. Rangaistus nostaa vain saatavilla olevat kortit jos täyttä määrää ei voida antaa. Jos täydessä syklissä ei ole saatavilla nostoa eikä laillista peliä, kierros päättyy tasan ilman XP:tä.",
-        "connection": "Lyhyt äänen uudelleenyhteys pitää paikkasi vain kun olemassa oleva uudelleenyhteysarmo on voimassa. Livepöydät ovat väliaikaisia: palvelimen uudelleenkäynnistys päättää ne.",
-        "expiry": "Kierros vanhentuu myös kahden tunnin kuluttua, ilman voittajaa tai XP:tä. Kierrokset jotka päättyvät pelaajien poistumiseen tai siirtojen puutteeseen eivät myöskään anna XP:tä."
-      }
-    },
-    "settings": {
-      "title": "Junon asetukset",
-      "languageGroup": "Kieli",
-      "language": "Pelin kieli",
-      "automatic": "Automaattinen (Veyvox)",
-      "automaticDubbing": "Automaattinen (Veyvox)",
-      "dubbing": "Dubbaus ja korttiteksti",
-      "brazilianPortuguese": "Portugali (Brasilia)",
-      "audioGroup": "Ääni",
-      "effects": "Ääniefektit",
-      "music": "Taustamusiikki",
-      "autoplayBlocked": "Selain keskeytti musiikin. Jatka painamalla toista.",
-      "musicFailed": "Musiikkia ei voitu toistaa. Voit yrittää uudelleen.",
-      "playMusic": "Toista musiikki"
-    },
-    "memory": {
-      "title": "Sumuinen muisti",
-      "hiddenCard": "Piilokortti {{number}}",
-      "hiddenPile": "Piilotettu viimeinen kortti",
-      "instruction": "Pelaa sokeasti. Huti nostaa kaksi ja passaa.",
-      "affected": "{{name}} on muistikirouksen alla.",
-      "miss": "{{name}} teki virheellisen sokean yrityksen ja nosti {{amount}}.",
-      "rules": "Yksi harvinainen Alzheimer-kortti pitää nykyisen värin ja piilottaa seuraavan pelaajan käden ja värin. Pelaa yksi kortti sokeasti: oikea väri tai laillinen villi poistaa kirouksen; huti pitää kortin kädessäsi, nostaa kaksi ja passaa. Et voi nostaa tai passata välttääksesi; ajan loppuminenkin nostaa kaksi. Sokea villi pitää nykyisen värin. Efekti päättyy kun kierros tai kohdepelaajan osallistuminen päättyy."
-    },
-    "addBot": "Lisää tietokonepelaaja",
-    "removeBot": "Poista tietokonepelaaja {{name}}",
-    "botName": "Juno-botti {{number}}",
-    "practice": "Harjoitus",
-    "practiceHint": "Kierrokset tietokonepelaajien kanssa ovat harjoitusta: ei XP:tä, voittoja eikä rankattuja kierroksia.",
-    "nextTurn": "Seuraava pelaaja",
-    "turnTime": "Aikaa jäljellä tässä vuorossa",
-    "announcedBy": "{{name}} huusi JUNO!",
-    "report": "Raportoi",
-    "reportPlayer": "Raportoi {{name}} missatusta JUNOsta",
-    "reportTime": "{{seconds}} sekuntia jäljellä raportointiin",
-    "reportConfirmed": "{{reporter}} raportoi {{target}} missatusta JUNOsta: +{{amount}}.",
-    "legacyJunoRules": "Kahdella kortilla paina JUNO-painiketta ennen kuin tiput yhteen; muuten nostat kaksi.",
-    "reportRules": "Kahdella kortilla paina JUNOa ennen kuin tiput yhteen. Jos unohdat, toinen pelaaja pöydässä voi raportoida sinut 10 sekunnin kuluessa kahdesta kortista. Ilman raporttia ei rangaistusta. Peli jatkuu; korttien saaminen, poistuminen tai kierroksen loppuminen sulkee ikkunan. Tietokoneet eivät koskaan raportoi automaattisesti.",
-    "rankingTitle": "Tilan ranking",
-    "spaceRanking": "Sijoitus · {{space}}",
-    "roundResults": "Kierrostulokset",
-    "victory": "Voitto!",
-    "xpEarned": "+{{xp}} XP ansaittu",
-    "totalXp": "XP yhteensä",
-    "rank": "Sija",
-    "noRank": "Ei vielä rankattu",
-    "yourStats": "Edistymisesi",
-    "winsLabel": "Voitot",
-    "roundsLabel": "Kierrokset",
-    "wins_one": "{{count}} voitto",
-    "wins_other": "{{count}} voittoa",
-    "rounds_one": "{{count}} kierros",
-    "rounds_other": "{{count}} kierrosta",
-    "emptyRanking": "Suoritettuja kierroksia ei vielä. Pelaa ensimmäinen kierros aloittaaksesi tämän tilan rankingin.",
-    "creditPending": "Tallennetaan tämän kierroksen XP:tä. Odota ennen uuden aulan avaamista.",
-    "abandoned": "Poistuttu kierroksesta",
-    "unranked": "Ei XP:tä tällä kierroksella",
-    "rankingUnavailable": "Tämän tilan palvelin ei tue vielä Juno-rankingia.",
-    "backToGame": "Takaisin pöytään",
-    "previousPage": "Edellinen sivu",
-    "nextPage": "Seuraava sivu",
-    "scoreHint": "Juno-XP kuuluu tälle tilalle, kaikissa sen äänikanavissa.",
-    "scoreRules": "1.: 120 XP · 2.: 80 XP · 3.: 40 XP · 4.: 20 XP · 5.: 10 XP · 6.: 5 XP pohjana plus pieniä bonuksia. Tasapelit jakavat sijan ja XP:n. Vain suoritetut kierrokset voittajalla lasketaan; aikainen poistuminen ei anna XP:tä.",
-    "chooseGame": "Valitse peli pelattavaksi puhelussa olevien kanssa.",
-    "name": "Juno",
-    "games": "Pelit",
-    "open": "Avaa Juno",
-    "tagline": "Vähän ystävällistä kilpailua",
-    "invitation": "Seuraava kierroksesi alkaa tästä",
-    "description": "Vastaa värejä, käännä pöytiä ja pääse ensimmäisenä eroon kädestäsi. Alkuperäinen korttipeli 2–6 ihmiselle tällä äänikanavalla.",
-    "create": "Luo pöytä",
-    "lobbyTitle": "Istu alas",
-    "lobbyHint": "Jokainen puhelussa voi liittyä. Isäntä aloittaa kun pöytä on valmis.",
-    "join": "Istu pöytään",
-    "leave": "Poistu pelistä",
-    "leaveConfirm": "Poistutaanko tästä pelistä? Paikkasi ja kätesi vapautuvat. Pysyt puhelussa.",
-    "start": "Aloita kierros",
-    "rematch": "Avaa uusi aula",
-    "waitingHost": "Odotetaan isännän aloitusta…",
-    "seats": "{{occupied}} / {{max}} paikkaa",
-    "emptySeat": "Paikka vapaa",
-    "full": "Pöytä täynnä",
-    "host": "Isäntä",
-    "ready": "Valmis",
-    "you": "(sinä)",
-    "players": "Pelaajat",
-    "inProgress": "Kierros käynnissä",
-    "mosaic": "Takaisin mosaiikkiin",
-    "reconnecting": "Yhdistetään puheluun uudelleen. Paikkasi säilyy äänen uudelleenyhteysarmon ajan.",
-    "yourTurn": "Sinun vuorosi",
-    "theirTurn": "Vuoro: {{name}}",
-    "yourHand": "Kätesi",
-    "playHint": "Valitse korostettu kortti tai nosta yksi",
-    "waitHint": "Suunnittele seuraava siirtosi",
-    "drawnHint": "Pelaa juuri nostamasi kortti tai passaa",
-    "draw": "Nosta yksi",
-    "pass": "Passaa",
-    "drawPile": "Nostopakka",
-    "discardPile": "Viimeinen kortti",
-    "playCard": "Pelaa {{card}}",
-    "card": "{{color}} {{face}}",
-    "chooseColor": "Valitse seuraava väri",
-    "sayJuno": "Sano Juno ennen pelaamista",
-    "missedJuno": "Ei Juno-huutoa: kahden kortin rangaistus.",
-    "lastPlay": "{{name}} pelasi {{card}}.",
-    "activeColor": "Väri: {{color}}",
-    "clockwise": "Myötäpäivään",
-    "counterclockwise": "Vastapäivään",
-    "spectating": "Katselet. Liity seuraavaan aulaan pelataksesi.",
-    "winner": "{{name}} voittaa!",
-    "finished": "Kierros päättynyt",
-    "results": {
-      "playersLeft": "Ei tarpeeksi pelaajia jatkamiseen. Ei voittajaa tällä kierroksella.",
-      "stalemate": "Kortteja ei voi nostaa eikä pelata. Tämä kierros on tasapeli.",
-      "expired": "Tämä pöytä saavutti kahden tunnin rajan. Avaa uusi aula."
-    },
-    "cardCount_one": "{{count}} kortti",
-    "cardCount_other": "{{count}} korttia",
-    "colors": {
-      "coral": "Punainen",
-      "amber": "Keltainen",
-      "mint": "Vihreä",
-      "sky": "Sininen"
-    },
-    "faces": {
-      "skip": "Ohita",
-      "reverse": "Käännä",
-      "draw2": "Nosta kaksi",
-      "wild": "Villi",
-      "draw4": "Villi +4",
-      "memory": "Alzheimer"
-    },
-    "rules": "Miten pelataan",
-    "rulesText": "Jokainen pelaaja saa 7 korttia. Vastaa viimeisen kortin väriä tai symbolia, tai pelaa villi ja valitse väri. Tyhjennä kätesi voittaaksesi.\nOhita ohittaa seuraavan pelaajan; käännä vaihtaa suuntaa (kahdella pelaajalla se ohittaa). +2 ja +4 pakottavat seuraavan pelaajan heti nostamaan kortteja ja ohittavat sen vuoron. Ei kasaamista. +4 vain kun sinulla ei ole aktiivisen värin korttia; ei haastoja.\nNosta yksi: pelaa vain se uusi kortti jos se sopii, tai passaa. Pelaamaton nosto passaa automaattisesti.\nSinulla on 45 sekuntia per vuoro. Ajan loppu nostaa yhden ja passaa; nostamisen jälkeen se vain passaa. Jos joku poistuu, sen kortit palaavat pakkaan; alle kaksi pelaajaa päättää kierroksen ilman voittajaa. Lyhyt äänen uudelleenyhteys pitää paikan. Palvelimen uudelleenkäynnistys päättää pelit.",
-    "comingSoon": "Tulossa"
   },
   "soundboard": {
     "title": "Äänitaulu",
@@ -389,8 +141,7 @@
       "microphone": "Mikrofoni",
       "camera": "Kamera",
       "screen": "Näyttö",
-      "screenAudio": "Näytön ääni",
-      "unknown": "Tuntematon"
+      "screenAudio": "Näytön ääni"
     },
     "remoteParticipant": "Etäinen",
     "acceleration": {
@@ -413,16 +164,6 @@
     }
   },
   "screenPicker": {
-    "borderless": {
-      "deniedUser": "Lupa jakaa ilman Windows-kaappauskehystä evättiin. Jakaminen estetty.",
-      "deniedSystem": "Windows tai ylläpitäjä esti kehyksettömän kaappauksen. Salli käyttö ennen uudelleenyrittämistä.",
-      "notDeclared": "Tämä tietokoneasennus ei voi pyytää kehyksetöntä kaappausta. Päivitä tai korjaa tietokonesovellus.",
-      "unsupported": "Tämä tietokonesovellus tai Windows-versio ei voi taata kehyksetöntä SDR-kaappausta. Päivitä ennen jakamista Pakota SDR:llä.",
-      "cancelled": "Kehyksettömän kaappauksen pyyntö peruttiin. Virtaa ei aloitettu.",
-      "timeout": "Windows ei suorittanut lupapyyntöä ajoissa. Virtaa ei aloitettu.",
-      "failed": "Kehyksettömän kaappauksen lupaa ei voitu vahvistaa. Jakaminen pysyy estettynä.",
-      "requestAgain": "Pyydä lupaa uudelleen"
-    },
     "title": "Jaa näyttösi",
     "tabs": {
       "screens": "Näytöt",
@@ -440,13 +181,10 @@
     "choose": "Valitse",
     "chooseAgain": "Valitse jotain muuta",
     "preview": "Esikatselu",
-    "audioNeedsRepick": "Järjestelmääänen asetus astuu voimaan kun valitset uudelleen.",
     "cancelled": "Mitään ei valittu.",
     "unsupported": "Tämä selain ei osaa jakaa näyttöäsi.",
     "unsupportedAndroid": "Näytön jakaminen Androidissa vaatii Android 10:n tai uudemman sekä päivitetyn Veyvox-sovelluksen HTTPS-yhteydellä.",
     "captureFailed": "Kaappausta ei voitu aloittaa.",
-    "startFailed": "Virtaa ei voitu aloittaa.",
-    "audioCaptureFailed": "Kaappausta järjestelmääänellä ei voitu aloittaa. Poista järjestelmäääni käytöstä jos järjestelmäsi ei tue sitä.",
     "start": "Aloita virta",
     "subtitle": "Valitse, mitä haluat jakaa, ja aloita. Laatu säätyy itsestään.",
     "stageIdle": "Mitään ei vielä valittu",
@@ -454,8 +192,7 @@
     "permissionHintMac": "macOS estää näytönkaappauksen kunnes Veyvoxilla on näytöntallennuslupa. Myönnä se kohdassa Järjestelmäasetukset → Tietosuoja ja suojaus → Näytöntallennus, ja yritä sitten uudelleen.",
     "retrySources": "Yritä uudelleen",
     "kind": {
-      "monitor": "Näyttö",
-      "window": "Ikkuna"
+      "monitor": "Näyttö"
     }
   },
   "streamSettings": {
@@ -509,7 +246,6 @@
     "softwareH264Fallback": "Laitteisto-H264-koodaus ei käytettävissä. Ohjelmisto-OpenH264 käytössä; VP9 voi toimia paremmin."
   },
   "stream": {
-    "sharingYourScreen": "Jaat näyttöäsi",
     "quality": "Virran laatu",
     "qualityValue": "{{height}}p {{fps}}fps",
     "volume": "Virran voimakkuus",
@@ -534,18 +270,15 @@
     "publisherNetwork": "Striimaajan verkko on epävakaa",
     "publisherCpu": "Striimaajan tietokone ei ehdi koodata videota tarpeeksi nopeasti",
     "viewerNetwork": "Yhteytesi on epävakaa",
-    "reconnecting": "Yhteys menetetty — yhdistetään uudelleen…",
-    "unknown": "Yhteys on epävakaa; kärsinyttä puolta ei voitu määrittää"
+    "reconnecting": "Yhteys menetetty — yhdistetään uudelleen…"
   },
   "voiceDiagnostics": {
     "selfNetwork": "Yhteytesi on epävakaa",
-    "participantNetwork": "{{name}}:n yhteys on epävakaa",
     "reconnecting": "Yhteys äänipalvelimeen katkesi — yhdistetään uudelleen…"
   },
   "channelDuration": "Kanava aktiivinen {{duration}}",
   "controls": {
     "hideNonVideo": "Piilota osallistujat, joilla ei ole videota",
-    "showNonVideo": "Näytä osallistujat, joilla ei ole videota",
     "spaceMutedSelfMuted": "Mykistetty tilassa (itsemyksitetty)",
     "unmuteShortcut": "Poista mykistys (M)",
     "muteShortcut": "Mykistä (M)",
@@ -584,11 +317,6 @@
   "camera": {
     "front": "Etukamera",
     "rear": "Takakamera",
-    "auto": "Auto",
-    "autoSystemDefault": "Auto (järjestelmän oletus)",
-    "selected": "Valittu kamera",
-    "fallbackName": "Kamera {{index}}",
-    "select": "Valitse kamera",
     "switch": "Vaihda kameraa",
     "turnOn": "Käynnistä kamera",
     "turnOff": "Sammuta kamera"
@@ -597,14 +325,12 @@
     "peopleInVoice_one": "{{count}} ihminen äänessä",
     "peopleInVoice_other": "{{count}} ihmistä äänessä",
     "switchNotice": "Poistut kohteesta <current>{{current}}</current> ja liityt kohteeseen <target>{{target}}</target>",
-    "checkingCamera": "Tarkistetaan kameraa…",
     "tapToPreview": "Napauta esikatsellaksesi kameraa",
     "cameraDenied": "Kameran käyttö evätty.",
     "stopPreview": "Pysäytä esikatselu",
     "enablePreview": "Ota kameran esikatselu käyttöön",
     "previewError": {
       "inUse": "Kamera on toisen sovelluksen käytössä.",
-      "unavailable": "Valittu kamera ei ole käytettävissä.",
       "notFound": "Kameraa ei havaittu.",
       "failed": "Kameran esikatselua ei voitu käynnistää."
     },
@@ -637,8 +363,6 @@
     "notFound": "Mikrofonia ei havaittu. Liityit kuuntelijana."
   },
   "micRetry": {
-    "stillDenied": "Mikrofonin käyttö on yhä evätty. Salli se tälle sivustolle selain- tai laiteasetuksissa.",
-    "notFound": "Mikrofonia ei havaittu.",
     "failed": "Mikrofoniin ei saatu yhteyttä."
   },
   "history": {

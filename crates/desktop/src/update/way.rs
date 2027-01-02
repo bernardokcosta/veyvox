@@ -109,10 +109,9 @@ pub(super) enum Offer {
 }
 
 /// Whether a version is one to have after `own`. Never an older one, so that nobody can
-/// bring back a mistake that was corrected. And never a beta: whoever has one gets the next
-/// version for everybody, as `releases/latest` never is a beta either.
+/// bring back a mistake that was corrected. Only who has a beta gets another one.
 pub(super) fn is_newer(version: Version, own: Version) -> bool {
-    version > own && !version.is_beta()
+    version > own && (own.is_beta() || !version.is_beta())
 }
 
 /// What a list that can be trusted has for this app.
@@ -170,9 +169,10 @@ mod tests {
     #[case::an_older_one("1.19.0", "1.18.3", false)]
     #[case::a_beta("1.19.0", "1.20.0-beta-1", false)]
     #[case::what_the_beta_became("1.19.0-beta-2", "1.19.0", true)]
-    #[case::the_next_beta("1.19.0-beta-2", "1.19.0-beta-3", false)]
+    #[case::the_next_beta("1.19.0-beta-2", "1.19.0-beta-3", true)]
+    #[case::the_beta_before("1.19.0-beta-3", "1.19.0-beta-2", false)]
     #[case::the_version_before_the_beta("1.19.0-beta-2", "1.18.3", false)]
-    fn only_a_newer_version_for_everybody_is_offered(
+    fn only_a_newer_version_is_offered_and_a_beta_only_to_a_beta(
         #[case] own: &str,
         #[case] newest: &str,
         #[case] is_offered: bool,

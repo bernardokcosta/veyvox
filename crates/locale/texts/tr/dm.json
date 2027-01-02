@@ -4,8 +4,7 @@
     "directMessage": "Doğrudan mesaj",
     "theGroup": "grup",
     "unknownHandle": "bilinmiyor",
-    "groupFallback": "Grup DM",
-    "emptyGroup": "Boş grup"
+    "groupFallback": "Grup DM"
   },
   "preview": {
     "image": "Görsel",
@@ -49,24 +48,16 @@
   "kick": {
     "title": "Gruptan kaldır",
     "description": "{{name}} bu gruptan kaldırılsın mı? Yeni mesajları göremeyecek.",
-    "success": "{{name}} gruptan kaldırıldı",
-    "failed": "Üye kaldırılamadı"
+    "success": "{{name}} gruptan kaldırıldı"
   },
   "transfer": {
     "title": "Sahipliği devret",
     "description": "Sahiplik {{name}} kişisine devredilsin mi? Sahip ayrıcalıklarını kaybedeceksin.",
     "confirm": "Devret",
-    "success": "Sahiplik {{name}} kişisine devredildi",
-    "failed": "Sahiplik devredilemedi"
-  },
-  "removeFriend": {
-    "failed": "Arkadaş kaldırılamadı"
+    "success": "Sahiplik {{name}} kişisine devredildi"
   },
   "leave": {
     "title": "Gruptan ayrıl",
-    "description": "\"{{name}}\" grubundan ayrılsın mı? Bu konuşmadan artık mesaj almayacaksın.",
-    "inProgress": "Ayrılınıyor…",
-    "failed": "Gruptan ayrılınamadı",
     "explanation": "Bu konuşmadan artık mesaj almayacaksın. Diğer üyeler bir sistem mesajı görecek."
   },
   "search": {
@@ -76,8 +67,7 @@
     "conversations": "Konuşmalar",
     "users": "Kullanıcılar",
     "searching": "Aranıyor…",
-    "noResults": "Sonuç bulunamadı",
-    "createFailed": "DM oluşturulamadı"
+    "noResults": "Sonuç bulunamadı"
   },
   "list": {
     "resizeHandle": "Doğrudan mesajları yeniden boyutlandır",
@@ -112,14 +102,11 @@
     "addCount_other": "{{count}} arkadaş ekle",
     "adding": "Ekleniyor…",
     "noOtherMember": "Bu konuşmanın diğer üyesi belirlenemedi.",
-    "failed": "Üyeler eklenemedi",
     "yourBots": "Botların"
   },
   "groupSettings": {
-    "title": "Grup ayarları",
     "general": "Genel",
     "overview": "Genel bakış",
-    "backToMenu": "Grup DM ayarları menüsüne dön",
     "changeIcon": "Grup simgesini değiştir",
     "icon": "Grup simgesi",
     "clickToUpload": "Yüklemek için tıkla",
@@ -135,9 +122,7 @@
   },
   "groupInfo": {
     "title": "Grup bilgisi",
-    "plainTitle": "Bilgi",
     "notFound": "Konuşma bulunamadı.",
-    "notGroup": "Bu konuşmanın grup bilgisi yok.",
     "cancelEdit": "Düzenlemeyi iptal et",
     "memberCount_one": "{{count}} üye",
     "memberCount_other": "{{count}} üye"

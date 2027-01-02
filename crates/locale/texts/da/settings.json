@@ -185,7 +185,6 @@
       "terms": "Vilkår og privatliv"
     },
     "logOut": "Log ud",
-    "backToMenu": "Tilbage til indstillingsmenu",
     "more": "Mere"
   },
   "appearance": {
@@ -197,7 +196,6 @@
       "sectionTitle": "Profiltilpasning",
       "avatar": {
         "label": "Avatar",
-        "alt": "Din avatar",
         "change": "Skift avatar",
         "uploadFailed": "Kunne ikke uploade avatar",
         "cropTitle": "Beskær avatar"
@@ -249,7 +247,6 @@
       "tooShort": "Ny adgangskode skal være mindst {{min}} tegn",
       "mismatch": "Adgangskoderne stemmer ikke overens",
       "changed": "Adgangskode ændret",
-      "changeFailed": "Kunne ikke ændre adgangskode",
       "submit": "Skift adgangskode",
       "submitting": "Skifter…"
     },
@@ -258,8 +255,7 @@
       "deleteButton": "Slet konto"
     },
     "save": {
-      "updated": "Profil opdateret",
-      "failed": "Kunne ikke opdatere profil"
+      "updated": "Profil opdateret"
     },
     "deletion": {
       "title": "Slet konto",
@@ -286,13 +282,7 @@
         "deleting": "Sletter…"
       },
       "complete": {
-        "title": "Konto slettet",
-        "redirecting": "Omdirigerer til login…"
-      },
-      "errors": {
-        "usernameMismatch": "Brugernavnet stemmer ikke",
-        "spacesFailed": "Kunne ikke behandle rum",
-        "deleteFailed": "Kunne ikke slette konto"
+        "title": "Konto slettet"
       }
     }
   },
@@ -435,7 +425,6 @@
       }
     },
     "updates": {
-      "appName": "Veyvox Desktop",
       "versionLabel": "Version {{version}}",
       "checking": "Kontrollerer opdateringer…",
       "checkingShort": "Kontrollerer…",
@@ -589,8 +578,7 @@
       "change": "Skift avatar",
       "remove": "Fjern avatar",
       "cropTitle": "Beskær botavatar",
-      "uploadFailed": "Kunne ikke uploade avataren",
-      "notImage": "Vælg en billedfil"
+      "uploadFailed": "Kunne ikke uploade avataren"
     },
     "spaces": {
       "title": "Tilføj til et rum",

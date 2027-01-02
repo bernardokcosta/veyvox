@@ -4,8 +4,7 @@
     "directMessage": "Message privé",
     "theGroup": "le groupe",
     "unknownHandle": "inconnu",
-    "groupFallback": "Message privé de groupe",
-    "emptyGroup": "Groupe vide"
+    "groupFallback": "Message privé de groupe"
   },
   "preview": {
     "image": "Image",
@@ -50,24 +49,16 @@
   "kick": {
     "title": "Retirer du groupe",
     "description": "Retirer {{name}} de ce groupe ? Cette personne ne pourra plus voir les nouveaux messages.",
-    "success": "{{name}} a été retiré du groupe",
-    "failed": "Impossible de retirer le membre"
+    "success": "{{name}} a été retiré du groupe"
   },
   "transfer": {
     "title": "Transférer la propriété",
     "description": "Transférer la propriété à {{name}} ? Tu perdras tes privilèges de propriétaire.",
     "confirm": "Transférer",
-    "success": "Propriété transférée à {{name}}",
-    "failed": "Impossible de transférer la propriété"
-  },
-  "removeFriend": {
-    "failed": "Impossible de retirer cet ami"
+    "success": "Propriété transférée à {{name}}"
   },
   "leave": {
     "title": "Quitter le groupe",
-    "description": "Quitter « {{name}} » ? Tu ne recevras plus de messages de cette conversation.",
-    "inProgress": "Départ…",
-    "failed": "Impossible de quitter le groupe",
     "explanation": "Tu ne recevras plus de messages de cette conversation. Les autres membres verront un message système."
   },
   "search": {
@@ -77,8 +68,7 @@
     "conversations": "Conversations",
     "users": "Utilisateurs",
     "searching": "Recherche…",
-    "noResults": "Aucun résultat",
-    "createFailed": "Impossible de créer la conversation privée"
+    "noResults": "Aucun résultat"
   },
   "list": {
     "resizeHandle": "Redimensionner les messages privés",
@@ -117,14 +107,11 @@
     "addCount_other": "Ajouter {{count}} amis",
     "adding": "Ajout…",
     "noOtherMember": "Impossible d’identifier l’autre membre de cette conversation.",
-    "failed": "Impossible d’ajouter les membres",
     "yourBots": "Tes bots"
   },
   "groupSettings": {
-    "title": "Paramètres du groupe",
     "general": "Général",
     "overview": "Vue d’ensemble",
-    "backToMenu": "Retour au menu des paramètres du groupe privé",
     "changeIcon": "Changer l’icône du groupe",
     "icon": "Icône du groupe",
     "clickToUpload": "Cliquer pour importer",
@@ -140,9 +127,7 @@
   },
   "groupInfo": {
     "title": "Informations du groupe",
-    "plainTitle": "Informations",
     "notFound": "Conversation introuvable.",
-    "notGroup": "Cette conversation n’a pas d’informations de groupe.",
     "cancelEdit": "Annuler la modification",
     "memberCount_one": "{{count}} membre",
     "memberCount_many": "{{count}} membres",

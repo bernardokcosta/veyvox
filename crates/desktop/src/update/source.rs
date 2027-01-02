@@ -26,6 +26,14 @@ use super::{
 pub(super) const RELEASES: &str =
     "https://github.com/bernardokcosta/veyvox/releases/latest/download/";
 
+/// Tells of every release, betas too. It is a page for programs, without the limit that the API
+/// of GitHub has for each address.
+pub(super) const FEED: &str = "https://github.com/bernardokcosta/veyvox/releases.atom";
+/// What comes before the version in an address of it.
+const TAG: &str = "/releases/tag/v";
+/// It has the notes of ten releases.
+const LARGEST_FEED: u64 = 4 * 1024 * 1024;
+
 /// A list has a few packages, and a signature is short.
 const LARGEST_LIST: u64 = 256 * 1024;
 const LARGEST_SIGNATURE: u64 = 1024;
@@ -94,6 +102,21 @@ impl Source {
         })
     }
 
+    /// The newest version that a feed tells of. Nobody signed that: it only says where to look,
+    /// and the list there has to be signed.
+    pub(super) async fn newest(&self, feed: Url) -> Result<Option<Version>, Trouble> {
+        let text = self.get(feed, LARGEST_FEED).await?;
+        Ok(versions(&String::from_utf8_lossy(&text)).max())
+    }
+
+    /// The same, with the files of another release.
+    pub(super) fn at(&self, address: Url) -> Self {
+        Self {
+            address,
+            ..self.clone()
+        }
+    }
+
     /// Reads what the newest release has.
     pub(super) async fn release(&self, key: Option<&Key>) -> Result<Release, Trouble> {
         let list = match self.small(MANIFEST, LARGEST_LIST).await {
@@ -114,7 +137,11 @@ impl Source {
     }
 
     async fn small(&self, name: &str, most: u64) -> Result<Vec<u8>, Trouble> {
-        let mut answer = self.http.get(self.file(name)).timeout(LIST).send().await?;
+        self.get(self.file(name), most).await
+    }
+
+    async fn get(&self, address: Url, most: u64) -> Result<Vec<u8>, Trouble> {
+        let mut answer = self.http.get(address).timeout(LIST).send().await?;
         if answer.status() != StatusCode::OK {
             return Err(Trouble::Status(answer.status().as_u16()));
         }
@@ -248,6 +275,15 @@ impl Source {
             status => Err(Trouble::Status(status.as_u16())),
         }
     }
+}
+
+/// Every version whose address is in a text.
+fn versions(text: &str) -> impl Iterator<Item = Version> {
+    text.split(TAG).skip(1).filter_map(|rest| {
+        let is_over =
+            |letter: char| !letter.is_ascii_alphanumeric() && !matches!(letter, '.' | '-');
+        rest.split(is_over).next()?.parse().ok()
+    })
 }
 
 /// Everything goes over an encrypted connection. The address this began with is the only

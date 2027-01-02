@@ -4,8 +4,7 @@
     "directMessage": "Mensagem direta",
     "theGroup": "o grupo",
     "unknownHandle": "desconhecido",
-    "groupFallback": "DM em grupo",
-    "emptyGroup": "Grupo vazio"
+    "groupFallback": "DM em grupo"
   },
   "preview": {
     "image": "Imagem",
@@ -50,24 +49,16 @@
   "kick": {
     "title": "Remover do grupo",
     "description": "Remover {{name}} deste grupo? Essa pessoa não poderá ver as novas mensagens.",
-    "success": "Você removeu {{name}} do grupo",
-    "failed": "Falha ao remover o membro"
+    "success": "Você removeu {{name}} do grupo"
   },
   "transfer": {
     "title": "Transferir propriedade",
     "description": "Transferir a propriedade para {{name}}? Você perderá os privilégios de dono.",
     "confirm": "Transferir",
-    "success": "Propriedade transferida para {{name}}",
-    "failed": "Falha ao transferir a propriedade"
-  },
-  "removeFriend": {
-    "failed": "Falha ao remover o amigo"
+    "success": "Propriedade transferida para {{name}}"
   },
   "leave": {
     "title": "Sair do grupo",
-    "description": "Sair de “{{name}}”? Você deixará de receber mensagens desta conversa.",
-    "inProgress": "Saindo…",
-    "failed": "Falha ao sair do grupo",
     "explanation": "Você deixará de receber mensagens desta conversa. Os outros membros verão uma mensagem do sistema."
   },
   "search": {
@@ -77,8 +68,7 @@
     "conversations": "Conversas",
     "users": "Usuários",
     "searching": "Pesquisando…",
-    "noResults": "Nenhum resultado encontrado",
-    "createFailed": "Falha ao criar a DM"
+    "noResults": "Nenhum resultado encontrado"
   },
   "list": {
     "resizeHandle": "Redimensionar mensagens diretas",
@@ -117,14 +107,11 @@
     "addCount_other": "Adicionar {{count}} amigos",
     "adding": "Adicionando…",
     "noOtherMember": "Não foi possível identificar o outro membro desta conversa.",
-    "failed": "Falha ao adicionar membros",
     "yourBots": "Seus bots"
   },
   "groupSettings": {
-    "title": "Configurações do grupo",
     "general": "Geral",
     "overview": "Visão geral",
-    "backToMenu": "Voltar ao menu de configurações da DM em grupo",
     "changeIcon": "Alterar ícone do grupo",
     "icon": "Ícone do grupo",
     "clickToUpload": "Clique para enviar",
@@ -140,9 +127,7 @@
   },
   "groupInfo": {
     "title": "Informações do grupo",
-    "plainTitle": "Informações",
     "notFound": "Conversa não encontrada.",
-    "notGroup": "Esta conversa não tem informações de grupo.",
     "cancelEdit": "Cancelar edição",
     "memberCount_one": "{{count}} membro",
     "memberCount_many": "{{count}} membros",

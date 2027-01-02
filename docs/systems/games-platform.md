@@ -7,6 +7,8 @@ Veyvox that runs games.
 - To write a game: start with "What a game is". Everything a game can call, send and hear is described here,
   and the page of a game has types to copy:
   [`veyvox.d.ts`](../../crates/server/src/http/game_pages/veyvox.d.ts).
+- To see a whole one: [the arena](../../examples/games/arena/README.md), a shooter in 3D for up to 16 people. Every call
+  for games in real time is in it, and it can be tried in a browser without Veyvox.
 - To work on Veyvox: the table at the end says where the code is.
 
 There is one API, with one version. A game for another one is not installed

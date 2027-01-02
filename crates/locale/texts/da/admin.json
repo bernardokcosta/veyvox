@@ -182,7 +182,6 @@
     "title": "Lagring",
     "description": "Følg diskforbrug og ryd forældreløse filer fra slettet indhold eller erstattede avatarer og bannere.",
     "loading": "Indlæser lagerstatistik…",
-    "loadFailed": "Kunne ikke indlæse lagerstatistik",
     "refresh": "Opdatér statistik",
     "overview": {
       "label": "Lageroversigt",
@@ -221,8 +220,7 @@
       "errors_one": "{{count}} fejl: {{first}}",
       "errors_other": "{{count}} fejl: {{first}}",
       "cleanedToast_one": "Ryddede {{count}} fil ({{size}})",
-      "cleanedToast_other": "Ryddede {{count}} filer ({{size}})",
-      "failed": "Oprydning mislykkedes"
+      "cleanedToast_other": "Ryddede {{count}} filer ({{size}})"
     },
     "stale": {
       "label": "Gamle uploads",
@@ -231,8 +229,7 @@
       "sessionFiles_one": "{{count}} sessionsfil ({{size}})",
       "sessionFiles_other": "{{count}} sessionsfiler ({{size}})",
       "cleanedToast_one": "Ryddede {{count}} gammel uploadsession ({{size}})",
-      "cleanedToast_other": "Ryddede {{count}} gamle uploadsessioner ({{size}})",
-      "failed": "Oprydning af gamle uploads mislykkedes"
+      "cleanedToast_other": "Ryddede {{count}} gamle uploadsessioner ({{size}})"
     },
     "media": {
       "label": "Medielagring",
@@ -243,8 +240,7 @@
       "files_one": "{{count}} fil ({{size}})",
       "files_other": "{{count}} filer ({{size}})",
       "deletedToast_one": "Slettede {{count}} fil ({{size}})",
-      "deletedToast_other": "Slettede {{count}} filer ({{size}})",
-      "failed": "Medieoprydning mislykkedes"
+      "deletedToast_other": "Slettede {{count}} filer ({{size}})"
     },
     "diskCleanup": {
       "label": "Automatisk oprydning",
@@ -352,8 +348,6 @@
     },
     "description": "Hvilken version der kører på denne instans, og hvordan du opdaterer den.",
     "loading": "Indlæser opdateringsstatus…",
-    "loadFailed": "Kunne ikke indlæse opdateringsstatus.",
-    "copyFailed": "Kunne ikke kopiere. Markér kommandoen og kopiér manuelt.",
     "running": {
       "label": "Kører",
       "commit": "commit {{commit}} · ",

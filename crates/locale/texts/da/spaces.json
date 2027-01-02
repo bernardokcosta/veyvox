@@ -3,7 +3,6 @@
   "create": {
     "icon": {
       "upload": "Overfør",
-      "previewAlt": "Ikonforhåndsvisning",
       "colorLabel": "Ikonfarve",
       "cropTitle": "Beskær rumikon",
       "uploadFailed": "Kunne ikke uploade ikon"
@@ -41,7 +40,6 @@
       "categoryLabel": "Kategori",
       "noCategory": "Ingen kategori",
       "nameRequired": "Kanalnavn er påkrævet",
-      "noSpaceSelected": "Intet rum valgt",
       "submit": "Opret kanal",
       "submitting": "Opretter…"
     },
@@ -87,7 +85,6 @@
       "namePlaceholder": "ny-kategori",
       "hint": "En kategori samler kanaler på listen.",
       "nameRequired": "Kategorinavn er påkrævet",
-      "noSpaceSelected": "Intet rum valgt",
       "submit": "Opret kategori",
       "submitting": "Opretter…"
     },
@@ -128,13 +125,11 @@
     },
     "shareLink": "Eller del et link",
     "generating": "Genererer…",
-    "generateFailed": "Kunne ikke generere invitationslink",
     "failure": {
       "inviteInvalid": "Invitationslink ikke længere gyldigt",
       "notAFriend": "Ikke ven",
       "userNotFound": "Bruger ikke fundet",
       "alreadyMember": "Allerede medlem",
-      "upstream": "Kunne ikke verificere invitation, prøv igen",
       "cannotInviteSelf": "Du kan ikke invitere dig selv",
       "invalidBody": "Ugyldig anmodning",
       "invalidTarget": "Ugyldigt mål",
@@ -173,7 +168,6 @@
     }
   },
   "settings": {
-    "title": "Rumindstillinger",
     "nav": {
       "general": "Generelt",
       "management": "Håndtering",
@@ -185,11 +179,8 @@
     },
     "discardChanges": "Kassér",
     "overview": {
-      "identity": "Rumsidentitet",
       "iconLabel": "Rumikon",
-      "iconAlt": "Rumikon",
       "colorLabel": "Ikonfarve",
-      "bannerLabel": "Rumbanner",
       "bannerAlt": "Rumbanner",
       "uploadBanner": "Overfør banner (16:9)",
       "removeBanner": "Fjern banner",
@@ -203,22 +194,17 @@
         "prompt": "Overføre ejerskabet til <strong>{{name}}</strong>?",
         "button": "Overfør ejerskab",
         "confirm": "Overfør",
-        "transferring": "Overfører…",
-        "success": "Ejerskab overført til {{name}}",
-        "failed": "Kunne ikke overføre ejerskab"
+        "transferring": "Overfører…"
       },
       "delete": {
         "description": "Slet permanent dette rum og alle dets data. Dette kan ikke fortrydes.",
         "button": "Slet rum",
-        "confirmAgain": "Klik igen for at bekræfte sletning",
-        "failed": "Kunne ikke slette rum"
+        "confirmAgain": "Klik igen for at bekræfte sletning"
       }
     },
     "access": {
-      "title": "Adgang og beskrivelse",
       "visibility": {
         "label": "Synlighed",
-        "hint": "Bestem hvordan folk med invitation kommer ind i dette rum.",
         "options": {
           "private": {
             "label": "Privat",
@@ -242,8 +228,7 @@
       },
       "requests": {
         "title": "Afventende anmodninger om deltagelse",
-        "empty": "Ingen afventende anmodninger om deltagelse",
-        "actionFailed": "Handling mislykkedes"
+        "empty": "Ingen afventende anmodninger om deltagelse"
       }
     },
     "members": {
@@ -259,9 +244,6 @@
         "banDescription": "Denne person bliver permanent udelukket fra dette rum, indtil udelukkelsen ophæves.",
         "kickDescription": "Denne person kan deltage igen med et invitationslink."
       },
-      "updateRolesFailed": "Kunne ikke opdatere roller",
-      "kickFailed": "Kunne ikke smide medlem ud",
-      "banFailed": "Kunne ikke udelukke medlem",
       "rolesAboveYou": "Roller på eller over din højeste rolle er låste.",
       "rolesUnheld": "Roller med tilladelser, du ikke har, kan ikke gives.",
       "rolesManagedByBot": "En bots egen rolle bliver hos botten.",
@@ -299,9 +281,7 @@
     "listHeading": "Udelukkelser ({{total}})",
     "bannedBy": "Udelukket af {{moderator}} den {{date}}",
     "bannedByWithReason": "Udelukket af {{moderator}} den {{date}}: {{reason}}",
-    "unban": "Ophæv udelukkelse",
-    "loadFailed": "Kunne ikke indlæse udelukkelser",
-    "unbanFailed": "Kunne ikke ophæve udelukkelse"
+    "unban": "Ophæv udelukkelse"
   },
   "roles": {
     "title": "Roller",
@@ -336,14 +316,8 @@
     },
     "saved": "Rolle gemt",
     "copy": "Kopiér rolle",
-    "copying": "Kopierer…",
     "delete": "Slet rolle",
-    "deleting": "Sletter…",
     "confirmDelete": "Bekræfte?",
-    "createFailed": "Kunne ikke oprette rolle",
-    "saveFailed": "Kunne ikke gemme rolle",
-    "deleteFailed": "Kunne ikke slette rolle",
-    "copyFailed": "Kunne ikke kopiere rolle",
     "unheldLocked": "Du kan kun skifte tilladelser, du selv har. Resten er låste.",
     "unheldPermission": "Du har ikke denne tilladelse",
     "copyUnheld": "Denne rolle har tilladelser, du ikke har, så du kan ikke kopiere den.",
@@ -419,10 +393,6 @@
     "addRole": "Tilføj rolle",
     "addMember": "Tilføj medlem",
     "noMoreRoles": "Ingen flere roller at tilføje",
-    "loadFailed": "Kunne ikke indlæse tilskrivninger",
-    "saveFailed": "Kunne ikke gemme tilskrivninger",
-    "partialFailure_one": "{{count}} tilskrivning kunne ikke gemmes",
-    "partialFailure_other": "{{count}} tilskrivninger kunne ikke gemmes",
     "unheldLocked": "Du kan kun skifte tilladelser, du selv har. Resten er låste.",
     "unheldPermission": "Du har ikke denne tilladelse",
     "removeUnheld": "Denne tilskrivning sætter tilladelser, du ikke har. Kun den, der har dem, kan fjerne den.",
@@ -465,23 +435,19 @@
     "space": {
       "inviteCopied": "Invitationslink kopieret til udklipsholder",
       "inviteCopiedRequest": "Invitationslink kopieret. De, der åbner det, kan bede om at deltage.",
-      "inviteFailed": "Kunne ikke generere invitation",
       "transferOwnership": "Overfør ejerskab",
       "settings": "Rumindstillinger",
       "leave": "Forlad rum",
       "leaveConfirm": {
-        "title": "Forlad rum",
         "titleNamed": "Forlad {{name}}",
         "description": "Er du sikker på, at du vil forlade dette rum? For at deltage igen har du brug for en invitation."
       },
       "left": "Forlod rummet",
-      "leaveFailed": "Kunne ikke forlade rummet",
       "voiceActive": "Der er nogen i tale",
       "voiceHeading_one": "I tale — {{count}}",
       "voiceHeading_other": "I tale — {{count}}",
       "voiceMore_one": "{{count}} person mere i tale",
       "voiceMore_other": "{{count}} personer mere i tale",
-      "voiceLoading": "Indlæser…",
       "unreadMentions": "Ulæste omtaler: {{n}}"
     },
     "dmList": {
@@ -524,7 +490,6 @@
   },
   "channels": {
     "resizeHandle": "Ændr størrelse på kanallisten",
-    "loading": "Indlæser kanaler",
     "create": "Opret kanal",
     "add": "Opret kanal eller kategori",
     "settings": "Kanalindstillinger",
@@ -542,9 +507,7 @@
       "description": "Er du sikker på, at du vil slette denne kategori? Kanaler i den flyttes til ukategoriserede — ingen kanaler slettes."
     },
     "deleted": "Kanal slettet",
-    "deleteFailed": "Kunne ikke slette kanal",
-    "categoryDeleted": "Kategori slettet",
-    "categoryDeleteFailed": "Kunne ikke slette kategori"
+    "categoryDeleted": "Kategori slettet"
   },
   "members": {
     "titleWithCount_one": "Medlemmer — {{count}}",
@@ -574,9 +537,6 @@
       "shownAs": "Kælenavn i dette rum: {{nickname}}"
     }
   },
-  "mobile": {
-    "muteUser": "Mute bruger"
-  },
   "main": {
     "selectChannel": "Vælg en kanal",
     "selectChannelHint": "Vælg en tekst- eller stemmekanal for at begynde",
@@ -597,7 +557,6 @@
       "join": "Gå med i stemme"
     },
     "dm": {
-      "fallbackName": "Direkte besked",
       "composerPlaceholder": "Besked til {{target}}",
       "calling": "Ringer {{name}} op…",
       "groupSettings": "Gruppeindstillinger",
@@ -617,9 +576,7 @@
     "regularMember": "Du bliver et almindeligt medlem.",
     "transferring": "Overfører…",
     "confirm": "Overfør",
-    "loading": "Indlæser medlemmer…",
-    "success": "Ejerskab overført til {{name}}",
-    "failed": "Kunne ikke overføre ejerskab"
+    "success": "Ejerskab overført til {{name}}"
   },
   "notifications": {
     "open": "Meddelelsesindstillinger",
@@ -645,7 +602,6 @@
     "mutedIndefinitely": "Mutet indtil du slår til",
     "spaceMuted": "Dette rum er mutet, så dets kanaler også.",
     "mutedIndicator": "Mutet",
-    "saveFailed": "Kunne ikke gemme meddelelsesindstillinger",
     "suppressEveryone": "Undertryk @everyone og @here",
     "suppressRoles": "Undertryk rolleomtaler",
     "massHeading": "Gruppeomtaler",

@@ -185,7 +185,6 @@
       "terms": "利用規約とプライバシー"
     },
     "logOut": "ログアウト",
-    "backToMenu": "設定メニューに戻る",
     "more": "その他"
   },
   "appearance": {
@@ -197,7 +196,6 @@
       "sectionTitle": "プロフィールカスタマイズ",
       "avatar": {
         "label": "アバター",
-        "alt": "あなたのアバター",
         "change": "アバターを変更",
         "uploadFailed": "アバターをアップロード不可",
         "cropTitle": "アバターを切り抜き"
@@ -249,7 +247,6 @@
       "tooShort": "新パスワードは最低 {{min}} 文字",
       "mismatch": "パスワード不一致",
       "changed": "パスワードを変更しました",
-      "changeFailed": "パスワードを変更できません",
       "submit": "パスワード変更",
       "submitting": "変更中…"
     },
@@ -258,8 +255,7 @@
       "deleteButton": "アカウント削除"
     },
     "save": {
-      "updated": "プロフィールを更新",
-      "failed": "プロフィールを更新できません"
+      "updated": "プロフィールを更新"
     },
     "deletion": {
       "title": "アカウント削除",
@@ -285,13 +281,7 @@
         "deleting": "削除中…"
       },
       "complete": {
-        "title": "アカウントを削除",
-        "redirecting": "ログインへリダイレクト中…"
-      },
-      "errors": {
-        "usernameMismatch": "ユーザー名不一致",
-        "spacesFailed": "スペースを処理不可",
-        "deleteFailed": "アカウントを削除不可"
+        "title": "アカウントを削除"
       }
     }
   },
@@ -434,7 +424,6 @@
       }
     },
     "updates": {
-      "appName": "Veyvox Desktop",
       "versionLabel": "バージョン {{version}}",
       "checking": "更新を確認中…",
       "checkingShort": "確認中…",
@@ -588,8 +577,7 @@
       "change": "アバターを変更",
       "remove": "アバターを削除",
       "cropTitle": "ボットアバターを切り抜き",
-      "uploadFailed": "アバターをアップロード不可",
-      "notImage": "画像ファイルを選択"
+      "uploadFailed": "アバターをアップロード不可"
     },
     "spaces": {
       "title": "スペースに追加",

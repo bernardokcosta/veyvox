@@ -27,7 +27,7 @@ pub(crate) use self::{
     settings::{
         SettingsPage, SettingsTab,
         instance::{Part as InstancePart, Section as InstanceSection},
-        use_standing,
+        rate, use_standing,
     },
     space_forms::{Invalid, Loading, Preview, wrong_invite},
     space_settings::SpaceTab,

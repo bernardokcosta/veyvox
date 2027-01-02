@@ -26,6 +26,10 @@
     },
     "restartNow": "Genstart nu",
     "download": "Hent",
-    "later": "Senere"
+    "later": "Senere",
+    "opening": {
+      "installing": "Installerer {{version}}. Veyvox åbner igen af sig selv.",
+      "skip": "Åbn nu, opdater senere"
+    }
   }
 }

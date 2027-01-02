@@ -1,13 +1,8 @@
 {
   "feedback": {
-    "openedInNewTab": "नए टैब में खोला गया",
     "copiedGifLink": "GIF लिंक कॉपी हुआ",
     "copiedImageLink": "छवि लिंक कॉपी हुआ",
-    "uploadExpired": "\"{{content}}\" नहीं भेजा जा सका — अपलोड समाप्त।",
-    "attachmentOnly": "(केवल अनुलग्नक)",
-    "copiedImage": "छवि कॉपी की गई",
-    "copyImageFailed": "छवि कॉपी नहीं की जा सकी",
-    "sendExpired": "\"{{content}}\" नहीं भेजा जा सका: इसने बहुत देर इंतज़ार किया।"
+    "copiedImage": "छवि कॉपी की गई"
   },
   "message": {
     "edit": {
@@ -31,7 +26,6 @@
       "unknownRole": "अज्ञात भूमिका"
     },
     "reactions": {
-      "picker": "प्रतिक्रिया चयनकर्ता",
       "you": "आप",
       "others_one": "{{count}} अन्य",
       "others_other": "{{count}} अन्य",
@@ -81,8 +75,7 @@
   "composer": {
     "noPermission": "इस चैनल में संदेश भेजने की अनुमति नहीं",
     "placeholder": {
-      "channel": "#{{name}} को संदेश",
-      "dm": "@{{name}} को संदेश"
+      "channel": "#{{name}} को संदेश"
     },
     "replyingTo": "उत्तर दिया जा रहा",
     "cancelReply": "उत्तर रद्द करें",
@@ -101,8 +94,6 @@
     "emojiPicker": "इमोजी चयनकर्ता",
     "send": "भेजें",
     "sendMessage": "संदेश भेजें",
-    "uploadFailed": "{{file}} अपलोड विफल: {{reason}}",
-    "uploadFailedReason": "अपलोड विफल",
     "typing": {
       "named_one": "{{names}} लिख रहा",
       "named_other": "{{names}} लिख रहे",
@@ -130,7 +121,6 @@
     "editMessage": "संदेश संपादित करें",
     "deleteMessage": "संदेश हटाएं",
     "linkCopied": "लिंक कॉपी हुआ",
-    "linkCopyFailed": "लिंक कॉपी विफल",
     "pinMessage": "संदेश पिन करें",
     "unpinMessage": "संदेश अनपिन करें"
   },
@@ -140,11 +130,7 @@
     },
     "video": {
       "cannotPlayDownload": "यहां नहीं चल सकता — डाउनलोड करें",
-      "unsupportedFormat": "असमर्थित वीडियो प्रारूप",
-      "unsupportedBrowser": "आपका ब्राउज़र वीडियो प्लेबैक समर्थित नहीं करता।"
-    },
-    "audio": {
-      "unsupportedBrowser": "आपका ब्राउज़र ऑडियो प्लेबैक समर्थित नहीं करता।"
+      "unsupportedFormat": "असमर्थित वीडियो प्रारूप"
     }
   },
   "gif": {
@@ -183,7 +169,6 @@
   },
   "commands": {
     "title": "कमांड",
-    "failed": "कमांड नहीं भेजा जा सका",
     "extraText": "यह कमांड मुक्त पाठ नहीं लेता, पर \"{{text}}\" शेष है। विकल्प पहले रखें, पाठ अंत में",
     "invalidOption": "{{option}} का मान इस कमांड हेतु उपयुक्त नहीं।",
     "optionsTitle": "पैरामीटर",
@@ -229,7 +214,6 @@
     "dropImage": "यहां क्लिक करें या छवि खींचें",
     "pasteHint": "आप क्लिपबोर्ड से छवि पेस्ट भी कर सकते हैं",
     "uploading": "स्टिकर जोड़ा जा रहा…",
-    "singleImage": "एक बार में एक छवि चुनें।",
     "invalidSize": "5 MB तक गैर-रिक्त छवि चुनें।",
     "invalidType": "केवल PNG, JPEG, WebP और GIF छवियां समर्थित।",
     "invalidImage": "यह छवि पूर्वावलोकित नहीं हो सकती। मान्य छवि चुनें।",
@@ -254,13 +238,11 @@
     "search": "स्टिकर खोजें",
     "noResults": "कोई स्टिकर नहीं मिला",
     "store": "स्टिकर स्टोर",
-    "myCollection": "मेरे स्टिकर",
     "packs": "स्टिकर पैक",
     "explore": "खोजें",
     "myPacks": "मेरे द्वारा बनाए",
     "install": "जोड़ें",
     "installed": "जोड़ा गया",
-    "uninstall": "हटाएं",
     "createPack": "पैक बनाएं",
     "editPack": "पैक संपादित करें",
     "packName": "पैक नाम",
@@ -275,10 +257,6 @@
     "stickersCount_one": "{{count}} स्टिकर।",
     "stickersCount_other": "{{count}} स्टिकर।",
     "noPacks": "कोई स्टिकर पैक नहीं मिला",
-    "viewPack": "पैक देखें",
-    "saveDraft": "प्रारूप सहेजें",
-    "packCreated": "पैक बनाया गया",
-    "reviewSubmitted": "व्यवस्थापक समीक्षा हेतु भेजा गया",
     "reviews": "समीक्षा",
     "noReviews": "कोई स्टिकर पैक समीक्षा प्रतीक्षारत नहीं",
     "approve": "अनुमोदित करें",
@@ -293,10 +271,7 @@
     "creator": "निर्माता",
     "viewStickers": "स्टिकर देखें",
     "pendingReviewHint": "व्यवस्थापक समीक्षाधीन, अनुमोदन पर एक्सप्लोर में दिखेगा",
-    "invalidName": "100 अक्षरों तक का दृश्य नाम चुनें।",
     "favoritesTitle": "पसंदीदा स्टिकर",
-    "favorite": "पसंदीदा स्टिकर",
-    "favorited": "स्टिकर पसंदीदा में जोड़ा गया।",
     "serverEmpty": "इस स्पेस में अभी कोई स्टिकर एल्बम नहीं है।",
     "serverEmptyHint": "स्पेस प्रबंधक इसे स्पेस सेटिंग → स्पेस के स्टिकर में जोड़ सकता है।"
   },
@@ -310,7 +285,6 @@
     "empty": "अभी कोई पिन संदेश नहीं।",
     "jump": "संदेश पर जाएं",
     "unpin": "अनपिन करें",
-    "deletedMessage": "संदेश हटाया गया",
     "attachmentOnly": "अनुलग्नक",
     "system": "{{actor}} ने <message>एक संदेश</message> पिन किया",
     "titleUnseen": "पिन संदेश, नए पिन के साथ"

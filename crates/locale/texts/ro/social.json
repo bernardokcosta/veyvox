@@ -70,7 +70,6 @@
     "editRoles": "Editează rolurile",
     "viewFull": "Vezi profilul complet",
     "addFriend": "Adaugă prieten",
-    "playingNow": "Joacă acum",
     "status": {
       "change": "Schimbă starea",
       "changeFailed": "Starea nu a putut fi schimbată: {{reason}}"
@@ -81,8 +80,7 @@
       "playing": "Joacă un joc",
       "listening": "Ascultă muzică",
       "streaming": "Transmite live",
-      "watching": "Se uită",
-      "custom": "Stare personalizată"
+      "watching": "Se uită"
     },
     "players": {
       "cloudmusic": "NetEase Cloud Music",

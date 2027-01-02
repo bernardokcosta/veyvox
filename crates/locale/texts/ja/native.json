@@ -1,6 +1,5 @@
 {
   "server": {
-    "windowTitle": "Veyvox — 接続",
     "welcomeTitle": "Veyvoxへようこそ",
     "welcomeSubtitle": "インスタンスに接続",
     "switchTitle": "インスタンス切替",
@@ -10,11 +9,9 @@
     "cancel": "キャンセル",
     "connecting": "接続中…",
     "errorEmpty": "インスタンスURLを入力",
-    "errorTimeout": "接続がタイムアウト。URLを確認し再試行。",
     "errorUnreachable": "接続不可。URLを確認し再試行。",
     "errorStatus": "接続不可。サーバーは状態 {{status}} で応答。",
     "errorNotVeyvox": "そのアドレスはVeyvoxインスタンスではありません。",
-    "errorOther": "接続不可: {{message}}",
     "tooDifferentTitle": "このサーバーとアプリのバージョンが離れすぎています",
     "tooDifferent": "アプリを更新するか、サーバーの管理者に更新を依頼してください。",
     "insecure": "このアドレスはHTTPを使用するため、経路上の第三者がパスワードを含むすべてを読み取れます。信頼できるネットワークでのみ使用してください。",
@@ -66,11 +63,7 @@
     "cut": "切り取り",
     "copy": "コピー",
     "paste": "貼り付け",
-    "selectAll": "すべて選択",
-    "addToDictionary": "辞書に追加",
-    "noSuggestions": "スペルの候補はありません",
-    "copyLink": "リンクをコピー",
-    "copyImage": "画像をコピー"
+    "selectAll": "すべて選択"
   },
   "shortcut": {
     "toggleMute": "マイク切替",
@@ -82,7 +75,6 @@
   },
   "menu": {
     "about": "{{name}} について",
-    "sourceAttribution": "AGPL-3.0-only · ソース: {{url}}",
     "hideApp": "{{name}} を隠す",
     "hideOthers": "他を隠す",
     "showAll": "すべて表示",
@@ -112,8 +104,6 @@
     "notificationRestart": "クリックで再起動しバージョン {{version}} をインストール。",
     "notificationAvailable": "Veyvox {{version}} あり",
     "notificationDownload": "クリックでダウンロードページを開く。",
-    "unavailableBuild": "このビルドで更新機能は利用不可。",
-    "restartFailed": "更新インストールのため再起動不可。",
     "check": "更新を確認…",
     "checkAfterFailure": "更新を確認… (前回失敗)",
     "checking": "更新を確認中…",
@@ -121,8 +111,7 @@
     "ready": "更新の準備完了",
     "available": "更新あり",
     "restartToInstall": "再起動して更新をインストール",
-    "downloadVersion": "Veyvox {{version}} をダウンロード…",
-    "download": "更新をダウンロード…"
+    "downloadVersion": "Veyvox {{version}} をダウンロード…"
   },
   "tray": {
     "show": "Veyvoxを表示",
@@ -133,10 +122,6 @@
   },
   "badge": {
     "description": "未読の通知: {{count}}"
-  },
-  "profile": {
-    "closeOldApp": "{{name}}がまだ実行中です。トレイからも完全に終了してから、Veyvoxをもう一度開いてください。そのときにアカウントと設定が引き継がれます。",
-    "removeOldApp": "Veyvoxがアカウントと設定を引き継ぎました。古いアプリはゴミ箱に移動できます：{{path}}"
   },
   "emoji": {
     "search": "検索",

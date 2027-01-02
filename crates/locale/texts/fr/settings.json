@@ -185,7 +185,6 @@
       "terms": "Conditions et confidentialité"
     },
     "logOut": "Se déconnecter",
-    "backToMenu": "Retour au menu des paramètres",
     "more": "Plus"
   },
   "appearance": {
@@ -197,7 +196,6 @@
       "sectionTitle": "Personnalisation du profil",
       "avatar": {
         "label": "Avatar",
-        "alt": "Ton avatar",
         "change": "Changer l’avatar",
         "uploadFailed": "Impossible d’importer l’avatar",
         "cropTitle": "Recadrer l’avatar"
@@ -249,7 +247,6 @@
       "tooShort": "Le nouveau mot de passe doit comporter au moins {{min}} caractères",
       "mismatch": "Les mots de passe ne correspondent pas",
       "changed": "Mot de passe modifié",
-      "changeFailed": "Impossible de modifier le mot de passe",
       "submit": "Changer le mot de passe",
       "submitting": "Modification…"
     },
@@ -258,8 +255,7 @@
       "deleteButton": "Supprimer le compte"
     },
     "save": {
-      "updated": "Profil modifié",
-      "failed": "Impossible de modifier le profil"
+      "updated": "Profil modifié"
     },
     "deletion": {
       "title": "Supprimer le compte",
@@ -287,13 +283,7 @@
         "deleting": "Suppression…"
       },
       "complete": {
-        "title": "Compte supprimé",
-        "redirecting": "Redirection vers la connexion…"
-      },
-      "errors": {
-        "usernameMismatch": "Le nom d’utilisateur ne correspond pas",
-        "spacesFailed": "Impossible de traiter les espaces",
-        "deleteFailed": "Impossible de supprimer le compte"
+        "title": "Compte supprimé"
       }
     }
   },
@@ -436,7 +426,6 @@
       }
     },
     "updates": {
-      "appName": "Veyvox Desktop",
       "versionLabel": "Version {{version}}",
       "checking": "Recherche de mises à jour…",
       "checkingShort": "Vérification…",
@@ -590,8 +579,7 @@
       "change": "Changer l’avatar",
       "remove": "Retirer l’avatar",
       "cropTitle": "Recadrer l’avatar du bot",
-      "uploadFailed": "Impossible d’importer l’avatar",
-      "notImage": "Choisis un fichier image"
+      "uploadFailed": "Impossible d’importer l’avatar"
     },
     "spaces": {
       "title": "Ajouter à un espace",

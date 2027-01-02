@@ -4,8 +4,7 @@
     "directMessage": "Direct Message",
     "theGroup": "the group",
     "unknownHandle": "unknown",
-    "groupFallback": "Group DM",
-    "emptyGroup": "Empty Group"
+    "groupFallback": "Group DM"
   },
   "preview": {
     "image": "Image",
@@ -49,24 +48,16 @@
   "kick": {
     "title": "Remove from Group",
     "description": "Remove {{name}} from this group? They won’t be able to see new messages.",
-    "success": "Removed {{name}} from the group",
-    "failed": "Failed to remove member"
+    "success": "Removed {{name}} from the group"
   },
   "transfer": {
     "title": "Transfer Ownership",
     "description": "Transfer ownership to {{name}}? You’ll lose owner privileges.",
     "confirm": "Transfer",
-    "success": "Ownership transferred to {{name}}",
-    "failed": "Failed to transfer ownership"
-  },
-  "removeFriend": {
-    "failed": "Failed to remove friend"
+    "success": "Ownership transferred to {{name}}"
   },
   "leave": {
     "title": "Leave Group",
-    "description": "Leave “{{name}}”? You will stop receiving messages from this conversation.",
-    "inProgress": "Leaving…",
-    "failed": "Failed to leave group",
     "explanation": "You will stop receiving messages from this conversation. Other members will see a system message."
   },
   "search": {
@@ -76,8 +67,7 @@
     "conversations": "Conversations",
     "users": "Users",
     "searching": "Searching…",
-    "noResults": "No results found",
-    "createFailed": "Failed to create DM"
+    "noResults": "No results found"
   },
   "list": {
     "resizeHandle": "Resize direct messages",
@@ -112,14 +102,11 @@
     "addCount_other": "Add {{count}} Friends",
     "adding": "Adding…",
     "noOtherMember": "Could not determine the other member of this conversation.",
-    "failed": "Failed to add members",
     "yourBots": "Your bots"
   },
   "groupSettings": {
-    "title": "Group Settings",
     "general": "General",
     "overview": "Overview",
-    "backToMenu": "Back to group DM settings menu",
     "changeIcon": "Change group icon",
     "icon": "Group icon",
     "clickToUpload": "Click to upload",
@@ -135,9 +122,7 @@
   },
   "groupInfo": {
     "title": "Group Info",
-    "plainTitle": "Info",
     "notFound": "Conversation not found.",
-    "notGroup": "This conversation has no group info.",
     "cancelEdit": "Cancel edit",
     "memberCount_one": "{{count}} member",
     "memberCount_other": "{{count}} members"

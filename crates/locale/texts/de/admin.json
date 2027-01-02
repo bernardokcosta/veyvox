@@ -182,7 +182,6 @@
     "title": "Speicher",
     "description": "Behalte die Festplattenbelegung im Blick und räume verwaiste Dateien auf, die gelöschte Inhalte oder ersetzte Avatare und Banner zurückgelassen haben.",
     "loading": "Speicherstatistik wird geladen…",
-    "loadFailed": "Speicherstatistik konnte nicht geladen werden",
     "refresh": "Statistik aktualisieren",
     "overview": {
       "label": "Speicherübersicht",
@@ -221,8 +220,7 @@
       "errors_one": "{{count}} Fehler: {{first}}",
       "errors_other": "{{count}} Fehler: {{first}}",
       "cleanedToast_one": "{{count}} Datei aufgeräumt ({{size}})",
-      "cleanedToast_other": "{{count}} Dateien aufgeräumt ({{size}})",
-      "failed": "Aufräumen fehlgeschlagen"
+      "cleanedToast_other": "{{count}} Dateien aufgeräumt ({{size}})"
     },
     "stale": {
       "label": "Veraltete Uploads",
@@ -231,8 +229,7 @@
       "sessionFiles_one": "{{count}} Sitzungsdatei ({{size}})",
       "sessionFiles_other": "{{count}} Sitzungsdateien ({{size}})",
       "cleanedToast_one": "{{count}} veraltete Upload-Sitzung aufgeräumt ({{size}})",
-      "cleanedToast_other": "{{count}} veraltete Upload-Sitzungen aufgeräumt ({{size}})",
-      "failed": "Veraltete Uploads konnten nicht aufgeräumt werden"
+      "cleanedToast_other": "{{count}} veraltete Upload-Sitzungen aufgeräumt ({{size}})"
     },
     "media": {
       "label": "Aufbewahrung von Medien",
@@ -243,8 +240,7 @@
       "files_one": "{{count}} Datei ({{size}})",
       "files_other": "{{count}} Dateien ({{size}})",
       "deletedToast_one": "{{count}} Datei gelöscht ({{size}})",
-      "deletedToast_other": "{{count}} Dateien gelöscht ({{size}})",
-      "failed": "Medien konnten nicht aufgeräumt werden"
+      "deletedToast_other": "{{count}} Dateien gelöscht ({{size}})"
     },
     "diskCleanup": {
       "label": "Automatische Bereinigung",
@@ -352,8 +348,6 @@
     },
     "description": "Was auf dieser Instanz läuft und wie es weitergeht.",
     "loading": "Update-Status wird geladen…",
-    "loadFailed": "Der Update-Status konnte nicht geladen werden.",
-    "copyFailed": "Kopieren nicht möglich. Markiere den Befehl und kopiere ihn von Hand.",
     "running": {
       "label": "Läuft",
       "commit": "Commit {{commit}} · ",

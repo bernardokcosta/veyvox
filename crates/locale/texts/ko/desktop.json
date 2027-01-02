@@ -26,6 +26,10 @@
     },
     "restartNow": "지금 다시 시작",
     "download": "다운로드",
-    "later": "나중에"
+    "later": "나중에",
+    "opening": {
+      "installing": "{{version}} 설치 중입니다. Veyvox가 자동으로 다시 열립니다.",
+      "skip": "지금 열고 나중에 업데이트"
+    }
   }
 }

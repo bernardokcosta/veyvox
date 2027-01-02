@@ -185,7 +185,6 @@
       "terms": "Termeni și confidențialitate"
     },
     "logOut": "Deconectează-te",
-    "backToMenu": "Înapoi la meniul de setări",
     "more": "Mai multe"
   },
   "appearance": {
@@ -197,7 +196,6 @@
       "sectionTitle": "Personalizarea profilului",
       "avatar": {
         "label": "Avatar",
-        "alt": "Avatarul tău",
         "change": "Schimbă avatarul",
         "uploadFailed": "Încărcarea avatarului a eșuat",
         "cropTitle": "Decupează avatarul"
@@ -249,7 +247,6 @@
       "tooShort": "Parola nouă trebuie să aibă cel puțin {{min}} caractere",
       "mismatch": "Parolele nu coincid",
       "changed": "Parolă schimbată",
-      "changeFailed": "Schimbarea parolei a eșuat",
       "submit": "Schimbă parola",
       "submitting": "Se schimbă…"
     },
@@ -258,8 +255,7 @@
       "deleteButton": "Șterge contul"
     },
     "save": {
-      "updated": "Profil actualizat",
-      "failed": "Profilul nu a putut fi actualizat"
+      "updated": "Profil actualizat"
     },
     "deletion": {
       "title": "Șterge contul",
@@ -287,13 +283,7 @@
         "deleting": "Se șterge…"
       },
       "complete": {
-        "title": "Cont șters",
-        "redirecting": "Se redirecționează la conectare…"
-      },
-      "errors": {
-        "usernameMismatch": "Numele de utilizator nu corespunde",
-        "spacesFailed": "Spațiile nu au putut fi procesate",
-        "deleteFailed": "Contul nu a putut fi șters"
+        "title": "Cont șters"
       }
     }
   },
@@ -436,7 +426,6 @@
       }
     },
     "updates": {
-      "appName": "Veyvox Desktop",
       "versionLabel": "Versiunea {{version}}",
       "checking": "Se caută actualizări…",
       "checkingShort": "Se verifică…",
@@ -590,8 +579,7 @@
       "change": "Schimbă avatarul",
       "remove": "Elimină avatarul",
       "cropTitle": "Decupează avatarul botului",
-      "uploadFailed": "Încărcarea avatarului a eșuat",
-      "notImage": "Alege un fișier imagine"
+      "uploadFailed": "Încărcarea avatarului a eșuat"
     },
     "spaces": {
       "title": "Adaugă într-un spațiu",

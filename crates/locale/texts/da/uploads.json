@@ -1,18 +1,9 @@
 {
   "failure": {
-    "notAuthenticated": "Ikke godkendt til denne instans",
-    "invalidResponse": "Kunne ikke fortolke uploadsvaret",
     "uploadError": "Uploadfejl",
     "downloadError": "Downloadfejl",
     "fileUnavailable": "Filen er ikke længere tilgængelig — kassér og upload igen",
-    "noDestination": "Intet destinationshåndtag — kan ikke genoptage",
-    "destinationMissing": "Destinationshåndtag mangler",
-    "permissionDenied": "Adgang nægtet",
-    "lostDownload": "Download kan ikke genoptages — bytes tabt. Start downloadet forfra.",
-    "uploadHandleMissing": "Filhåndtag mangler — kassér og upload igen",
-    "downloadHandleMissing": "Destinationshåndtag mangler — start downloadet forfra",
-    "downloadFailed": "Download mislykkedes: {{status}}",
-    "resumeFailed": "Genoptagelse mislykkedes: {{status}}"
+    "permissionDenied": "Adgang nægtet"
   },
   "transfers": {
     "title": "Overførsler",

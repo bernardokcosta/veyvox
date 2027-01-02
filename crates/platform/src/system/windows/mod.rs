@@ -2,6 +2,7 @@
 
 pub(crate) mod autostart;
 pub(crate) mod badge;
+pub(crate) mod frame;
 mod icon;
 pub(crate) mod instance;
 pub(crate) mod keys;

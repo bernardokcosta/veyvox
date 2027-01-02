@@ -1,7 +1,5 @@
 {
   "feedback": {
-    "micDeniedListener": "Der Mikrofonzugriff wurde verweigert. Du bist nur zum Zuhören beigetreten. Tippe auf \"Mikrofon erlauben\", um den Zugriff zu gewähren.",
-    "micRestoreFailed": "Das Mikrofon konnte nicht wiederhergestellt werden",
     "micPermissionRevoked": "Die Mikrofonberechtigung wurde entzogen",
     "micDisconnectedDefault": "Mikrofon getrennt. Auf das Standardgerät des Systems umgeschaltet.",
     "micDisconnected": "Mikrofon getrennt",
@@ -11,252 +9,6 @@
     "cameraDisconnected": "Kamera getrennt",
     "joinedOtherSession": "Sprachverbindung getrennt: Du bist über eine andere Sitzung beigetreten",
     "outputDisconnectedDefault": "Lautsprecher getrennt. Auf das Standardgerät des Systems umgeschaltet."
-  },
-  "juno": {
-    "pizza": {
-      "title": "Verrückte Pizza",
-      "rules": "Kann auf jede Farbe oder Zahl gespielt werden, ohne die Farbe zu ändern. Lost für jede Hand mit gleicher Wahrscheinlichkeit eine Zahl von 1 bis 5 aus und nimmt so viele Karten, oder weniger, damit mindestens eine bleibt. Jede Karte geht mit gleicher Wahrscheinlichkeit an einen anderen Spieler; insgesamt kannst du mehr als fünf erhalten. Der Tausch dauert 5 Sekunden; übertragene Karten behalten ihr Mehl, auch wenn sie ausgespielt werden.",
-      "resolving": "Die verrückte Pizza mischt die Hände…",
-      "floured": "Mit Mehl bestäubt"
-    },
-    "monarch": {
-      "title": "Herrscher",
-      "rules": "Kann auf jede Farbe oder Zahl gespielt werden, ohne die aktive Farbe zu ändern. Zwingt dich, einen anderen Spieler zu wählen und deine gesamte Hand mit ihm zu tauschen. Als letzte Karte gewinnst du sofort ohne Tausch.",
-      "chooseTarget": "Dekret des Monarchen",
-      "chooseSubtitle": "Wähle einen Spieler für den Handtausch",
-      "swapWith": "Hand tauschen mit {{name}}",
-      "swapped": "{{actor}} hat die Hand mit {{target}} getauscht!",
-      "banner": "Die Monarchie beginnt!"
-    },
-    "zika": {
-      "title": "Zika",
-      "rules": "Kann auf jede Farbe oder Zahl gelegt werden, ohne die aktive Farbe zu ändern. Entfernt alle Aktions- und Spezialkarten aus der Hand des nächsten Spielers (+2, Richtungswechsel, Aussetzen, Farbwahl, +4 und seltene Karten) und ersetzt jede durch eine zufällige Zahlenkarte aus dem Stapel, bei gleicher Handgröße. Als letzte Karte gewinnst du sofort.",
-      "banner": "ZIKA!",
-      "swappedOne": "{{target}} wurde von Zika getroffen! 1 Spezialkarte durch eine Zahlenkarte ersetzt.",
-      "swapped": "{{target}} wurde von Zika getroffen! {{amount}} Spezialkarten durch Zahlenkarten ersetzt.",
-      "escaped": "{{target}} ist Zika entkommen! Hatte nur Zahlenkarten.",
-      "showcaseTitle": "Deine Hand wurde von Zika getroffen!",
-      "showcaseSubtitle": "Spezialkarten durch zufällige Zahlenkarten ersetzt"
-    },
-    "galinhauves": {
-      "title": "Galinhauves",
-      "rules": "Kann auf jede Farbe oder Zahl gelegt werden, ohne die Farbe zu ändern. Das Huhn fliegt über die Hand des nächsten Spielers und bedeckt 1 bis 4 zufällige Karten mit Ei. Sie können jederzeit blind gespielt werden: passt die Karte, landet sie leicht befleckt auf dem Stapel; passt sie nicht, bleibt sie leicht befleckt sichtbar auf der Hand und du ziehst 2 Karten. Als letzte Karte gewinnst du sofort.",
-      "banner": "GALINHAUVES!",
-      "eggedOne": "{{target}} wurde getroffen! 1 Karte ist mit Ei bedeckt.",
-      "egged": "{{target}} wurde getroffen! {{amount}} Karten sind mit Ei bedeckt.",
-      "escaped": "{{target}} hatte bereits alle Karten mit Ei bedeckt!",
-      "coveredCard": "Mit Ei bedeckte Karte",
-      "stainedCard": "mit Eifleck",
-      "missBanner": "Ei geplatzt!",
-      "miss": "{{name}} lag blind daneben und zieht {{amount}} Karten!"
-    },
-    "intoxicated": {
-      "title": "Benommen",
-      "instruction": "Für diesen Zug benommen: 50% Risiko einer falschen Karte oder Jokerfarbe.",
-      "affected": "{{name}} ist benommen.",
-      "miss": "{{name}} hat sich verspielt und {{amount}} gezogen. Die Karten bleiben auf der Hand.",
-      "colorChanged": "{{name}} hat benommen eine andere Farbe gewählt.",
-      "rules": "Eine seltene Karte, die auf jede Farbe oder jedes Symbol passt, ohne die Farbe zu ändern. Der nächste Spieler ist einen Zug lang benommen: Eine normale Karte schlägt mit 50% Wahrscheinlichkeit fehl; beide Karten bleiben auf der Hand, zwei werden gezogen und der Zug endet. Bei einem Joker wird stattdessen mit 50% Wahrscheinlichkeit eine der drei anderen Farben gewählt, ohne diese Zusatzstrafe. Danach endet der Effekt."
-    },
-    "guide": {
-      "subtitle": "Lerne den Tisch kennen, verstehe die Karten und plane deinen nächsten Zug.",
-      "contents": "Inhaltsverzeichnis",
-      "sections": {
-        "start": "Der Einstieg",
-        "turn": "Dein Zug",
-        "special": "Aktionskarten",
-        "juno": "JUNO ansagen",
-        "memory": "Spezialkarten",
-        "score": "Ergebnis und XP",
-        "table": "Rund um den Tisch"
-      },
-      "start": {
-        "goal": "Werde als erste Person alle Karten los.",
-        "deal": "Alle beginnen mit sieben Karten. Es gibt vier Farben; das klassische Deck hat 108 Karten. Die erste offene Karte ist eine Zahl, gespielt wird zunächst im Uhrzeigersinn.",
-        "setup": "Juno bietet zwei bis sechs Plätze in einem Sprachkanal des Spaces. Der Gastgeber erstellt den Tisch und startet die Runde, sobald die Spieler beigetreten sind."
-      },
-      "turn": {
-        "match": "Lege die aktive Farbe oder dieselbe Zahl beziehungsweise dasselbe Symbol wie auf der letzten Karte. Auch ein erlaubter Joker ist möglich. Diese Beispiele passen alle auf eine blaue 5:",
-        "draw": "Du darfst eine Karte ziehen, aber nicht so lange ziehen, bis eine passt. Ist die neue Karte spielbar, lege genau diese oder passe; nach dem Ziehen darfst du keine andere Handkarte legen. Passt sie nicht, endet dein Zug automatisch. Ohne zuvor eine spielbare Karte gezogen zu haben, kannst du nicht einfach passen.",
-        "clock": "Du hast {{seconds}} Sekunden für den gesamten Zug, einschließlich der Entscheidung nach dem Ziehen. Läuft die Zeit ab, ziehst du eine Karte und passt; hast du schon gezogen, passt du nur. Die JUNO-Ansage setzt die Zeit nicht zurück. Für den Gedächtnisfluch gilt eine andere Zeitstrafe."
-      },
-      "examples": {
-        "top": "Blaue 5 · letzte Karte",
-        "color": "Blaue 9 · gleiche Farbe",
-        "number": "Rote 5 · gleiche Zahl",
-        "wild": "Joker · Farbe wählen"
-      },
-      "effects": {
-        "skip": "Der nächste Spieler setzt aus. Zu zweit bist du erneut am Zug.",
-        "reverse": "Kehrt die Spielrichtung um. Zu zweit setzt dein Gegner aus und du bist erneut am Zug.",
-        "draw2": "Der nächste Spieler zieht zwei Karten und setzt aus. Er kann nicht mit einer weiteren Ziehkarte antworten.",
-        "wild": "Passt auf jede Farbe und jedes Symbol. Du wählst die nächste aktive Farbe.",
-        "draw4": "Wähle eine Farbe; der nächste Spieler zieht vier Karten und setzt aus. Du darfst sie nur legen, wenn du keine Karte der aktiven Farbe hast, selbst wenn eine andersfarbige Zahl oder ein Symbol passen würde.",
-        "limits": "Ziehstrafen werden nicht gestapelt und +4 kann nicht angefochten werden. Ist deine letzte Karte +2 oder +4, wird die Ziehstrafe vor der Berechnung der Endplatzierungen ausgeführt."
-      },
-      "announce": "Drücke bei zwei Karten vor dem Ablegen auf die JUNO-Schaltfläche, sodass dir eine Karte bleibt. Das ist eine Schaltfläche, keine Spracherkennung. Eine spätere Ansage behebt das Versäumnis nicht; neue Karten löschen deine bisherige Ansage.",
-      "reporting": {
-        "unknown": "Das hängt vom Tisch ab: Neuere Server verwenden Meldungen durch Spieler, ältere die unten beschriebene automatische Strafe. Sobald ein Tisch verfügbar ist, steht die geltende Regel fest.",
-        "detail": "Die erste gültige Meldung lässt den Betroffenen zwei Karten ziehen, ohne den aktuellen Zug oder dessen Uhr zu verändern. Du darfst außerhalb deines Zuges melden, aber nicht dich selbst. Zuschauer dürfen nicht melden. Die Gelegenheit endet nach zehn Sekunden, wenn der Betroffene Karten erhält oder geht, oder wenn die Runde endet. Ein Sieg wird durch eine Meldung nicht rückgängig gemacht."
-      },
-      "memory": {
-        "intro": "Das erweiterte Deck ergänzt die 108 klassischen Karten um genau eine seltene Alzheimer-Karte. Sie passt auf jede Karte, behält die aktive Farbe bei und lässt den nächsten Spieler in der aktuellen Richtung blind spielen. Nur dessen Hand, mittlere Karte und aktive Farbe werden verdeckt.",
-        "play": "Wähle eine deiner verdeckten Karten, ohne sie anzusehen. Eine gültige Karte oder ein erlaubter Joker beendet den Fluch und führt den normalen Karteneffekt aus. Ein blinder Joker behält die bisherige Farbe ohne Farbauswahl bei; die +4-Einschränkung gilt weiterhin.",
-        "miss": "Bei einer falschen Wahl bleibt die gewählte Karte verdeckt auf deiner Hand. Du ziehst zwei, der Fluch endet und der Zug geht einmal weiter. Bei Zeitablauf ziehst du ebenfalls zwei, beendest den Fluch und setzt aus.",
-        "limits": "Durch Ziehen oder Passen lässt sich der blinde Versuch nicht umgehen. Meldungen heilen den Fluch nicht. Ist die Gedächtniskarte deine letzte Karte, gewinnst du, ohne jemanden verflucht zurückzulassen.",
-        "inactive": "In dieser Runde nicht aktiv: Ihr klassisches Deck enthält keine seltene Gedächtniskarte.",
-        "lobby": "Die seltene Karte wird nur aktiviert, wenn die Apps aller menschlichen Spieler sie unterstützen. Bei gemischten Versionen kann das klassische Deck gelten; das Deck bleibt während der Runde unverändert."
-      },
-      "score": {
-        "ranking": "Die erste leere Hand gewinnt. Die übrigen Plätze richten sich nach der Zahl der restlichen Karten, einschließlich einer Ziehstrafe durch die letzte Karte.",
-        "award": "Vergebene XP",
-        "ties": "Bei Gleichstand werden Platz und XP geteilt: Zwei Zweitplatzierte erhalten jeweils 80 XP als Basis, der nächste Platz ist der vierte. Nur abgeschlossene reine Menschenrunden mit Gewinner zählen; nur der Gewinner erhält einen Sieg. Wer vorher geht, bekommt weder Platz noch XP.",
-        "practice": "Eine mit Bot gestartete Runde bleibt eine Übung, auch wenn der Bot später geht: keine XP, Siege oder gewerteten Runden. XP gehören zu diesem Space und werden über seine Sprachkanäle summiert, nicht über andere Spaces.",
-        "pending": "Solange das Ergebnis gespeichert wird, sind die XP noch ausstehend und nicht bereits verdient. Ein neuer Tisch ist verfügbar, sobald das Ergebnis abschließend verarbeitet wurde."
-      },
-      "table": {
-        "seats": "Laufenden Runden darfst du zusehen, aber nicht nachträglich einen Platz belegen. Nach dem Ergebnis öffnet der Gastgeber eine neue Lobby; alle anderen treten diesem neuen Tisch ausdrücklich bei.",
-        "leave": "Beim Verlassen des Spiels wird dein Platz frei und deine Hand kommt in den Ziehstapel zurück; die Sprachverbindung wird dadurch nicht getrennt. Die Rückkehr zur Kachelansicht blendet den Tisch nur aus und verlässt das Spiel nicht. Mit weniger als zwei Spielern endet die Runde ohne Gewinner.",
-        "deck": "Ist der Ziehstapel leer, werden die Ablagen bis auf die oberste Karte neu eingemischt. Reichen die Karten für eine Strafe nicht aus, werden nur die verfügbaren gezogen. Gibt es einen ganzen Umlauf lang weder einen möglichen Zug noch eine ziehbare Karte, endet die Runde unentschieden und ohne XP.",
-        "connection": "Eine kurze Wiederverbindung erhält deinen Platz nur innerhalb der bestehenden Kulanzzeit. Laufende Tische sind vorübergehend: Ein Serverneustart beendet sie.",
-        "expiry": "Eine Runde läuft außerdem nach zwei Stunden ohne Gewinner und XP ab. Auch Runden, die wegen ausgeschiedener Spieler oder fehlender Züge enden, vergeben keine XP."
-      }
-    },
-    "settings": {
-      "title": "Juno-Einstellungen",
-      "languageGroup": "Sprache",
-      "language": "Spielsprache",
-      "automatic": "Automatisch (Veyvox)",
-      "automaticDubbing": "Automatisch (Veyvox)",
-      "dubbing": "Sprachausgabe und Kartentext",
-      "brazilianPortuguese": "Portugiesisch (Brasilien)",
-      "audioGroup": "Ton",
-      "effects": "Soundeffekte",
-      "music": "Hintergrundmusik",
-      "autoplayBlocked": "Der Browser hat die Musik angehalten. Zum Aktivieren Wiedergabe drücken.",
-      "musicFailed": "Die Musik konnte nicht abgespielt werden. Du kannst es erneut versuchen.",
-      "playMusic": "Musik abspielen"
-    },
-    "memory": {
-      "title": "Nebliges Gedächtnis",
-      "hiddenCard": "Verdeckte Karte {{number}}",
-      "hiddenPile": "Verdeckte letzte Karte",
-      "instruction": "Blind spielen. Falsch: +2 und aussetzen.",
-      "affected": "{{name}} steht unter dem Gedächtnisfluch.",
-      "miss": "{{name}} lag beim blinden Versuch falsch und zog {{amount}}.",
-      "rules": "Eine seltene Alzheimer-Karte behält die aktuelle Farbe und verbirgt Hand und Farbe vor der nächsten Person. Spiele blind: die richtige Farbe oder eine erlaubte Farbwahlkarte beendet den Fluch. Bei einem Fehler bleibt die Karte auf der Hand, du ziehst zwei und setzt aus. Ziehen oder Passen umgeht den Fluch nicht; Zeitablauf zieht ebenfalls zwei. Eine blind gespielte Farbwahlkarte behält die Farbe. Rundenende oder Verlassen der betroffenen Person beendet den Effekt."
-    },
-    "addBot": "Computergegner hinzufügen",
-    "removeBot": "Computergegner {{name}} entfernen",
-    "botName": "Juno-Bot {{number}}",
-    "practice": "Training",
-    "practiceHint": "Runden mit Computergegnern sind Training: keine XP, Siege oder Ranglistenrunden.",
-    "nextTurn": "Nächster Spieler",
-    "turnTime": "Verbleibende Zugzeit",
-    "announcedBy": "{{name}} ruft JUNO!",
-    "report": "Melden",
-    "reportPlayer": "{{name}} wegen fehlendem JUNO melden",
-    "reportTime": "Noch {{seconds}} Sekunden zum Melden",
-    "reportConfirmed": "{{reporter}} hat {{target}} wegen fehlendem JUNO gemeldet: +{{amount}}.",
-    "legacyJunoRules": "Mit zwei Karten vor dem Ablegen die JUNO-Taste drücken, sonst zwei Strafkarten ziehen.",
-    "reportRules": "Mit zwei Karten vor dem Ablegen auf eine Karte JUNO drücken. Wer es vergisst, kann innerhalb von 10 Sekunden von einem anderen Mitspieler gemeldet werden und zieht dann zwei Karten. Ohne Meldung keine Strafe. Das Spiel läuft weiter; zusätzliche Karten, Verlassen oder Rundenende schließen das Zeitfenster. Computer melden nicht automatisch.",
-    "rankingTitle": "Space-Rangliste",
-    "spaceRanking": "Rangliste · {{space}}",
-    "roundResults": "Rundenergebnis",
-    "victory": "Sieg!",
-    "xpEarned": "+{{xp}} XP erhalten",
-    "totalXp": "Gesamte XP",
-    "rank": "Platz",
-    "noRank": "Noch nicht platziert",
-    "yourStats": "Dein Fortschritt",
-    "winsLabel": "Siege",
-    "roundsLabel": "Runden",
-    "wins_one": "{{count}} Sieg",
-    "wins_other": "{{count}} Siege",
-    "rounds_one": "{{count}} Runde",
-    "rounds_other": "{{count}} Runden",
-    "emptyRanking": "Noch keine abgeschlossene Runde. Spiele die erste Runde, um die Rangliste dieses Space zu beginnen.",
-    "creditPending": "Die XP dieser Runde werden gespeichert. Warte, bevor du eine neue Lobby öffnest.",
-    "abandoned": "Runde verlassen",
-    "unranked": "Keine XP in dieser Runde",
-    "rankingUnavailable": "Der Server dieses Space unterstützt die Juno-Rangliste noch nicht.",
-    "backToGame": "Zurück zum Tisch",
-    "previousPage": "Vorherige Seite",
-    "nextPage": "Nächste Seite",
-    "scoreHint": "Juno-XP gelten für diesen Space und alle seine Sprachkanäle.",
-    "scoreRules": "1. Platz: 120 XP · 2.: 80 XP · 3.: 40 XP · 4.: 20 XP · 5.: 10 XP · 6.: 5 XP Basis plus kleine Boni. Gleichstände teilen Platz und XP. Nur abgeschlossene Runden mit Sieger zählen; vorzeitiges Verlassen gibt keine XP.",
-    "chooseGame": "Wähle ein Spiel, um mit den Personen im Anruf zu spielen.",
-    "name": "Juno",
-    "games": "Spiele",
-    "open": "Juno öffnen",
-    "tagline": "Ein freundschaftliches Kräftemessen",
-    "invitation": "Die nächste Runde beginnt hier",
-    "description": "Kombiniere Farben, wende das Blatt und werde zuerst alle Karten los. Ein eigenes Kartenspiel für 2–6 Personen in diesem Sprachkanal.",
-    "create": "Tisch erstellen",
-    "lobbyTitle": "Nimm Platz",
-    "lobbyHint": "Alle im Anruf können mitspielen. Der Gastgeber startet, wenn der Tisch bereit ist.",
-    "join": "Platz nehmen",
-    "leave": "Spiel verlassen",
-    "leaveConfirm": "Dieses Spiel verlassen? Dein Platz und deine Karten werden freigegeben. Du bleibst im Anruf.",
-    "start": "Runde starten",
-    "rematch": "Neue Lobby öffnen",
-    "waitingHost": "Warte auf den Gastgeber…",
-    "seats": "{{occupied}} / {{max}} Plätze",
-    "emptySeat": "Platz frei",
-    "full": "Tisch voll",
-    "host": "Gastgeber",
-    "ready": "Bereit",
-    "you": "(du)",
-    "players": "Spieler",
-    "inProgress": "Runde läuft",
-    "mosaic": "Zurück zur Kachelansicht",
-    "reconnecting": "Verbindung zum Anruf wird wiederhergestellt. Dein Platz bleibt während der Wiederverbindungsfrist erhalten.",
-    "yourTurn": "Du bist dran",
-    "theirTurn": "{{name}} ist dran",
-    "yourHand": "Deine Karten",
-    "playHint": "Spiele eine hervorgehobene Karte oder ziehe eine",
-    "waitHint": "Plane deinen nächsten Zug",
-    "drawnHint": "Spiele die gerade gezogene Karte oder passe",
-    "draw": "Eine ziehen",
-    "pass": "Passen",
-    "drawPile": "Ziehstapel",
-    "discardPile": "Letzte Karte",
-    "playCard": "{{card}} spielen",
-    "card": "{{color}} {{face}}",
-    "chooseColor": "Wähle die nächste Farbe",
-    "sayJuno": "Vor dem Spielen Juno sagen",
-    "missedJuno": "Kein Juno gesagt: zwei Strafkarten.",
-    "lastPlay": "{{name}} hat {{card}} gespielt.",
-    "activeColor": "Farbe: {{color}}",
-    "clockwise": "Im Uhrzeigersinn",
-    "counterclockwise": "Gegen den Uhrzeigersinn",
-    "spectating": "Du schaust zu. Spiele in der nächsten Lobby mit.",
-    "winner": "{{name}} gewinnt!",
-    "finished": "Runde beendet",
-    "results": {
-      "playersLeft": "Nicht genug Spieler zum Fortsetzen. Diese Runde hat keinen Gewinner.",
-      "stalemate": "Keine Karte kann gezogen oder gespielt werden. Die Runde endet unentschieden.",
-      "expired": "Dieser Tisch hat das Limit von zwei Stunden erreicht. Öffne eine neue Lobby."
-    },
-    "cardCount_one": "{{count}} Karte",
-    "cardCount_other": "{{count}} Karten",
-    "colors": {
-      "coral": "Rot",
-      "amber": "Gelb",
-      "mint": "Grün",
-      "sky": "Blau"
-    },
-    "faces": {
-      "skip": "Aussetzen",
-      "reverse": "Richtungswechsel",
-      "draw2": "Zieh zwei",
-      "wild": "Farbwahl",
-      "draw4": "Farbwahl zieh vier",
-      "memory": "Alzheimer-Karte"
-    },
-    "rules": "Spielregeln",
-    "rulesText": "Jeder erhält 7 Karten. Lege die gleiche Farbe oder das gleiche Symbol wie die letzte Karte ab, oder spiele eine Farbwahlkarte. Wer zuerst keine Karten mehr hat, gewinnt.\nAussetzen überspringt den Nächsten; Richtungswechsel ändert die Richtung (zu zweit überspringt er den Gegner). +2 und +4 lassen den Nächsten sofort ziehen und aussetzen. Kein Stapeln. +4 ist nur ohne Karte der aktiven Farbe erlaubt; keine Herausforderungen.\nZiehe eine Karte: Nur diese darf noch gespielt werden, wenn sie passt; sonst passe. Eine unpassende gezogene Karte beendet den Zug automatisch.\n45 Sekunden pro Zug. Nach Ablauf wird eine Karte gezogen und gepasst; nach dem Ziehen wird nur gepasst. Wer geht, gibt seine Karten in den Stapel zurück. Bei weniger als zwei Spielern endet die Runde ohne Gewinner. Kurze Sprach-Wiederverbindungen behalten den Platz. Ein Serverneustart beendet Spiele.",
-    "comingSoon": "Bald verfügbar"
   },
   "soundboard": {
     "title": "Soundboard",
@@ -389,8 +141,7 @@
       "microphone": "Mikrofon",
       "camera": "Kamera",
       "screen": "Bildschirm",
-      "screenAudio": "Bildschirmaudio",
-      "unknown": "Unbekannt"
+      "screenAudio": "Bildschirmaudio"
     },
     "remoteParticipant": "Gegenstelle",
     "acceleration": {
@@ -413,16 +164,6 @@
     }
   },
   "screenPicker": {
-    "borderless": {
-      "deniedUser": "Die Freigabe ohne Windows-Aufnahmerahmen wurde nicht erlaubt. Die Übertragung ist blockiert.",
-      "deniedSystem": "Windows oder ein Administrator hat die rahmenlose Aufnahme blockiert. Erlaube den Zugriff, bevor du es erneut versuchst.",
-      "notDeclared": "Diese Installation kann keine rahmenlose Aufnahme anfordern. Aktualisiere oder repariere die Desktop-App.",
-      "unsupported": "Diese App oder Windows-Version kann keine rahmenlose SDR-Aufnahme garantieren. Aktualisiere sie vor einer Übertragung mit SDR erzwingen.",
-      "cancelled": "Die Anfrage zur rahmenlosen Aufnahme wurde abgebrochen. Es wurde keine Übertragung gestartet.",
-      "timeout": "Windows hat die Berechtigungsanfrage nicht rechtzeitig abgeschlossen. Es wurde keine Übertragung gestartet.",
-      "failed": "Die Berechtigung zur rahmenlosen Aufnahme konnte nicht bestätigt werden. Die Übertragung bleibt blockiert.",
-      "requestAgain": "Berechtigung erneut anfordern"
-    },
     "title": "Bildschirm teilen",
     "tabs": {
       "screens": "Bildschirme",
@@ -440,13 +181,10 @@
     "choose": "Auswählen",
     "chooseAgain": "Etwas anderes auswählen",
     "preview": "Vorschau",
-    "audioNeedsRepick": "Die Systemaudio-Einstellung gilt, sobald du erneut auswählst.",
     "cancelled": "Es wurde nichts ausgewählt.",
     "unsupported": "Dieser Browser kann deinen Bildschirm nicht teilen.",
     "unsupportedAndroid": "Bildschirmfreigabe unter Android erfordert Android 10 oder neuer sowie eine aktualisierte Veyvox-App über HTTPS.",
     "captureFailed": "Die Aufnahme konnte nicht gestartet werden.",
-    "startFailed": "Der Stream konnte nicht gestartet werden.",
-    "audioCaptureFailed": "Die Aufnahme mit Systemaudio konnte nicht gestartet werden. Schalte Systemaudio aus, wenn dein System es nicht unterstützt.",
     "start": "Stream starten",
     "subtitle": "Wähle, was du teilen willst, und leg los. Die Qualität passt sich von selbst an.",
     "stageIdle": "Noch nichts ausgewählt",
@@ -454,8 +192,7 @@
     "permissionHintMac": "macOS blockiert die Bildschirmaufnahme, solange Veyvox keine Berechtigung dafür hat. Erteile sie unter Systemeinstellungen → Datenschutz & Sicherheit → Bildschirmaufnahme und versuche es dann erneut.",
     "retrySources": "Erneut suchen",
     "kind": {
-      "monitor": "Bildschirm",
-      "window": "Fenster"
+      "monitor": "Bildschirm"
     }
   },
   "streamSettings": {
@@ -509,7 +246,6 @@
     "softwareH264Fallback": "Hardware-H264-Kodierung ist nicht verfügbar. OpenH264 wird als Software-Encoder verwendet; VP9 kann schneller sein."
   },
   "stream": {
-    "sharingYourScreen": "Du teilst deinen Bildschirm",
     "quality": "Stream-Qualität",
     "qualityValue": "{{height}}p {{fps}} fps",
     "volume": "Stream-Lautstärke",
@@ -534,18 +270,15 @@
     "publisherNetwork": "Das Netzwerk des Streamers ist instabil",
     "publisherCpu": "Der Computer des Streamers kann das Video nicht schnell genug codieren",
     "viewerNetwork": "Deine Verbindung ist instabil",
-    "reconnecting": "Verbindung verloren — Verbindung wird wiederhergestellt…",
-    "unknown": "Die Verbindung ist instabil; die betroffene Seite konnte nicht bestimmt werden"
+    "reconnecting": "Verbindung verloren — Verbindung wird wiederhergestellt…"
   },
   "voiceDiagnostics": {
     "selfNetwork": "Deine Verbindung ist instabil",
-    "participantNetwork": "{{name}} hat eine instabile Verbindung",
     "reconnecting": "Die Verbindung zum Sprachserver wurde unterbrochen — Verbindung wird wiederhergestellt…"
   },
   "channelDuration": "Kanal seit {{duration}} aktiv",
   "controls": {
     "hideNonVideo": "Teilnehmende ohne Video ausblenden",
-    "showNonVideo": "Teilnehmende ohne Video anzeigen",
     "spaceMutedSelfMuted": "Im Space stummgeschaltet (auch selbst stummgeschaltet)",
     "unmuteShortcut": "Stummschaltung aufheben (M)",
     "muteShortcut": "Stummschalten (M)",
@@ -584,11 +317,6 @@
   "camera": {
     "front": "Vorne",
     "rear": "Hinten",
-    "auto": "Auto",
-    "autoSystemDefault": "Auto (Systemstandard)",
-    "selected": "Ausgewählte Kamera",
-    "fallbackName": "Kamera {{index}}",
-    "select": "Kamera auswählen",
     "switch": "Kamera wechseln",
     "turnOn": "Kamera einschalten",
     "turnOff": "Kamera ausschalten"
@@ -597,14 +325,12 @@
     "peopleInVoice_one": "{{count}} Person im Sprachkanal",
     "peopleInVoice_other": "{{count}} Personen im Sprachkanal",
     "switchNotice": "Du verlässt <current>{{current}}</current> und trittst <target>{{target}}</target> bei",
-    "checkingCamera": "Kamera wird geprüft…",
     "tapToPreview": "Tippen für Kameravorschau",
     "cameraDenied": "Kamerazugriff verweigert.",
     "stopPreview": "Vorschau beenden",
     "enablePreview": "Kameravorschau aktivieren",
     "previewError": {
       "inUse": "Die Kamera wird von einer anderen Anwendung verwendet.",
-      "unavailable": "Die ausgewählte Kamera ist nicht verfügbar.",
       "notFound": "Keine Kamera gefunden.",
       "failed": "Die Kameravorschau konnte nicht gestartet werden."
     },
@@ -637,8 +363,6 @@
     "notFound": "Kein Mikrofon gefunden. Du bist als Zuhörer beigetreten."
   },
   "micRetry": {
-    "stillDenied": "Der Mikrofonzugriff ist weiterhin verweigert. Erlaube ihn für diese Seite in den Browser- oder Geräteeinstellungen.",
-    "notFound": "Kein Mikrofon gefunden.",
     "failed": "Auf das Mikrofon konnte nicht zugegriffen werden."
   },
   "history": {

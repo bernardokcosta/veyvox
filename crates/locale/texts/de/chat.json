@@ -1,13 +1,8 @@
 {
   "feedback": {
-    "openedInNewTab": "In einem neuen Tab geöffnet",
     "copiedGifLink": "GIF-Link kopiert",
     "copiedImageLink": "Bildlink kopiert",
-    "uploadExpired": "\"{{content}}\" konnte nicht gesendet werden: Der Upload ist abgelaufen.",
-    "attachmentOnly": "(nur Anhänge)",
-    "copiedImage": "Bild kopiert",
-    "copyImageFailed": "Das Bild konnte nicht kopiert werden",
-    "sendExpired": "\"{{content}}\" konnte nicht gesendet werden: Die Nachricht hat zu lange gewartet."
+    "copiedImage": "Bild kopiert"
   },
   "message": {
     "edit": {
@@ -31,7 +26,6 @@
       "unknownRole": "Unbekannte Rolle"
     },
     "reactions": {
-      "picker": "Reaktionsauswahl",
       "you": "Du",
       "others_one": "{{count}} weitere Person",
       "others_other": "{{count}} weitere",
@@ -81,8 +75,7 @@
   "composer": {
     "noPermission": "Du hast keine Berechtigung, in diesem Kanal Nachrichten zu senden",
     "placeholder": {
-      "channel": "Nachricht an #{{name}}",
-      "dm": "Nachricht an @{{name}}"
+      "channel": "Nachricht an #{{name}}"
     },
     "replyingTo": "Antwort an",
     "cancelReply": "Antwort abbrechen",
@@ -101,8 +94,6 @@
     "emojiPicker": "Emoji-Auswahl",
     "send": "Senden",
     "sendMessage": "Nachricht senden",
-    "uploadFailed": "{{file}} konnte nicht hochgeladen werden: {{reason}}",
-    "uploadFailedReason": "Upload fehlgeschlagen",
     "typing": {
       "named_one": "{{names}} schreibt",
       "named_other": "{{names}} schreiben",
@@ -130,7 +121,6 @@
     "editMessage": "Nachricht bearbeiten",
     "deleteMessage": "Nachricht löschen",
     "linkCopied": "Link kopiert",
-    "linkCopyFailed": "Link konnte nicht kopiert werden",
     "pinMessage": "Nachricht anheften",
     "unpinMessage": "Nachricht lösen"
   },
@@ -140,11 +130,7 @@
     },
     "video": {
       "cannotPlayDownload": "Hier nicht abspielbar – herunterladen",
-      "unsupportedFormat": "Nicht unterstütztes Videoformat",
-      "unsupportedBrowser": "Dein Browser unterstützt keine Videowiedergabe."
-    },
-    "audio": {
-      "unsupportedBrowser": "Dein Browser unterstützt keine Audiowiedergabe."
+      "unsupportedFormat": "Nicht unterstütztes Videoformat"
     }
   },
   "gif": {
@@ -183,7 +169,6 @@
   },
   "commands": {
     "title": "Befehle",
-    "failed": "Der Befehl konnte nicht gesendet werden",
     "extraText": "Dieser Befehl nimmt keinen freien Text, aber „{{text}}“ bleibt übrig. Erst die Optionen, dann der Text",
     "invalidOption": "Der Wert von {{option}} passt nicht zu diesem Befehl.",
     "optionsTitle": "Parameter",
@@ -229,7 +214,6 @@
     "dropImage": "Bild hierher ziehen oder auswählen",
     "pasteHint": "Du kannst auch ein Bild aus der Zwischenablage einfügen",
     "uploading": "Sticker wird hinzugefügt…",
-    "singleImage": "Wähle jeweils ein Bild aus.",
     "invalidSize": "Wähle ein nicht leeres Bild bis 5 MB.",
     "invalidType": "Nur PNG, JPEG, WebP und GIF werden unterstützt.",
     "invalidImage": "Dieses Bild kann nicht angezeigt werden. Wähle ein gültiges Bild.",
@@ -254,13 +238,11 @@
     "search": "Sticker suchen",
     "noResults": "Keine Sticker gefunden",
     "store": "Sticker-Store",
-    "myCollection": "Meine Sticker",
     "packs": "Stickerpakete",
     "explore": "Sticker entdecken",
     "myPacks": "Von mir erstellt",
     "install": "Hinzufügen",
     "installed": "Hinzugefügt",
-    "uninstall": "Entfernen",
     "createPack": "Paket erstellen",
     "editPack": "Paket bearbeiten",
     "packName": "Paketname",
@@ -275,10 +257,6 @@
     "stickersCount_one": "{{count}} Sticker.",
     "stickersCount_other": "{{count}} Sticker.",
     "noPacks": "Keine Stickerpakete gefunden",
-    "viewPack": "Paket ansehen",
-    "saveDraft": "Als Entwurf speichern",
-    "packCreated": "Paket erfolgreich erstellt",
-    "reviewSubmitted": "Zur Überprüfung durch Administratoren eingereicht",
     "reviews": "Überprüfungen",
     "noReviews": "Keine Sticker-Pakete zur Überprüfung ausstehend",
     "approve": "Freigeben",
@@ -293,10 +271,7 @@
     "creator": "Ersteller",
     "viewStickers": "Sticker ansehen",
     "pendingReviewHint": "Wird von der Administration geprüft und nach der Genehmigung unter „Sticker entdecken“ angezeigt.",
-    "invalidName": "Wähle einen sichtbaren Namen mit höchstens 100 Zeichen.",
     "favoritesTitle": "Favorisierte Sticker",
-    "favorite": "Sticker favorisieren",
-    "favorited": "Sticker zu Favoriten hinzugefügt.",
     "serverEmpty": "Dieser Space hat noch kein Sticker-Album.",
     "serverEmptyHint": "Ein Space-Manager kann eines in den Space-Einstellungen unter Space-Sticker anlegen."
   },
@@ -310,7 +285,6 @@
     "empty": "Noch keine angehefteten Nachrichten.",
     "jump": "Zur Nachricht springen",
     "unpin": "Lösen",
-    "deletedMessage": "Nachricht gelöscht",
     "attachmentOnly": "Anhang",
     "system": "{{actor}} hat <message>eine Nachricht</message> angeheftet",
     "titleUnseen": "Angeheftete Nachrichten, mit neuen"

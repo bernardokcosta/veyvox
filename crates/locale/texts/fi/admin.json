@@ -182,7 +182,6 @@
     "title": "Tallennus",
     "description": "Seuraa levynkäyttöä ja siivoa orpotiedostot poistetusta sisällöstä tai korvatuista avatareista ja bannereista.",
     "loading": "Ladataan tallennustilastoja…",
-    "loadFailed": "Tallennustilastojen lataus epäonnistui",
     "refresh": "Päivitä tilastot",
     "overview": {
       "label": "Tallennuskatsaus",
@@ -221,8 +220,7 @@
       "errors_one": "{{count}} virhe: {{first}}",
       "errors_other": "{{count}} virhettä: {{first}}",
       "cleanedToast_one": "Siivottu {{count}} tiedosto ({{size}})",
-      "cleanedToast_other": "Siivottu {{count}} tiedostoa ({{size}})",
-      "failed": "Siivous epäonnistui"
+      "cleanedToast_other": "Siivottu {{count}} tiedostoa ({{size}})"
     },
     "stale": {
       "label": "Vanhat lataukset",
@@ -231,8 +229,7 @@
       "sessionFiles_one": "{{count}} istuntotiedosto ({{size}})",
       "sessionFiles_other": "{{count}} istuntotiedostoa ({{size}})",
       "cleanedToast_one": "Siivottu {{count}} vanha latausistunto ({{size}})",
-      "cleanedToast_other": "Siivottu {{count}} vanhaa latausistuntoa ({{size}})",
-      "failed": "Vanhojen latausten siivous epäonnistui"
+      "cleanedToast_other": "Siivottu {{count}} vanhaa latausistuntoa ({{size}})"
     },
     "media": {
       "label": "Median tallennus",
@@ -243,8 +240,7 @@
       "files_one": "{{count}} tiedosto ({{size}})",
       "files_other": "{{count}} tiedostoa ({{size}})",
       "deletedToast_one": "Poistettu {{count}} tiedosto ({{size}})",
-      "deletedToast_other": "Poistettu {{count}} tiedostoa ({{size}})",
-      "failed": "Median siivous epäonnistui"
+      "deletedToast_other": "Poistettu {{count}} tiedostoa ({{size}})"
     },
     "diskCleanup": {
       "label": "Automaattinen siivous",
@@ -352,8 +348,6 @@
     },
     "description": "Mikä versio tällä instanssilla käy ja miten päivität sen.",
     "loading": "Ladataan päivitystilaa…",
-    "loadFailed": "Päivitystilan lataus epäonnistui.",
-    "copyFailed": "Kopiointi epäonnistui. Valitse komento ja kopioi manuaalisesti.",
     "running": {
       "label": "Käynnissä",
       "commit": "commit {{commit}} · ",

@@ -3,7 +3,6 @@
   "create": {
     "icon": {
       "upload": "Hochladen",
-      "previewAlt": "Vorschau des Symbols",
       "colorLabel": "Symbolfarbe",
       "cropTitle": "Space-Symbol zuschneiden",
       "uploadFailed": "Symbol konnte nicht hochgeladen werden"
@@ -41,7 +40,6 @@
       "categoryLabel": "Kategorie",
       "noCategory": "Keine Kategorie",
       "nameRequired": "Gib dem Kanal einen Namen",
-      "noSpaceSelected": "Kein Space ausgewählt",
       "submit": "Kanal erstellen",
       "submitting": "Wird erstellt…"
     },
@@ -87,7 +85,6 @@
       "namePlaceholder": "neue-kategorie",
       "hint": "Eine Kategorie fasst Kanäle in der Liste zusammen.",
       "nameRequired": "Gib der Kategorie einen Namen",
-      "noSpaceSelected": "Kein Space ausgewählt",
       "submit": "Kategorie erstellen",
       "submitting": "Wird erstellt…"
     },
@@ -128,13 +125,11 @@
     },
     "shareLink": "Oder teile einen Link",
     "generating": "Link wird erzeugt…",
-    "generateFailed": "Einladungslink konnte nicht erzeugt werden",
     "failure": {
       "inviteInvalid": "Der Einladungslink ist nicht mehr gültig",
       "notAFriend": "Kein Freund",
       "userNotFound": "Person nicht gefunden",
       "alreadyMember": "Bereits Mitglied",
-      "upstream": "Einladung konnte nicht geprüft werden, versuch es noch einmal",
       "cannotInviteSelf": "Du kannst dich nicht selbst einladen",
       "invalidBody": "Ungültige Anfrage",
       "invalidTarget": "Ungültiges Ziel",
@@ -173,7 +168,6 @@
     }
   },
   "settings": {
-    "title": "Space-Einstellungen",
     "nav": {
       "general": "Allgemein",
       "management": "Verwaltung",
@@ -185,11 +179,8 @@
     },
     "discardChanges": "Verwerfen",
     "overview": {
-      "identity": "Erscheinungsbild",
       "iconLabel": "Space-Symbol",
-      "iconAlt": "Space-Symbol",
       "colorLabel": "Symbolfarbe",
-      "bannerLabel": "Space-Banner",
       "bannerAlt": "Space-Banner",
       "uploadBanner": "Banner hochladen (16:9)",
       "removeBanner": "Banner entfernen",
@@ -203,22 +194,17 @@
         "prompt": "Besitz an <strong>{{name}}</strong> übertragen?",
         "button": "Besitz übertragen",
         "confirm": "Übertragen",
-        "transferring": "Wird übertragen…",
-        "success": "Besitz an {{name}} übertragen",
-        "failed": "Besitz konnte nicht übertragen werden"
+        "transferring": "Wird übertragen…"
       },
       "delete": {
         "description": "Löscht diesen Space und alle seine Daten endgültig. Das lässt sich nicht rückgängig machen.",
         "button": "Space löschen",
-        "confirmAgain": "Noch einmal klicken, um das Löschen zu bestätigen",
-        "failed": "Space konnte nicht gelöscht werden"
+        "confirmAgain": "Noch einmal klicken, um das Löschen zu bestätigen"
       }
     },
     "access": {
-      "title": "Zugang und Beschreibung",
       "visibility": {
         "label": "Sichtbarkeit",
-        "hint": "Lege fest, wie Personen mit einer Einladung diesem Space beitreten.",
         "options": {
           "private": {
             "label": "Privat",
@@ -242,8 +228,7 @@
       },
       "requests": {
         "title": "Offene Beitrittsanfragen",
-        "empty": "Keine offenen Beitrittsanfragen",
-        "actionFailed": "Aktion fehlgeschlagen"
+        "empty": "Keine offenen Beitrittsanfragen"
       }
     },
     "members": {
@@ -259,9 +244,6 @@
         "banDescription": "Die Person wird dauerhaft aus diesem Space gesperrt, bis die Sperre aufgehoben wird.",
         "kickDescription": "Die Person kann mit einem Einladungslink wieder beitreten."
       },
-      "updateRolesFailed": "Rollen konnten nicht aktualisiert werden",
-      "kickFailed": "Mitglied konnte nicht entfernt werden",
-      "banFailed": "Mitglied konnte nicht gesperrt werden",
       "rolesAboveYou": "Rollen auf oder über deiner höchsten Rolle sind gesperrt.",
       "rolesUnheld": "Rollen mit Berechtigungen, die du nicht hast, kannst du nicht vergeben.",
       "rolesManagedByBot": "Die eigene Rolle eines Bots bleibt beim Bot.",
@@ -299,9 +281,7 @@
     "listHeading": "Sperren ({{total}})",
     "bannedBy": "Gesperrt von {{moderator}} am {{date}}",
     "bannedByWithReason": "Gesperrt von {{moderator}} am {{date}}: {{reason}}",
-    "unban": "Sperre aufheben",
-    "loadFailed": "Sperren konnten nicht geladen werden",
-    "unbanFailed": "Sperre konnte nicht aufgehoben werden"
+    "unban": "Sperre aufheben"
   },
   "roles": {
     "title": "Rollen",
@@ -336,14 +316,8 @@
     },
     "saved": "Rolle gespeichert",
     "copy": "Rolle kopieren",
-    "copying": "Wird kopiert…",
     "delete": "Rolle löschen",
-    "deleting": "Wird gelöscht…",
     "confirmDelete": "Bestätigen?",
-    "createFailed": "Rolle konnte nicht erstellt werden",
-    "saveFailed": "Rolle konnte nicht gespeichert werden",
-    "deleteFailed": "Rolle konnte nicht gelöscht werden",
-    "copyFailed": "Rolle konnte nicht kopiert werden",
     "unheldLocked": "Du kannst nur Berechtigungen umschalten, die du selbst hast. Die anderen sind gesperrt.",
     "unheldPermission": "Du hast diese Berechtigung nicht",
     "copyUnheld": "Diese Rolle hat Berechtigungen, die du nicht hast. Du kannst sie deshalb nicht kopieren.",
@@ -419,10 +393,6 @@
     "addRole": "Rolle hinzufügen",
     "addMember": "Mitglied hinzufügen",
     "noMoreRoles": "Keine weiteren Rollen zum Hinzufügen",
-    "loadFailed": "Überschreibungen konnten nicht geladen werden",
-    "saveFailed": "Überschreibungen konnten nicht gespeichert werden",
-    "partialFailure_one": "{{count}} Überschreibung konnte nicht gespeichert werden",
-    "partialFailure_other": "{{count}} Überschreibungen konnten nicht gespeichert werden",
     "unheldLocked": "Du kannst nur Berechtigungen umschalten, die du selbst hast. Die anderen sind gesperrt.",
     "unheldPermission": "Du hast diese Berechtigung nicht",
     "removeUnheld": "Diese Überschreibung setzt Berechtigungen, die du nicht hast. Nur wer sie hat, kann sie entfernen.",
@@ -465,23 +435,19 @@
     "space": {
       "inviteCopied": "Einladungslink kopiert",
       "inviteCopiedRequest": "Einladungslink kopiert. Wer ihn öffnet, kann den Beitritt anfragen.",
-      "inviteFailed": "Einladung konnte nicht erstellt werden",
       "transferOwnership": "Besitz übertragen",
       "settings": "Space-Einstellungen",
       "leave": "Space verlassen",
       "leaveConfirm": {
-        "title": "Space verlassen",
         "titleNamed": "{{name}} verlassen",
         "description": "Willst du diesen Space wirklich verlassen? Zum erneuten Beitreten brauchst du eine Einladung."
       },
       "left": "Du hast den Space verlassen",
-      "leaveFailed": "Space konnte nicht verlassen werden",
       "voiceActive": "Personen im Sprachkanal",
       "voiceHeading_one": "Im Sprachkanal — {{count}}",
       "voiceHeading_other": "Im Sprachkanal — {{count}}",
       "voiceMore_one": "{{count}} weitere Person im Sprachkanal",
       "voiceMore_other": "{{count}} weitere Personen im Sprachkanal",
-      "voiceLoading": "Wird geladen…",
       "unreadMentions": "Ungelesene Erwähnungen: {{n}}"
     },
     "dmList": {
@@ -524,7 +490,6 @@
   },
   "channels": {
     "resizeHandle": "Breite der Kanalliste ändern",
-    "loading": "Kanäle werden geladen",
     "create": "Kanal erstellen",
     "add": "Kanal oder Kategorie erstellen",
     "settings": "Kanaleinstellungen",
@@ -542,9 +507,7 @@
       "description": "Willst du diese Kategorie wirklich löschen? Die Kanäle darin bleiben ohne Kategorie erhalten, es wird kein Kanal gelöscht."
     },
     "deleted": "Kanal gelöscht",
-    "deleteFailed": "Kanal konnte nicht gelöscht werden",
-    "categoryDeleted": "Kategorie gelöscht",
-    "categoryDeleteFailed": "Kategorie konnte nicht gelöscht werden"
+    "categoryDeleted": "Kategorie gelöscht"
   },
   "members": {
     "titleWithCount_one": "Mitglieder – {{count}}",
@@ -574,9 +537,6 @@
       "shownAs": "Spitzname in diesem Space: {{nickname}}"
     }
   },
-  "mobile": {
-    "muteUser": "Nutzer stummschalten"
-  },
   "main": {
     "selectChannel": "Wähle einen Kanal",
     "selectChannelHint": "Wähle einen Text- oder Sprachkanal, um loszulegen",
@@ -597,7 +557,6 @@
       "join": "Beitreten"
     },
     "dm": {
-      "fallbackName": "Direktnachricht",
       "composerPlaceholder": "Nachricht an {{target}}",
       "calling": "{{name}} wird angerufen…",
       "groupSettings": "Gruppeneinstellungen",
@@ -617,9 +576,7 @@
     "regularMember": "Du wirst ein normales Mitglied.",
     "transferring": "Wird übertragen…",
     "confirm": "Übertragen",
-    "loading": "Mitglieder werden geladen…",
-    "success": "Besitz an {{name}} übertragen",
-    "failed": "Besitz konnte nicht übertragen werden"
+    "success": "Besitz an {{name}} übertragen"
   },
   "notifications": {
     "open": "Benachrichtigungseinstellungen",
@@ -645,7 +602,6 @@
     "mutedIndefinitely": "Stummgeschaltet, bis du es aufhebst",
     "spaceMuted": "Dieser Space ist stummgeschaltet, damit auch seine Kanäle.",
     "mutedIndicator": "Stummgeschaltet",
-    "saveFailed": "Benachrichtigungseinstellungen konnten nicht gespeichert werden",
     "suppressEveryone": "@everyone und @here unterdrücken",
     "suppressRoles": "Rollenerwähnungen unterdrücken",
     "massHeading": "Gruppenerwähnungen",

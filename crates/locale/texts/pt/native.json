@@ -1,6 +1,5 @@
 {
   "server": {
-    "windowTitle": "Veyvox — Conectar",
     "welcomeTitle": "Boas-vindas ao Veyvox",
     "welcomeSubtitle": "Conecte-se à sua instância",
     "switchTitle": "Mudar instância",
@@ -10,11 +9,9 @@
     "cancel": "Cancelar",
     "connecting": "Conectando…",
     "errorEmpty": "Digite a URL de uma instância",
-    "errorTimeout": "A conexão expirou. Verifique a URL e tente de novo.",
     "errorUnreachable": "Não foi possível conectar. Verifique a URL e tente de novo.",
     "errorStatus": "Não foi possível conectar. O servidor respondeu com o status {{status}}.",
     "errorNotVeyvox": "Esse endereço não é uma instância do Veyvox.",
-    "errorOther": "Não foi possível conectar: {{message}}",
     "tooDifferentTitle": "Este servidor e este aplicativo têm versões muito diferentes",
     "tooDifferent": "Atualize o aplicativo ou peça a um administrador do servidor para atualizá-lo.",
     "insecure": "Este endereço usa HTTP: quem estiver no caminho pode ler tudo, inclusive sua senha. Use apenas em uma rede confiável.",
@@ -70,7 +67,6 @@
   },
   "menu": {
     "about": "Sobre {{name}}",
-    "sourceAttribution": "AGPL-3.0-only · Código-fonte: {{url}}",
     "hideApp": "Ocultar {{name}}",
     "hideOthers": "Ocultar outros",
     "showAll": "Mostrar todos",
@@ -100,8 +96,6 @@
     "notificationRestart": "Clique para reiniciar e instalar a versão {{version}}.",
     "notificationAvailable": "Veyvox {{version}} está disponível",
     "notificationDownload": "Clique para abrir a página de download.",
-    "unavailableBuild": "O atualizador não está disponível nesta versão do aplicativo.",
-    "restartFailed": "Não foi possível reiniciar o aplicativo para instalar a atualização.",
     "check": "Verificar atualizações…",
     "checkAfterFailure": "Verificar atualizações… (última tentativa falhou)",
     "checking": "Verificando atualizações…",
@@ -109,8 +103,7 @@
     "ready": "Atualização pronta",
     "available": "Atualização disponível",
     "restartToInstall": "Reiniciar para instalar",
-    "downloadVersion": "Baixar Veyvox {{version}}…",
-    "download": "Baixar atualização…"
+    "downloadVersion": "Baixar Veyvox {{version}}…"
   },
   "tray": {
     "show": "Mostrar Veyvox",
@@ -128,15 +121,7 @@
     "cut": "Recortar",
     "copy": "Copiar",
     "paste": "Colar",
-    "selectAll": "Selecionar tudo",
-    "addToDictionary": "Adicionar ao dicionário",
-    "noSuggestions": "Nenhuma sugestão de ortografia",
-    "copyLink": "Copiar link",
-    "copyImage": "Copiar imagem"
-  },
-  "profile": {
-    "closeOldApp": "O {{name}} ainda está aberto. Feche-o por completo, também na bandeja, e abra o Veyvox de novo. Sua conta e suas configurações passam para ele nesse momento.",
-    "removeOldApp": "O Veyvox assumiu sua conta e suas configurações. Você pode mover o app antigo para o Lixo: {{path}}"
+    "selectAll": "Selecionar tudo"
   },
   "emoji": {
     "search": "Procurar",

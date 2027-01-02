@@ -185,7 +185,6 @@
       "terms": "Termini e privacy"
     },
     "logOut": "Esci",
-    "backToMenu": "Torna al menu delle impostazioni",
     "more": "Altro"
   },
   "appearance": {
@@ -197,7 +196,6 @@
       "sectionTitle": "Personalizzazione del profilo",
       "avatar": {
         "label": "Avatar",
-        "alt": "Il tuo avatar",
         "change": "Cambia avatar",
         "uploadFailed": "Impossibile caricare l’avatar",
         "cropTitle": "Ritaglia avatar"
@@ -249,7 +247,6 @@
       "tooShort": "La nuova password deve contenere almeno {{min}} caratteri",
       "mismatch": "Le password non coincidono",
       "changed": "Password cambiata",
-      "changeFailed": "Impossibile cambiare la password",
       "submit": "Cambia password",
       "submitting": "Cambio in corso…"
     },
@@ -258,8 +255,7 @@
       "deleteButton": "Elimina account"
     },
     "save": {
-      "updated": "Profilo aggiornato",
-      "failed": "Impossibile aggiornare il profilo"
+      "updated": "Profilo aggiornato"
     },
     "deletion": {
       "title": "Elimina account",
@@ -287,13 +283,7 @@
         "deleting": "Eliminazione…"
       },
       "complete": {
-        "title": "Account eliminato",
-        "redirecting": "Reindirizzamento all’accesso…"
-      },
-      "errors": {
-        "usernameMismatch": "Il nome utente non corrisponde",
-        "spacesFailed": "Impossibile elaborare gli spazi",
-        "deleteFailed": "Impossibile eliminare l’account"
+        "title": "Account eliminato"
       }
     }
   },
@@ -436,7 +426,6 @@
       }
     },
     "updates": {
-      "appName": "Veyvox Desktop",
       "versionLabel": "Versione {{version}}",
       "checking": "Ricerca di aggiornamenti…",
       "checkingShort": "Verifica…",
@@ -590,8 +579,7 @@
       "change": "Cambia avatar",
       "remove": "Rimuovi avatar",
       "cropTitle": "Ritaglia avatar del bot",
-      "uploadFailed": "Impossibile caricare l’avatar",
-      "notImage": "Scegli un file immagine"
+      "uploadFailed": "Impossibile caricare l’avatar"
     },
     "spaces": {
       "title": "Aggiungi a uno spazio",

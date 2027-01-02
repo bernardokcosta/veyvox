@@ -55,7 +55,7 @@ use crate::{
     transfers::use_kept_transfers,
     troubles::use_troubles,
     updates::{UpdateNotice, use_updates_provider},
-    upgrade::{UpgradePrompt, upgrade},
+    upgrade::{Opening, Phase, UpgradePrompt, upgrade, use_opening},
     viewers::use_viewers_provider,
     watched::use_watched,
     windows::{WindowLayer, Windows},
@@ -163,6 +163,7 @@ pub fn App() -> Element {
     let calls_host = Rc::clone(&host);
     // Somebody wants another server before it is known which one they have.
     let mut wants_choice = use_signal(|| false);
+    let opening = use_opening();
     use_future(move || {
         let host = Rc::clone(&calls_host);
         async move {
@@ -277,6 +278,10 @@ pub fn App() -> Element {
             "data-viewport": layout.viewport(),
             "data-touch": layout.is_touched().then_some(""),
             style: "--interface-scale:1;--titlebar-inset:{top.height()}px;--keyboard:{covered}px;position:fixed;inset:0;padding-top:var(--titlebar-inset);overflow:hidden",
+            // Nothing is begun that the new version would end.
+            if opening() == Some(Phase::Busy) {
+                Opening {}
+            } else {
             match stage.read().clone() {
                 // It draws the layers itself: what is in them knows the account.
                 Stage::Inside(api, token) => rsx! {
@@ -296,8 +301,14 @@ pub fn App() -> Element {
                     LayerStack {}
                 },
             }
+            }
+            if opening() == Some(Phase::Looking) {
+                Opening {}
+            }
             Bar {}
-            UpgradePrompt {}
+            if opening().is_none() {
+                UpgradePrompt {}
+            }
             Bubbles {}
             TooltipLayer {}
             TitleLayer {}

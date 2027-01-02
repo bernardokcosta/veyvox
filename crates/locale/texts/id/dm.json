@@ -4,8 +4,7 @@
     "directMessage": "Pesan Langsung",
     "theGroup": "grup",
     "unknownHandle": "tidak diketahui",
-    "groupFallback": "DM Grup",
-    "emptyGroup": "Grup Kosong"
+    "groupFallback": "DM Grup"
   },
   "preview": {
     "image": "Gambar",
@@ -49,24 +48,16 @@
   "kick": {
     "title": "Hapus dari Grup",
     "description": "Hapus {{name}} dari grup ini? Mereka takkan melihat pesan baru.",
-    "success": "{{name}} dihapus dari grup",
-    "failed": "Gagal menghapus anggota"
+    "success": "{{name}} dihapus dari grup"
   },
   "transfer": {
     "title": "Transfer Kepemilikan",
     "description": "Transfer kepemilikan ke {{name}}? Anda kehilangan hak pemilik.",
     "confirm": "Alihkan",
-    "success": "Kepemilikan ditransfer ke {{name}}",
-    "failed": "Gagal mentransfer kepemilikan"
-  },
-  "removeFriend": {
-    "failed": "Gagal menghapus teman"
+    "success": "Kepemilikan ditransfer ke {{name}}"
   },
   "leave": {
     "title": "Keluar Grup",
-    "description": "Keluar “{{name}}”? Anda berhenti menerima pesan percakapan ini.",
-    "inProgress": "Keluar…",
-    "failed": "Gagal keluar grup",
     "explanation": "Anda berhenti menerima pesan percakapan ini. Anggota lain melihat pesan sistem."
   },
   "search": {
@@ -76,8 +67,7 @@
     "conversations": "Percakapan",
     "users": "Pengguna",
     "searching": "Mencari…",
-    "noResults": "Tidak ada hasil",
-    "createFailed": "Gagal membuat DM"
+    "noResults": "Tidak ada hasil"
   },
   "list": {
     "resizeHandle": "Ubah ukuran pesan langsung",
@@ -112,14 +102,11 @@
     "addCount_other": "Tambah {{count}} Teman",
     "adding": "Menambah…",
     "noOtherMember": "Tidak dapat menentukan anggota lain percakapan ini.",
-    "failed": "Gagal menambah anggota",
     "yourBots": "Bot Anda"
   },
   "groupSettings": {
-    "title": "Pengaturan Grup",
     "general": "Umum",
     "overview": "Ringkasan",
-    "backToMenu": "Kembali ke menu pengaturan DM grup",
     "changeIcon": "Ubah ikon grup",
     "icon": "Ikon grup",
     "clickToUpload": "Klik untuk mengunggah",
@@ -135,9 +122,7 @@
   },
   "groupInfo": {
     "title": "Info Grup",
-    "plainTitle": "Info",
     "notFound": "Percakapan tidak ditemukan.",
-    "notGroup": "Percakapan ini tidak punya info grup.",
     "cancelEdit": "Batalkan edit",
     "memberCount_one": "{{count}} anggota",
     "memberCount_other": "{{count}} anggota"

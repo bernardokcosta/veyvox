@@ -3,7 +3,6 @@
   "create": {
     "icon": {
       "upload": "Lataa",
-      "previewAlt": "Kuvakkeen esikatselu",
       "colorLabel": "Kuvakkeen väri",
       "cropTitle": "Rajaa tilan kuvake",
       "uploadFailed": "Kuvakkeen lataus epäonnistui"
@@ -41,7 +40,6 @@
       "categoryLabel": "Luokka",
       "noCategory": "Ei luokkaa",
       "nameRequired": "Kanavan nimi vaaditaan",
-      "noSpaceSelected": "Tilaa ei valittu",
       "submit": "Luo kanava",
       "submitting": "Luodaan…"
     },
@@ -87,7 +85,6 @@
       "namePlaceholder": "uusi-luokka",
       "hint": "Luokka kokoaa kanavia yhteen luettelossa.",
       "nameRequired": "Luokan nimi vaaditaan",
-      "noSpaceSelected": "Tilaa ei valittu",
       "submit": "Luo luokka",
       "submitting": "Luodaan…"
     },
@@ -128,13 +125,11 @@
     },
     "shareLink": "Tai jaa linkki",
     "generating": "Luodaan…",
-    "generateFailed": "Kutsulinkin luonti epäonnistui",
     "failure": {
       "inviteInvalid": "Kutsulinkki ei ole enää voimassa",
       "notAFriend": "Ei kaveri",
       "userNotFound": "Käyttäjää ei löytynyt",
       "alreadyMember": "Jo jäsen",
-      "upstream": "Kutsua ei voitu vahvistaa, yritä uudelleen",
       "cannotInviteSelf": "Et voi kutsua itseäsi",
       "invalidBody": "Virheellinen pyyntö",
       "invalidTarget": "Virheellinen kohde",
@@ -173,7 +168,6 @@
     }
   },
   "settings": {
-    "title": "Tilan asetukset",
     "nav": {
       "general": "Yleiset",
       "management": "Hallinta",
@@ -185,11 +179,8 @@
     },
     "discardChanges": "Hylkää",
     "overview": {
-      "identity": "Tilan identiteetti",
       "iconLabel": "Tilan kuvake",
-      "iconAlt": "Tilan kuvake",
       "colorLabel": "Kuvakkeen väri",
-      "bannerLabel": "Tilan banneri",
       "bannerAlt": "Tilan banneri",
       "uploadBanner": "Lataa banneri (16:9)",
       "removeBanner": "Poista banneri",
@@ -203,22 +194,17 @@
         "prompt": "Siirretäänkö omistajuus käyttäjälle <strong>{{name}}</strong>?",
         "button": "Siirrä omistajuus",
         "confirm": "Siirrä",
-        "transferring": "Siirretään…",
-        "success": "Omistajuus siirretty käyttäjälle {{name}}",
-        "failed": "Omistajuuden siirto epäonnistui"
+        "transferring": "Siirretään…"
       },
       "delete": {
         "description": "Poista pysyvästi tämä tila ja kaikki sen tiedot. Tätä ei voi perua.",
         "button": "Poista tila",
-        "confirmAgain": "Vahvista poisto napsauttamalla uudelleen",
-        "failed": "Tilan poisto epäonnistui"
+        "confirmAgain": "Vahvista poisto napsauttamalla uudelleen"
       }
     },
     "access": {
-      "title": "Pääsy ja kuvaus",
       "visibility": {
         "label": "Näkyvyys",
-        "hint": "Hallitse miten kutsun saaneet ihmiset tulevat tähän tilaan.",
         "options": {
           "private": {
             "label": "Yksityinen",
@@ -242,8 +228,7 @@
       },
       "requests": {
         "title": "Vireillä olevat liittymispyynnöt",
-        "empty": "Ei vireillä olevia liittymispyyntöjä",
-        "actionFailed": "Toiminto epäonnistui"
+        "empty": "Ei vireillä olevia liittymispyyntöjä"
       }
     },
     "members": {
@@ -259,9 +244,6 @@
         "banDescription": "Tämä henkilö estetään pysyvästi tästä tilasta kunnes esto kumotaan.",
         "kickDescription": "Tämä henkilö voi liittyä uudelleen kutsulinkillä."
       },
-      "updateRolesFailed": "Roolien päivitys epäonnistui",
-      "kickFailed": "Jäsenen potkiminen epäonnistui",
-      "banFailed": "Jäsenen esto epäonnistui",
       "rolesAboveYou": "Roolit korkeimmallasi tai ylempänä ovat lukittuja.",
       "rolesUnheld": "Rooleja lupineen, joita sinulla ei ole, ei voi antaa.",
       "rolesManagedByBot": "Botin oma rooli pysyy botilla.",
@@ -299,9 +281,7 @@
     "listHeading": "Estot ({{total}})",
     "bannedBy": "Estänyt {{moderator}} {{date}}",
     "bannedByWithReason": "Estänyt {{moderator}} {{date}}: {{reason}}",
-    "unban": "Kumoa esto",
-    "loadFailed": "Estojen lataus epäonnistui",
-    "unbanFailed": "Eston kumoaminen epäonnistui"
+    "unban": "Kumoa esto"
   },
   "roles": {
     "title": "Roolit",
@@ -336,14 +316,8 @@
     },
     "saved": "Rooli tallennettu",
     "copy": "Kopioi rooli",
-    "copying": "Kopioidaan…",
     "delete": "Poista rooli",
-    "deleting": "Poistetaan…",
     "confirmDelete": "Vahvista?",
-    "createFailed": "Roolin luonti epäonnistui",
-    "saveFailed": "Roolin tallennus epäonnistui",
-    "deleteFailed": "Roolin poisto epäonnistui",
-    "copyFailed": "Roolin kopiointi epäonnistui",
     "unheldLocked": "Voit vaihtaa vain lupia, jotka sinulla itselläsi on. Muut ovat lukittuja.",
     "unheldPermission": "Sinulla ei ole tätä lupaa",
     "copyUnheld": "Tällä roolilla on lupia, joita sinulla ei ole, joten et voi kopioida sitä.",
@@ -419,10 +393,6 @@
     "addRole": "Lisää rooli",
     "addMember": "Lisää jäsen",
     "noMoreRoles": "Ei enää lisättäviä rooleja",
-    "loadFailed": "Ohitusten lataus epäonnistui",
-    "saveFailed": "Ohitusten tallennus epäonnistui",
-    "partialFailure_one": "{{count}} ohitus ei tallentunut",
-    "partialFailure_other": "{{count}} ohitusta ei tallentunut",
     "unheldLocked": "Voit vaihtaa vain lupia, jotka sinulla itselläsi on. Muut ovat lukittuja.",
     "unheldPermission": "Sinulla ei ole tätä lupaa",
     "removeUnheld": "Tämä ohitus asettaa lupia, joita sinulla ei ole. Vain se jolla ne on, voi poistaa sen.",
@@ -465,23 +435,19 @@
     "space": {
       "inviteCopied": "Kutsulinkki kopioitu leikepöydälle",
       "inviteCopiedRequest": "Kutsulinkki kopioitu. Avaajat voivat pyytää liittymistä.",
-      "inviteFailed": "Kutsun luonti epäonnistui",
       "transferOwnership": "Siirrä omistajuus",
       "settings": "Tilan asetukset",
       "leave": "Poistu tilasta",
       "leaveConfirm": {
-        "title": "Poistu tilasta",
         "titleNamed": "Poistu kohteesta {{name}}",
         "description": "Haluatko varmasti poistua tästä tilasta? Liittyäksesi uudelleen tarvitset kutsun."
       },
       "left": "Poistuttu tilasta",
-      "leaveFailed": "Tilasta poistuminen epäonnistui",
       "voiceActive": "Ihmisiä on puhekanavalla",
       "voiceHeading_one": "Puhekanavalla — {{count}}",
       "voiceHeading_other": "Puhekanavalla — {{count}}",
       "voiceMore_one": "Vielä {{count}} henkilö puhekanavalla",
       "voiceMore_other": "Vielä {{count}} henkilöä puhekanavalla",
-      "voiceLoading": "Ladataan…",
       "unreadMentions": "Lukemattomia mainintoja: {{n}}"
     },
     "dmList": {
@@ -524,7 +490,6 @@
   },
   "channels": {
     "resizeHandle": "Muuta kanavaluettelon kokoa",
-    "loading": "Ladataan kanavia",
     "create": "Luo kanava",
     "add": "Luo kanava tai luokka",
     "settings": "Kanava-asetukset",
@@ -542,9 +507,7 @@
       "description": "Haluatko varmasti poistaa tämän luokan? Siinä olevat kanavat siirretään luokittelemattomiin — kanavia ei poisteta."
     },
     "deleted": "Kanava poistettu",
-    "deleteFailed": "Kanavan poisto epäonnistui",
-    "categoryDeleted": "Luokka poistettu",
-    "categoryDeleteFailed": "Luokan poisto epäonnistui"
+    "categoryDeleted": "Luokka poistettu"
   },
   "members": {
     "titleWithCount_one": "Jäsenet — {{count}}",
@@ -574,9 +537,6 @@
       "shownAs": "Lempinimi tässä tilassa: {{nickname}}"
     }
   },
-  "mobile": {
-    "muteUser": "Mykistä käyttäjä"
-  },
   "main": {
     "selectChannel": "Valitse kanava",
     "selectChannelHint": "Valitse teksti- tai äänikanava aloittaaksesi",
@@ -597,7 +557,6 @@
       "join": "Liity ääneen"
     },
     "dm": {
-      "fallbackName": "Suora viesti",
       "composerPlaceholder": "Viesti kohteelle {{target}}",
       "calling": "Soitetaan {{name}}…",
       "groupSettings": "Ryhmäasetukset",
@@ -617,9 +576,7 @@
     "regularMember": "Sinusta tulee tavallinen jäsen.",
     "transferring": "Siirretään…",
     "confirm": "Siirrä",
-    "loading": "Ladataan jäseniä…",
-    "success": "Omistajuus siirretty käyttäjälle {{name}}",
-    "failed": "Omistajuuden siirto epäonnistui"
+    "success": "Omistajuus siirretty käyttäjälle {{name}}"
   },
   "notifications": {
     "open": "Ilmoitusasetukset",
@@ -645,7 +602,6 @@
     "mutedIndefinitely": "Mykistetty kunnes poistat",
     "spaceMuted": "Tämä tila on mykistetty, joten sen kanavatkin.",
     "mutedIndicator": "Mykistetty",
-    "saveFailed": "Ilmoitusasetusten tallennus epäonnistui",
     "suppressEveryone": "Vaimenna @everyone ja @here",
     "suppressRoles": "Vaimenna roolimaininnat",
     "massHeading": "Ryhmämaininnat",

@@ -42,6 +42,10 @@ screens (crates/ui) ─ Session (crates/call) ─ Engine ─┬─ veyvox-call: 
   news over its output. Films and songs are played by a second one.
 - **Pictures stay on the graphics card where they can**: from the capture to the encoder, and from the
   decoder to the window.
+- **A picture is made exactly as large as it is drawn**, in any window on any screen, and never larger than
+  it is. How large that is comes from the original picture and the room for it, never from what was drawn
+  last: whole pixels are rounded, and asking by the result would ask for another size forever. The window
+  keeps the last picture until the first one of another size is there.
 
 ---
 

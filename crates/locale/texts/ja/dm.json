@@ -4,8 +4,7 @@
     "directMessage": "ダイレクトメッセージ",
     "theGroup": "グループ",
     "unknownHandle": "不明",
-    "groupFallback": "グループDM",
-    "emptyGroup": "空のグループ"
+    "groupFallback": "グループDM"
   },
   "preview": {
     "image": "画像",
@@ -48,24 +47,16 @@
   "kick": {
     "title": "グループから削除",
     "description": "このグループから {{name}} を削除? 新規メッセージは見えなくなります。",
-    "success": "{{name}} をグループから削除",
-    "failed": "メンバー削除不可"
+    "success": "{{name}} をグループから削除"
   },
   "transfer": {
     "title": "所有権移譲",
     "description": "所有権を {{name}} に移譲? 所有者権限を失います。",
     "confirm": "移譲",
-    "success": "所有権を {{name}} に移譲",
-    "failed": "所有権移譲失敗"
-  },
-  "removeFriend": {
-    "failed": "フレンド削除不可"
+    "success": "所有権を {{name}} に移譲"
   },
   "leave": {
     "title": "グループ退出",
-    "description": "“{{name}}” を退出? この会話のメッセージを受信しなくなります。",
-    "inProgress": "退出中…",
-    "failed": "グループ退出不可",
     "explanation": "この会話のメッセージを受信しなくなります。他メンバーはシステムメッセージを見ます。"
   },
   "search": {
@@ -75,8 +66,7 @@
     "conversations": "会話",
     "users": "ユーザー",
     "searching": "検索中…",
-    "noResults": "結果なし",
-    "createFailed": "DM作成不可"
+    "noResults": "結果なし"
   },
   "list": {
     "resizeHandle": "DMのサイズ変更",
@@ -107,14 +97,11 @@
     "addCount_other": "{{count}} 人追加",
     "adding": "追加中…",
     "noOtherMember": "この会話の相手を特定できませんでした。",
-    "failed": "メンバー追加不可",
     "yourBots": "あなたのボット"
   },
   "groupSettings": {
-    "title": "グループ設定",
     "general": "一般",
     "overview": "概要",
-    "backToMenu": "グループDM設定メニューに戻る",
     "changeIcon": "グループアイコン変更",
     "icon": "グループアイコン",
     "clickToUpload": "クリックでアップロード",
@@ -130,9 +117,7 @@
   },
   "groupInfo": {
     "title": "グループ情報",
-    "plainTitle": "情報",
     "notFound": "会話が見つかりません。",
-    "notGroup": "この会話にグループ情報なし。",
     "cancelEdit": "編集取消",
     "memberCount_other": "メンバー {{count}} 人"
   }

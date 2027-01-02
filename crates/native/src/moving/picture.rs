@@ -83,8 +83,8 @@ struct Moving<S: Subject> {
     easel: Rc<RefCell<Easel<S>>>,
     subject: S,
     pose: Rc<Cell<Pose>>,
-    /// The picture that was drawn last, and what the painter has it as.
-    drawn: Option<(u64, ResourceId)>,
+    /// The picture that was drawn last, how large it is, and what the painter has it as.
+    drawn: Option<(u64, Size, ResourceId)>,
 }
 
 impl<S: Subject> Moving<S> {
@@ -96,25 +96,29 @@ impl<S: Subject> Moving<S> {
             self.forget(context);
             return None;
         };
-        if let Some((number, id)) = self.drawn
+        if let Some((number, size, id)) = self.drawn
             && number == newest.number
         {
-            return Some((newest.size, id));
+            return Some((size, id));
         }
-        let paint = easel.paint(self.subject, newest.size)?;
+        let paint = easel.paint(self.subject, newest.size);
         drop(easel);
+        let Some(paint) = paint else {
+            // Until the next one is there, the last one is better than nothing.
+            return self.drawn.map(|(_, size, id)| (size, id));
+        };
         let id = context.try_register_custom_resource(match paint {
             Paint::Card(texture) => Box::new(texture),
             Paint::Memory(pixels) => Box::new(pixels),
         });
         self.forget(context);
         let id = id.ok()?;
-        self.drawn = Some((newest.number, id));
+        self.drawn = Some((newest.number, newest.size, id));
         Some((newest.size, id))
     }
 
     fn forget(&mut self, context: &mut dyn RenderContext) {
-        if let Some((_, id)) = self.drawn.take() {
+        if let Some((.., id)) = self.drawn.take() {
             context.unregister_resource(id);
         }
     }
@@ -215,6 +219,18 @@ mod tests {
         }
     }
 
+    fn moving(gallery: Gallery<FilmId>) -> Moving<FilmId> {
+        Moving {
+            easel: Rc::new(RefCell::new(Easel::new(gallery, Rc::new(|| {})))),
+            subject: FilmId(1),
+            pose: Rc::new(Cell::new(Pose {
+                fit: Fit::Whole,
+                is_mirrored: false,
+            })),
+            drawn: None,
+        }
+    }
+
     #[test]
     fn a_picture_that_waits_is_drawn_again_in_a_new_window() {
         let gallery = Gallery::default();
@@ -230,15 +246,7 @@ mod tests {
                 is_on_card: false,
             }),
         );
-        let mut moving = Moving {
-            easel: Rc::new(RefCell::new(Easel::new(gallery, Rc::new(|| {})))),
-            subject: FilmId(1),
-            pose: Rc::new(Cell::new(Pose {
-                fit: Fit::Whole,
-                is_mirrored: false,
-            })),
-            drawn: None,
-        };
+        let mut moving = moving(gallery);
         let mut before = Painter::default();
         let (_, first) = moving.picture(&mut before).unwrap();
         assert_eq!(before.0, [first]);
@@ -249,6 +257,41 @@ mod tests {
 
         assert_eq!(size, WIDE);
         assert_eq!(after.0, [second]);
+    }
+
+    /// As when a window changes its size: the call makes other pictures, and the window hears of
+    /// them a little too early or too late.
+    #[test]
+    fn the_last_picture_stays_until_the_next_one_is_there() {
+        let gallery = Gallery::default();
+        let told = |name: &str, size: Size| veyvox_call::engine::Place {
+            name: name.to_owned(),
+            width: size.width,
+            height: size.height,
+            is_on_card: false,
+        };
+        let picture: Arc<dyn veyvox_video::Picture> = Arc::new(MemoryPicture::new(WIDE));
+        let mut show = Show::new(Way::Memory);
+        let first = show.show(&picture, 200).unwrap().unwrap();
+        gallery.place(FilmId(1), Some(&told(&first.name, first.size)));
+        let mut moving = moving(gallery.clone());
+        let mut painter = Painter::default();
+        let before = moving.picture(&mut painter).unwrap();
+
+        gallery.place(FilmId(1), Some(&told("nothing", SQUARE)));
+        for _ in 0..3 {
+            assert_eq!(moving.picture(&mut painter), Some(before));
+        }
+
+        let second = show.show(&picture, 100).unwrap().unwrap();
+        gallery.place(FilmId(1), Some(&told(&second.name, second.size)));
+        let (size, after) = moving.picture(&mut painter).unwrap();
+        assert_eq!(size, Size::new(100, 50));
+        assert_eq!(painter.0, [after]);
+
+        gallery.place(FilmId(1), None);
+        assert_eq!(moving.picture(&mut painter), None);
+        assert_eq!(painter.0, []);
     }
 
     const WIDE: Size = Size::new(200, 100);

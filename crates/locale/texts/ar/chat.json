@@ -1,13 +1,8 @@
 {
   "feedback": {
-    "openedInNewTab": "فُتح في تبويب جديد",
     "copiedGifLink": "نُسخ رابط GIF",
     "copiedImageLink": "نُسخ رابط الصورة",
-    "uploadExpired": "تعذّر إرسال \"{{content}}\" — انتهت صلاحية الرفع.",
-    "attachmentOnly": "(مرفق فقط)",
-    "copiedImage": "تم نسخ الصورة",
-    "copyImageFailed": "تعذّر نسخ الصورة",
-    "sendExpired": "تعذّر إرسال \"{{content}}\": طال انتظارها أكثر من اللازم."
+    "copiedImage": "تم نسخ الصورة"
   },
   "message": {
     "edit": {
@@ -31,7 +26,6 @@
       "unknownRole": "دور غير معروف"
     },
     "reactions": {
-      "picker": "منتقي التفاعلات",
       "you": "أنت",
       "others_zero": "لا آخرون ({{count}})",
       "others_one": "آخر {{count}}",
@@ -85,8 +79,7 @@
   "composer": {
     "noPermission": "ليس لديك إذن لإرسال رسائل في هذه القناة",
     "placeholder": {
-      "channel": "رسالة #{{name}}",
-      "dm": "رسالة @{{name}}"
+      "channel": "رسالة #{{name}}"
     },
     "replyingTo": "ردًا على",
     "cancelReply": "إلغاء الرد",
@@ -109,8 +102,6 @@
     "emojiPicker": "منتقي الإيموجي",
     "send": "إرسال",
     "sendMessage": "إرسال رسالة",
-    "uploadFailed": "تعذّر رفع {{file}}: {{reason}}",
-    "uploadFailedReason": "فشل الرفع",
     "typing": {
       "named_zero": "لا أحد يكتب ({{names}})",
       "named_one": "{{names}} يكتب",
@@ -142,7 +133,6 @@
     "editMessage": "تعديل الرسالة",
     "deleteMessage": "حذف الرسالة",
     "linkCopied": "نُسخ الرابط",
-    "linkCopyFailed": "تعذّر نسخ الرابط",
     "pinMessage": "تثبيت الرسالة",
     "unpinMessage": "إلغاء تثبيت الرسالة"
   },
@@ -152,11 +142,7 @@
     },
     "video": {
       "cannotPlayDownload": "لا يعمل هنا — نزّل",
-      "unsupportedFormat": "صيغة فيديو غير مدعومة",
-      "unsupportedBrowser": "متصفحك لا يدعم تشغيل الفيديو."
-    },
-    "audio": {
-      "unsupportedBrowser": "متصفحك لا يدعم تشغيل الصوت."
+      "unsupportedFormat": "صيغة فيديو غير مدعومة"
     }
   },
   "gif": {
@@ -199,7 +185,6 @@
   },
   "commands": {
     "title": "الأوامر",
-    "failed": "تعذّر إرسال الأمر",
     "extraText": "لا يأخذ هذا الأمر نصًا حرًا، لكن \"{{text}}\" زائد. ضع الخيارات أولًا والنص آخرًا",
     "invalidOption": "قيمة {{option}} لا تناسب هذا الأمر.",
     "optionsTitle": "المعاملات",
@@ -245,7 +230,6 @@
     "dropImage": "انقر أو اسحب صورة هنا",
     "pasteHint": "يمكنك أيضًا لصق صورة من الحافظة",
     "uploading": "جارٍ إضافة الملصق…",
-    "singleImage": "اختر صورة واحدة في المرة.",
     "invalidSize": "اختر صورة غير فارغة حتى 5 م.ب.",
     "invalidType": "تُدعم صور PNG وJPEG وWebP وGIF فقط.",
     "invalidImage": "تعذّر معاينة الصورة. اختر صورة صالحة.",
@@ -286,13 +270,11 @@
     "search": "ابحث في الملصقات",
     "noResults": "لا ملصقات",
     "store": "متجر الملصقات",
-    "myCollection": "ملصقاتي",
     "packs": "حزم الملصقات",
     "explore": "استكشاف",
     "myPacks": "أنشأتها أنا",
     "install": "إضافة",
     "installed": "مضاف",
-    "uninstall": "إزالة",
     "createPack": "إنشاء حزمة",
     "editPack": "تعديل الحزمة",
     "packName": "اسم الحزمة",
@@ -311,10 +293,6 @@
     "stickersCount_many": "{{count}} ملصقًا",
     "stickersCount_other": "ملصق {{count}}.",
     "noPacks": "لا حزم ملصقات",
-    "viewPack": "عرض الحزمة",
-    "saveDraft": "حفظ كمسودة",
-    "packCreated": "أُنشئت الحزمة",
-    "reviewSubmitted": "أُرسلت لمراجعة المسؤول",
     "reviews": "مراجعة",
     "noReviews": "لا حزم ملصقات تنتظر المراجعة",
     "approve": "موافقة",
@@ -329,10 +307,7 @@
     "creator": "المنشئ",
     "viewStickers": "عرض الملصقات",
     "pendingReviewHint": "قيد مراجعة المسؤول؛ ستظهر في الاستكشاف بعد الموافقة",
-    "invalidName": "اختر اسمًا مرئيًا حتى 100 حرف.",
     "favoritesTitle": "ملصقات مفضلة",
-    "favorite": "ملصق مفضل",
-    "favorited": "أُضيف الملصق إلى المفضلة.",
     "serverEmpty": "لا يوجد ألبوم ملصقات لهذه المساحة بعد.",
     "serverEmptyHint": "يمكن لمدير المساحة إضافة واحد من إعدادات المساحة ← ملصقات المساحة."
   },
@@ -346,7 +321,6 @@
     "empty": "لا رسائل مثبتة بعد.",
     "jump": "الانتقال إلى الرسالة",
     "unpin": "إلغاء التثبيت",
-    "deletedMessage": "حُذفت الرسالة",
     "attachmentOnly": "مرفق",
     "system": "ثبّت {{actor}} <message>رسالة</message>",
     "titleUnseen": "الرسائل المثبتة، وفيها الجديد"

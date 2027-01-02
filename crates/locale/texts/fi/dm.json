@@ -4,8 +4,7 @@
     "directMessage": "Suora viesti",
     "theGroup": "ryhmä",
     "unknownHandle": "tuntematon",
-    "groupFallback": "Ryhmä-YV",
-    "emptyGroup": "Tyhjä ryhmä"
+    "groupFallback": "Ryhmä-YV"
   },
   "preview": {
     "image": "Kuva",
@@ -49,24 +48,16 @@
   "kick": {
     "title": "Poista ryhmästä",
     "description": "Poistetaanko {{name}} tästä ryhmästä? Uusia viestejä ei näy.",
-    "success": "{{name}} poistettu ryhmästä",
-    "failed": "Jäsenen poistaminen epäonnistui"
+    "success": "{{name}} poistettu ryhmästä"
   },
   "transfer": {
     "title": "Siirrä omistajuus",
     "description": "Siirretäänkö omistajuus käyttäjälle {{name}}? Menetät omistajan oikeudet.",
     "confirm": "Siirrä",
-    "success": "Omistajuus siirretty käyttäjälle {{name}}",
-    "failed": "Omistajuuden siirto epäonnistui"
-  },
-  "removeFriend": {
-    "failed": "Kaverin poistaminen epäonnistui"
+    "success": "Omistajuus siirretty käyttäjälle {{name}}"
   },
   "leave": {
     "title": "Poistu ryhmästä",
-    "description": "Poistutaanko kohteesta “{{name}}”? Et saa enää viestejä tästä keskustelusta.",
-    "inProgress": "Poistutaan…",
-    "failed": "Ryhmästä poistuminen epäonnistui",
     "explanation": "Et saa enää viestejä tästä keskustelusta. Muut jäsenet näkevät järjestelmäviestin."
   },
   "search": {
@@ -76,8 +67,7 @@
     "conversations": "Keskustelut",
     "users": "Käyttäjät",
     "searching": "Haetaan…",
-    "noResults": "Ei tuloksia",
-    "createFailed": "Suoran viestin luonti epäonnistui"
+    "noResults": "Ei tuloksia"
   },
   "list": {
     "resizeHandle": "Muuta suorien viestien kokoa",
@@ -112,14 +102,11 @@
     "addCount_other": "Lisää {{count}} kaveria",
     "adding": "Lisätään…",
     "noOtherMember": "Tämän keskustelun toista osallistujaa ei voitu määrittää.",
-    "failed": "Jäsenten lisääminen epäonnistui",
     "yourBots": "Bottisi"
   },
   "groupSettings": {
-    "title": "Ryhmäasetukset",
     "general": "Yleiset",
     "overview": "Yleiskatsaus",
-    "backToMenu": "Takaisin ryhmä-YV:n asetusvalikkoon",
     "changeIcon": "Vaihda ryhmäkuvake",
     "icon": "Ryhmäkuvake",
     "clickToUpload": "Lataa napsauttamalla",
@@ -135,9 +122,7 @@
   },
   "groupInfo": {
     "title": "Ryhmän tiedot",
-    "plainTitle": "Tiedot",
     "notFound": "Keskustelua ei löytynyt.",
-    "notGroup": "Tällä keskustelulla ei ole ryhmätietoja.",
     "cancelEdit": "Peruuta muokkaus",
     "memberCount_one": "{{count}} jäsen",
     "memberCount_other": "{{count}} jäsentä"

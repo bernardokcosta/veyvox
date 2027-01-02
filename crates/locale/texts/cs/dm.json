@@ -4,8 +4,7 @@
     "directMessage": "Přímá zpráva",
     "theGroup": "skupina",
     "unknownHandle": "neznámé",
-    "groupFallback": "Skupinová zpráva",
-    "emptyGroup": "Prázdná skupina"
+    "groupFallback": "Skupinová zpráva"
   },
   "preview": {
     "image": "Obrázek",
@@ -51,24 +50,16 @@
   "kick": {
     "title": "Odebrat ze skupiny",
     "description": "Odebrat {{name}} z této skupiny? Nové zprávy neuvidí.",
-    "success": "{{name}} odebrán ze skupiny",
-    "failed": "Nepodařilo se odebrat člena"
+    "success": "{{name}} odebrán ze skupiny"
   },
   "transfer": {
     "title": "Předat vlastnictví",
     "description": "Předat vlastnictví {{name}}? Přijdeš o práva vlastníka.",
     "confirm": "Předat",
-    "success": "Vlastnictví předáno {{name}}",
-    "failed": "Nepodařilo se předat vlastnictví"
-  },
-  "removeFriend": {
-    "failed": "Nepodařilo se odebrat přítele"
+    "success": "Vlastnictví předáno {{name}}"
   },
   "leave": {
     "title": "Opustit skupinu",
-    "description": "Opustit „{{name}}”? Z této konverzace už nebudete dostávat zprávy.",
-    "inProgress": "Odcházení…",
-    "failed": "Nepodařilo se opustit skupinu",
     "explanation": "Z této konverzace už nebudete dostávat zprávy. Ostatní uvidí systémovou zprávu."
   },
   "search": {
@@ -78,8 +69,7 @@
     "conversations": "Konverzace",
     "users": "Uživatelé",
     "searching": "Hledání…",
-    "noResults": "Nic jsme nenašli",
-    "createFailed": "Nepodařilo se vytvořit přímou zprávu"
+    "noResults": "Nic jsme nenašli"
   },
   "list": {
     "resizeHandle": "Změnit velikost přímých zpráv",
@@ -122,14 +112,11 @@
     "addCount_other": "Přidat {{count}} přítele",
     "adding": "Přidávání…",
     "noOtherMember": "Nepodařilo se určit druhého účastníka této konverzace.",
-    "failed": "Nepodařilo se přidat členy",
     "yourBots": "Tvoji boti"
   },
   "groupSettings": {
-    "title": "Nastavení skupiny",
     "general": "Obecné",
     "overview": "Přehled",
-    "backToMenu": "Zpět do nabídky nastavení skupinové zprávy",
     "changeIcon": "Změnit ikonu skupiny",
     "icon": "Ikona skupiny",
     "clickToUpload": "Klikni pro nahrání",
@@ -145,9 +132,7 @@
   },
   "groupInfo": {
     "title": "Informace o skupině",
-    "plainTitle": "Informace",
     "notFound": "Konverzace nenalezena.",
-    "notGroup": "Tato konverzace nemá informace o skupině.",
     "cancelEdit": "Zrušit úpravy",
     "memberCount_one": "{{count}} člen",
     "memberCount_few": "{{count}} členové",

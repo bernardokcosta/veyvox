@@ -4,8 +4,7 @@
     "directMessage": "Mensaje directo",
     "theGroup": "el grupo",
     "unknownHandle": "desconocido",
-    "groupFallback": "Mensaje directo de grupo",
-    "emptyGroup": "Grupo vacío"
+    "groupFallback": "Mensaje directo de grupo"
   },
   "preview": {
     "image": "Imagen",
@@ -50,24 +49,16 @@
   "kick": {
     "title": "Quitar del grupo",
     "description": "¿Quieres quitar a {{name}} de este grupo? No podrá ver los mensajes nuevos.",
-    "success": "Has quitado a {{name}} del grupo",
-    "failed": "No se pudo quitar al miembro"
+    "success": "Has quitado a {{name}} del grupo"
   },
   "transfer": {
     "title": "Transferir propiedad",
     "description": "¿Quieres transferir la propiedad a {{name}}? Perderás tus privilegios de propietario.",
     "confirm": "Transferir",
-    "success": "Propiedad transferida a {{name}}",
-    "failed": "No se pudo transferir la propiedad"
-  },
-  "removeFriend": {
-    "failed": "No se pudo eliminar de amigos"
+    "success": "Propiedad transferida a {{name}}"
   },
   "leave": {
     "title": "Salir del grupo",
-    "description": "¿Quieres salir de «{{name}}»? Dejarás de recibir mensajes de esta conversación.",
-    "inProgress": "Saliendo…",
-    "failed": "No se pudo salir del grupo",
     "explanation": "Dejarás de recibir mensajes de esta conversación. Los demás miembros verán un mensaje del sistema."
   },
   "search": {
@@ -77,8 +68,7 @@
     "conversations": "Conversaciones",
     "users": "Usuarios",
     "searching": "Buscando…",
-    "noResults": "No se encontraron resultados",
-    "createFailed": "No se pudo crear el mensaje directo"
+    "noResults": "No se encontraron resultados"
   },
   "list": {
     "resizeHandle": "Cambiar el tamaño de los mensajes directos",
@@ -117,14 +107,11 @@
     "addCount_other": "Añadir {{count}} amigos",
     "adding": "Añadiendo…",
     "noOtherMember": "No se pudo determinar quién es el otro miembro de esta conversación.",
-    "failed": "No se pudieron añadir los miembros",
     "yourBots": "Tus bots"
   },
   "groupSettings": {
-    "title": "Ajustes del grupo",
     "general": "General",
     "overview": "Vista general",
-    "backToMenu": "Volver al menú de ajustes del mensaje directo de grupo",
     "changeIcon": "Cambiar icono del grupo",
     "icon": "Icono del grupo",
     "clickToUpload": "Haz clic para subir",
@@ -140,9 +127,7 @@
   },
   "groupInfo": {
     "title": "Información del grupo",
-    "plainTitle": "Información",
     "notFound": "No se encontró la conversación.",
-    "notGroup": "Esta conversación no tiene información de grupo.",
     "cancelEdit": "Cancelar edición",
     "memberCount_one": "{{count}} miembro",
     "memberCount_many": "{{count}} miembros",

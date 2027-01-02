@@ -5,3 +5,6 @@
 /Caddyfile text eol=lf
 /docker-compose*.yml text eol=lf
 /.env.example text eol=lf
+
+# The app has this table inside and reads it line by line.
+/crates/ui/assets/emoji.tsv text eol=lf

@@ -3,7 +3,6 @@
   "create": {
     "icon": {
       "upload": "رفع",
-      "previewAlt": "معاينة الأيقونة",
       "colorLabel": "لون الأيقونة",
       "cropTitle": "قص أيقونة المساحة",
       "uploadFailed": "تعذّر رفع الأيقونة"
@@ -41,7 +40,6 @@
       "categoryLabel": "الفئة",
       "noCategory": "بلا فئة",
       "nameRequired": "اسم القناة مطلوب",
-      "noSpaceSelected": "لم تُختر مساحة",
       "submit": "إنشاء القناة",
       "submitting": "جارٍ الإنشاء…"
     },
@@ -87,7 +85,6 @@
       "namePlaceholder": "فئة-جديدة",
       "hint": "تجمع الفئة القنوات معًا في القائمة.",
       "nameRequired": "اسم الفئة مطلوب",
-      "noSpaceSelected": "لم تُختر مساحة",
       "submit": "إنشاء الفئة",
       "submitting": "جارٍ الإنشاء…"
     },
@@ -132,13 +129,11 @@
     },
     "shareLink": "أو شارك رابطًا",
     "generating": "جارٍ التوليد…",
-    "generateFailed": "تعذّر توليد رابط الدعوة",
     "failure": {
       "inviteInvalid": "رابط الدعوة لم يعد صالحًا",
       "notAFriend": "ليس صديقًا",
       "userNotFound": "لم يتم العثور على المستخدم",
       "alreadyMember": "عضو",
-      "upstream": "تعذّر التحقق من الدعوة، حاول مجددًا",
       "cannotInviteSelf": "لا يمكنك دعوة نفسك",
       "invalidBody": "طلب غير صالح",
       "invalidTarget": "هدف غير صالح",
@@ -177,7 +172,6 @@
     }
   },
   "settings": {
-    "title": "إعدادات المساحة",
     "nav": {
       "general": "عام",
       "management": "الإدارة",
@@ -189,11 +183,8 @@
     },
     "discardChanges": "تجاهل",
     "overview": {
-      "identity": "هوية المساحة",
       "iconLabel": "أيقونة المساحة",
-      "iconAlt": "أيقونة المساحة",
       "colorLabel": "لون الأيقونة",
-      "bannerLabel": "بانر المساحة",
       "bannerAlt": "بانر المساحة",
       "uploadBanner": "رفع بانر (16:9)",
       "removeBanner": "إزالة البانر",
@@ -207,22 +198,17 @@
         "prompt": "نقل الملكية إلى <strong>{{name}}</strong>؟",
         "button": "نقل الملكية",
         "confirm": "نقل",
-        "transferring": "جارٍ النقل…",
-        "success": "نُقلت الملكية إلى {{name}}",
-        "failed": "تعذّر نقل الملكية"
+        "transferring": "جارٍ النقل…"
       },
       "delete": {
         "description": "حذف هذه المساحة وكل بياناتها نهائيًا. لا يمكن التراجع.",
         "button": "حذف المساحة",
-        "confirmAgain": "انقر مجددًا لتأكيد الحذف",
-        "failed": "تعذّر حذف المساحة"
+        "confirmAgain": "انقر مجددًا لتأكيد الحذف"
       }
     },
     "access": {
-      "title": "الوصول والوصف",
       "visibility": {
         "label": "الرؤية",
-        "hint": "تحكم في كيفية دخول من معهم دعوة إلى هذه المساحة.",
         "options": {
           "private": {
             "label": "خاصة",
@@ -246,8 +232,7 @@
       },
       "requests": {
         "title": "طلبات الانضمام المعلقة",
-        "empty": "لا طلبات انضمام معلقة",
-        "actionFailed": "فشل الإجراء"
+        "empty": "لا طلبات انضمام معلقة"
       }
     },
     "members": {
@@ -263,9 +248,6 @@
         "banDescription": "سيُحظر هذا الشخص نهائيًا من هذه المساحة حتى يُلغى الحظر.",
         "kickDescription": "يمكن لهذا الشخص الانضمام مجددًا برابط دعوة."
       },
-      "updateRolesFailed": "تعذّر تحديث الأدوار",
-      "kickFailed": "تعذّر طرد العضو",
-      "banFailed": "تعذّر حظر العضو",
       "rolesAboveYou": "الأدوار على مستوى أعلى دور لك أو فوقه مقفلة.",
       "rolesUnheld": "لا يمكن منح الأدوار بأذونات لا تملكها.",
       "rolesManagedByBot": "يبقى الدور الخاص للبوت مع البوت.",
@@ -303,9 +285,7 @@
     "listHeading": "الحظر ({{total}})",
     "bannedBy": "حظر {{moderator}} في {{date}}",
     "bannedByWithReason": "حظر {{moderator}} في {{date}}: {{reason}}",
-    "unban": "إلغاء الحظر",
-    "loadFailed": "تعذّر تحميل الحظر",
-    "unbanFailed": "تعذّر إلغاء حظر المستخدم"
+    "unban": "إلغاء الحظر"
   },
   "roles": {
     "title": "الأدوار",
@@ -340,14 +320,8 @@
     },
     "saved": "حُفظ الدور",
     "copy": "نسخ الدور",
-    "copying": "جارٍ النسخ…",
     "delete": "حذف الدور",
-    "deleting": "جارٍ الحذف…",
     "confirmDelete": "تأكيد؟",
-    "createFailed": "تعذّر إنشاء الدور",
-    "saveFailed": "تعذّر حفظ الدور",
-    "deleteFailed": "تعذّر حذف الدور",
-    "copyFailed": "تعذّر نسخ الدور",
     "unheldLocked": "يمكنك تبديل الأذونات التي تملكها فقط. الباقي مقفل.",
     "unheldPermission": "لا تملك هذا الإذن",
     "copyUnheld": "يمتلك هذا الدور أذونات لا تملكها، فلا يمكنك نسخه.",
@@ -427,14 +401,6 @@
     "addRole": "إضافة دور",
     "addMember": "إضافة عضو",
     "noMoreRoles": "لا أدوار أخرى للإضافة",
-    "loadFailed": "تعذّر تحميل التجاوزات",
-    "saveFailed": "تعذّر حفظ التجاوزات",
-    "partialFailure_zero": "لا فشل ({{count}})",
-    "partialFailure_one": "تعذّر حفظ تجاوز {{count}}",
-    "partialFailure_two": "تعذّر حفظ تجاوزين ({{count}})",
-    "partialFailure_few": "تعذّر حفظ {{count}} تجاوزات",
-    "partialFailure_many": "تعذّر حفظ {{count}} تجاوزًا",
-    "partialFailure_other": "تعذّر حفظ {{count}} تجاوز",
     "unheldLocked": "يمكنك تبديل الأذونات التي تملكها فقط. الباقي مقفل.",
     "unheldPermission": "لا تملك هذا الإذن",
     "removeUnheld": "يضبط هذا التجاوز أذونات لا تملكها. فقط من يملكها يمكنه إزالته.",
@@ -485,17 +451,14 @@
     "space": {
       "inviteCopied": "نُسخ رابط الدعوة إلى الحافظة",
       "inviteCopiedRequest": "نُسخ رابط الدعوة. من يفتحه يمكنه طلب الانضمام.",
-      "inviteFailed": "تعذّر توليد الدعوة",
       "transferOwnership": "نقل الملكية",
       "settings": "إعدادات المساحة",
       "leave": "مغادرة المساحة",
       "leaveConfirm": {
-        "title": "مغادرة المساحة",
         "titleNamed": "مغادرة {{name}}",
         "description": "هل أنت متأكد من مغادرة هذه المساحة؟ ستحتاج دعوة للانضمام مجددًا."
       },
       "left": "غادرت المساحة",
-      "leaveFailed": "تعذّرت مغادرة المساحة",
       "voiceActive": "يوجد أشخاص في الصوت",
       "voiceHeading_one": "في الصوت — {{count}}",
       "voiceHeading_many": "في الصوت — {{count}}",
@@ -509,7 +472,6 @@
       "voiceMore_few": "{{count}} أشخاص آخرين في الصوت",
       "voiceMore_zero": "{{count}} أشخاص آخرين في الصوت",
       "voiceMore_two": "{{count}} شخصان آخران في الصوت",
-      "voiceLoading": "جارٍ التحميل…",
       "unreadMentions": "إشارات غير مقروءة: {{n}}"
     },
     "dmList": {
@@ -556,7 +518,6 @@
   },
   "channels": {
     "resizeHandle": "تغيير حجم قائمة القنوات",
-    "loading": "جارٍ تحميل القنوات",
     "create": "إنشاء قناة",
     "add": "إنشاء قناة أو فئة",
     "settings": "إعدادات القناة",
@@ -574,9 +535,7 @@
       "description": "هل أنت متأكد من حذف هذه الفئة؟ ستُنقل القنوات فيها إلى غير المصنفة — لن تُحذف قنوات."
     },
     "deleted": "حُذفت القناة",
-    "deleteFailed": "تعذّر حذف القناة",
-    "categoryDeleted": "حُذفت الفئة",
-    "categoryDeleteFailed": "تعذّر حذف الفئة"
+    "categoryDeleted": "حُذفت الفئة"
   },
   "members": {
     "titleWithCount_zero": "لا أعضاء ({{count}})",
@@ -610,9 +569,6 @@
       "shownAs": "اللقب في هذه المساحة: {{nickname}}"
     }
   },
-  "mobile": {
-    "muteUser": "كتم المستخدم"
-  },
   "main": {
     "selectChannel": "اختر قناة",
     "selectChannelHint": "اختر قناة نصية أو صوتية للبدء",
@@ -641,7 +597,6 @@
       "join": "الانضمام إلى الصوت"
     },
     "dm": {
-      "fallbackName": "رسالة مباشرة",
       "composerPlaceholder": "رسالة إلى {{target}}",
       "calling": "جارٍ الاتصال بـ {{name}}…",
       "groupSettings": "إعدادات المجموعة",
@@ -665,9 +620,7 @@
     "regularMember": "ستصبح عضوًا عاديًا.",
     "transferring": "جارٍ النقل…",
     "confirm": "نقل",
-    "loading": "جارٍ تحميل الأعضاء…",
-    "success": "نُقلت الملكية إلى {{name}}",
-    "failed": "تعذّر نقل الملكية"
+    "success": "نُقلت الملكية إلى {{name}}"
   },
   "notifications": {
     "open": "إعدادات الإشعارات",
@@ -693,7 +646,6 @@
     "mutedIndefinitely": "مكتوم حتى تلغي",
     "spaceMuted": "هذه المساحة مكتومة، فقنواتها كذلك.",
     "mutedIndicator": "مكتوم",
-    "saveFailed": "تعذّر حفظ إعدادات الإشعارات",
     "suppressEveryone": "قمع @everyone و@here",
     "suppressRoles": "قمع إشارات الأدوار",
     "massHeading": "إشارات جماعية",

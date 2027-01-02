@@ -185,7 +185,6 @@
       "terms": "Ehdot ja yksityisyys"
     },
     "logOut": "Kirjaudu ulos",
-    "backToMenu": "Takaisin asetusvalikkoon",
     "more": "Lisää"
   },
   "appearance": {
@@ -197,7 +196,6 @@
       "sectionTitle": "Profiilin mukautus",
       "avatar": {
         "label": "Avatari",
-        "alt": "Avatarisi",
         "change": "Vaihda avatari",
         "uploadFailed": "Avatarin lataus epäonnistui",
         "cropTitle": "Rajaa avatari"
@@ -249,7 +247,6 @@
       "tooShort": "Uuden salasanan on oltava vähintään {{min}} merkkiä",
       "mismatch": "Salasanat eivät täsmää",
       "changed": "Salasana vaihdettu",
-      "changeFailed": "Salasanan vaihto epäonnistui",
       "submit": "Vaihda salasana",
       "submitting": "Vaihdetaan…"
     },
@@ -258,8 +255,7 @@
       "deleteButton": "Poista tili"
     },
     "save": {
-      "updated": "Profiili päivitetty",
-      "failed": "Profiilin päivitys epäonnistui"
+      "updated": "Profiili päivitetty"
     },
     "deletion": {
       "title": "Poista tili",
@@ -286,13 +282,7 @@
         "deleting": "Poistetaan…"
       },
       "complete": {
-        "title": "Tili poistettu",
-        "redirecting": "Ohjataan kirjautumiseen…"
-      },
-      "errors": {
-        "usernameMismatch": "Käyttäjänimi ei täsmää",
-        "spacesFailed": "Tilojen käsittely epäonnistui",
-        "deleteFailed": "Tilin poisto epäonnistui"
+        "title": "Tili poistettu"
       }
     }
   },
@@ -435,7 +425,6 @@
       }
     },
     "updates": {
-      "appName": "Veyvox Desktop",
       "versionLabel": "Versio {{version}}",
       "checking": "Tarkistetaan päivityksiä…",
       "checkingShort": "Tarkistetaan…",
@@ -589,8 +578,7 @@
       "change": "Vaihda avatari",
       "remove": "Poista avatari",
       "cropTitle": "Rajaa botin avatari",
-      "uploadFailed": "Avatarin lataus epäonnistui",
-      "notImage": "Valitse kuvatiedosto"
+      "uploadFailed": "Avatarin lataus epäonnistui"
     },
     "spaces": {
       "title": "Lisää tilaan",

@@ -1,7 +1,5 @@
 {
   "feedback": {
-    "micDeniedListener": "Acceso al micrófono denegado. Has entrado solo para escuchar. Pulsa «Permitir micrófono» para conceder el acceso.",
-    "micRestoreFailed": "No se pudo restablecer el micrófono",
     "micPermissionRevoked": "Se ha revocado el permiso del micrófono",
     "micDisconnectedDefault": "Micrófono desconectado. Se ha cambiado al predeterminado del sistema",
     "micDisconnected": "Micrófono desconectado",
@@ -11,255 +9,6 @@
     "cameraDisconnected": "Cámara desconectada",
     "joinedOtherSession": "Se ha desconectado la voz porque has entrado desde otra sesión",
     "outputDisconnectedDefault": "Altavoz desconectado. Se ha cambiado al predeterminado del sistema"
-  },
-  "juno": {
-    "pizza": {
-      "title": "Pizza loca",
-      "rules": "Se puede jugar sobre cualquier color o número sin cambiar el color. Sortea del 1 al 5 con la misma probabilidad para cada mano y retira esa cantidad de cartas, o menos para dejar al menos una. Cada carta va al azar a otro jugador con la misma probabilidad; puedes recibir más de cinco en total. El intercambio dura 5 segundos; las cartas transferidas conservan la harina, incluso al jugarlas.",
-      "resolving": "La Pizza loca está mezclando las manos…",
-      "floured": "Con harina"
-    },
-    "monarch": {
-      "title": "Monarca",
-      "rules": "Se puede jugar sobre cualquier color o número sin cambiar el color activo. Al jugarla, debes elegir a otro jugador para intercambiar toda tu mano con la suya. Si es tu última carta, ganas al instante sin intercambiar.",
-      "chooseTarget": "Decreto del Monarca",
-      "chooseSubtitle": "Elige con quién intercambiar toda tu mano",
-      "swapWith": "Intercambiar mano con {{name}}",
-      "swapped": "¡{{actor}} intercambió su mano con {{target}}!",
-      "banner": "¡Comenzó la Monarquía!"
-    },
-    "zika": {
-      "title": "Zika",
-      "rules": "Se puede jugar sobre cualquier color o número sin cambiar el color activo. Quita todas las cartas especiales y de acción de la mano del siguiente jugador (+2, Reversa, Bloqueo, Comodín, +4 y raras) y reemplaza cada una por una carta numérica aleatoria del mazo, manteniendo el mismo total de cartas. Si es tu última carta, ganas al instante.",
-      "banner": "¡ZIKA!",
-      "swappedOne": "¡{{target}} recibió Zika! 1 carta especial cambiada por una normal.",
-      "swapped": "¡{{target}} recibió Zika! {{amount}} cartas especiales cambiadas por normales.",
-      "escaped": "¡{{target}} esquivó la Zika! Solo tenía cartas normales.",
-      "showcaseTitle": "¡Tu mano fue alcanzada por Zika!",
-      "showcaseSubtitle": "Cartas especiales reemplazadas por cartas normales"
-    },
-    "galinhauves": {
-      "title": "Galinhauves",
-      "rules": "Se puede jugar sobre cualquier color o número sin cambiar el color activo. La gallina vuela sobre la mano del siguiente jugador y cubre de 1 a 4 cartas al azar con huevo, ocultándolas. Puedes jugarlas a ciegas en cualquier momento: si encaja, va a la mesa con una marca leve; si falla, se revela con marca leve en tu mano y robas 2 cartas. Si es tu última carta, ganas al instante.",
-      "banner": "GALINHAUVES!",
-      "eggedOne": "¡{{target}} recibió un huevazo! 1 carta quedó cubierta de huevo.",
-      "egged": "¡{{target}} recibió un huevazo! {{amount}} cartas quedaron cubiertas de huevo.",
-      "escaped": "¡{{target}} ya tenía todas sus cartas cubiertas de huevo!",
-      "coveredCard": "Carta cubierta de huevo",
-      "stainedCard": "manchada de huevo",
-      "missBanner": "¡Huevo roto!",
-      "miss": "¡{{name}} falló a ciegas y robó {{amount}} cartas!"
-    },
-    "intoxicated": {
-      "title": "Aturdido",
-      "instruction": "Aturdido este turno: 50% de probabilidad de equivocarte de carta o color del comodín.",
-      "affected": "{{name}} está bajo el efecto de aturdimiento.",
-      "miss": "{{name}} falló y robó {{amount}}. Las cartas siguen en su mano.",
-      "colorChanged": "{{name}} eligió otro color bajo el efecto de aturdimiento.",
-      "rules": "Una carta rara que se puede jugar sobre cualquier color o símbolo sin cambiar el color. El siguiente jugador queda aturdido un turno: una carta normal tiene un 50% de probabilidad de fallar, conservar ambas cartas, robar dos y pasar. Un comodín tiene en cambio un 50% de probabilidad de elegir uno de los otros tres colores, sin esa penalización extra. El efecto termina tras el turno."
-    },
-    "guide": {
-      "subtitle": "Conoce la mesa, descubre las cartas y prepara tu próxima jugada.",
-      "contents": "Contenido de la guía",
-      "sections": {
-        "start": "Primeros pasos",
-        "turn": "Tu turno",
-        "special": "Cartas de acción",
-        "juno": "Cantar JUNO",
-        "memory": "Cartas especiales",
-        "score": "Resultados y XP",
-        "table": "Alrededor de la mesa"
-      },
-      "start": {
-        "goal": "Sé la primera persona en quedarse sin cartas.",
-        "deal": "Cada jugador empieza con siete cartas. Hay cuatro colores y la baraja clásica tiene 108 cartas. La primera carta descubierta es un número y se empieza a jugar en sentido horario.",
-        "setup": "Juno tiene entre dos y seis asientos en un canal de voz de un espacio. El anfitrión crea la mesa e inicia la ronda cuando los jugadores han entrado."
-      },
-      "turn": {
-        "match": "Juega una carta del color activo o con el mismo número o símbolo que la última carta. También puedes jugar un comodín permitido. Todos estos ejemplos encajan sobre un 5 azul:",
-        "draw": "Puedes robar una carta, no seguir robando hasta que alguna encaje. Si la nueva carta se puede jugar, juégala o pasa. Después de robar no puedes jugar otra carta de tu mano. Si no encaja, tu turno termina automáticamente. No puedes pasar sin más antes de robar una carta que puedas jugar.",
-        "clock": "Tienes {{seconds}} segundos para todo el turno, incluida la decisión después de robar. Si se agota el tiempo, robas una carta y pasas; si ya has robado, solo pasas. Cantar JUNO no reinicia el reloj. La maldición de la memoria tiene una penalización distinta por tiempo agotado."
-      },
-      "examples": {
-        "top": "5 azul · última carta",
-        "color": "9 azul · mismo color",
-        "number": "5 rojo · mismo número",
-        "wild": "Comodín · elige un color"
-      },
-      "effects": {
-        "skip": "El siguiente jugador pierde su turno. Con dos jugadores, vuelves a jugar.",
-        "reverse": "Invierte el sentido de juego. Con dos jugadores, salta el turno del rival y vuelves a jugar.",
-        "draw2": "El siguiente jugador roba dos cartas y pierde su turno. No puede responder con otra carta de robar.",
-        "wild": "Juega sobre cualquier color o símbolo y elige el siguiente color activo.",
-        "draw4": "Elige un color. El siguiente jugador roba cuatro cartas y pierde su turno. Solo puedes jugarla si no tienes ninguna carta del color activo, aunque encaje un número o símbolo de otro color.",
-        "limits": "No se acumulan penalizaciones ni se puede desafiar un +4. Si tu última carta es +2 o +4, la penalización se aplica antes de calcular la clasificación final."
-      },
-      "announce": "Con dos cartas, pulsa el logotipo de JUNO antes de quedarte con una. Es un botón, no reconocimiento de voz. Cantar tarde no corrige el olvido y recibir cartas anula tu anuncio anterior.",
-      "reporting": {
-        "unknown": "Depende de la mesa: los anfitriones con versiones nuevas usan denuncias de los jugadores y los antiguos aplican la penalización automática descrita abajo. La regla activa se confirma cuando hay una mesa disponible.",
-        "detail": "La primera denuncia válida hace que la persona denunciada robe dos cartas sin cambiar el turno actual ni reiniciar su reloj. Puedes denunciar fuera de tu turno, pero no a ti mismo. Los espectadores no pueden denunciar. El plazo termina a los diez segundos, cuando la persona denunciada recibe cartas o sale, o cuando acaba la ronda. Una denuncia nunca anula una victoria."
-      },
-      "memory": {
-        "intro": "La baraja ampliada añade exactamente una carta Alzheimer poco común a las 108 clásicas. Puedes jugarla sobre cualquier carta: conserva el color activo y obliga al siguiente jugador, según el sentido actual, a jugar a ciegas. Solo se ocultan la mano, la carta central y el color activo de ese jugador.",
-        "play": "Elige una carta de tu mano oculta sin verla antes. Una jugada válida o un comodín permitido elimina la maldición y aplica el efecto normal de la carta. Un comodín jugado a ciegas conserva el color heredado sin abrir el selector. La restricción del +4 sigue vigente.",
-        "miss": "Si eliges mal, la carta permanece oculta en tu mano, robas dos cartas, se elimina la maldición y el turno pasa una sola vez. Si se agota el tiempo, también robas dos cartas, se elimina la maldición y pasas.",
-        "limits": "No puedes robar ni pasar para evitar el intento a ciegas. Las denuncias no eliminan la maldición. Si la carta de memoria es tu última carta, ganas sin dejar a otro jugador bajo la maldición.",
-        "inactive": "No está activa en esta ronda: su baraja clásica no contiene la carta de memoria poco común.",
-        "lobby": "La carta poco común solo se activa si los clientes de todos los jugadores humanos la admiten. Una mesa con versiones distintas puede usar la baraja clásica. La baraja no cambia durante la ronda."
-      },
-      "score": {
-        "ranking": "Gana quien se quede sin cartas primero. Los demás se clasifican por las cartas que les queden, incluida cualquier penalización de la última carta.",
-        "award": "XP otorgada",
-        "ties": "Los empates comparten puesto y XP: dos jugadores empatados en el segundo puesto reciben 80 XP de base cada uno y el siguiente puesto es el cuarto. Solo cuentan las rondas completadas exclusivamente entre humanos y con un ganador. Solo el ganador suma una victoria. Salir antes no otorga puesto ni XP.",
-        "practice": "Una ronda que empieza con un bot sigue siendo de práctica aunque el bot salga después: no suma XP, victorias ni rondas clasificadas. La XP pertenece a este espacio y se combina entre sus canales de voz, no con otros espacios.",
-        "pending": "Mientras se guardan los resultados, la XP está pendiente y aún no se ha ganado. Se puede abrir una mesa nueva cuando se haya resuelto ese resultado."
-      },
-      "table": {
-        "seats": "Puedes observar una ronda en curso, pero no sentarte a mitad de ella. Tras el resultado, el anfitrión abre una sala nueva y los demás deben entrar expresamente en esa mesa.",
-        "leave": "Salir del juego libera tu asiento y devuelve tus cartas al mazo, pero no te desconecta de la voz. Volver al mosaico solo oculta la mesa: no sales del juego. Si quedan menos de dos jugadores, la ronda termina sin ganador.",
-        "deck": "Cuando se agota el mazo, se barajan los descartes salvo la carta superior. Si no hay cartas suficientes para una penalización, solo se roban las disponibles. Si una vuelta completa transcurre sin cartas que robar ni jugadas válidas, la ronda termina en empate y sin XP.",
-        "connection": "Una reconexión breve de voz conserva tu asiento solo mientras siga vigente el plazo de gracia. Las mesas activas son temporales: reiniciar el servidor las termina.",
-        "expiry": "La ronda también caduca a las dos horas, sin ganador ni XP. Las rondas que terminan porque salen jugadores o no quedan jugadas tampoco otorgan XP."
-      }
-    },
-    "settings": {
-      "title": "Ajustes de Juno",
-      "languageGroup": "Idioma",
-      "language": "Idioma del juego",
-      "automatic": "Automático (Veyvox)",
-      "automaticDubbing": "Automático (Veyvox)",
-      "dubbing": "Doblaje y texto de las cartas",
-      "brazilianPortuguese": "Portugués (Brasil)",
-      "audioGroup": "Audio",
-      "effects": "Efectos de sonido",
-      "music": "Música de fondo",
-      "autoplayBlocked": "El navegador ha pausado la música. Pulsa reproducir para activarla.",
-      "musicFailed": "No se pudo reproducir la música. Puedes intentarlo de nuevo.",
-      "playMusic": "Reproducir música"
-    },
-    "memory": {
-      "title": "Memoria nebulosa",
-      "hiddenCard": "Carta oculta {{number}}",
-      "hiddenPile": "Última carta oculta",
-      "instruction": "Juega a ciegas. Si fallas, robas dos y pasas.",
-      "affected": "{{name}} está bajo la maldición de la memoria.",
-      "miss": "{{name}} ha fallado el intento a ciegas y ha robado {{amount}}.",
-      "rules": "Una carta Alzheimer poco común conserva el color activo y oculta la mano y el color al siguiente jugador. Juega una carta a ciegas: acertar el color o jugar un comodín válido elimina la maldición; fallar deja la carta en tu mano, te hace robar dos y pasa el turno. No puedes evitarlo robando o pasando; agotar el tiempo también te hace robar dos. Un comodín a ciegas conserva el color activo. El efecto termina al acabar la ronda o salir el jugador afectado."
-    },
-    "addBot": "Añadir jugador controlado por ordenador",
-    "removeBot": "Quitar al jugador de ordenador {{name}}",
-    "botName": "Bot de Juno {{number}}",
-    "practice": "Práctica",
-    "practiceHint": "Las rondas con jugadores de ordenador son de práctica: no otorgan XP, victorias ni rondas clasificadas.",
-    "nextTurn": "Siguiente jugador",
-    "turnTime": "Tiempo restante del turno",
-    "announcedBy": "¡{{name}} ha cantado JUNO!",
-    "report": "Denunciar",
-    "reportPlayer": "Denunciar a {{name}} por no cantar JUNO",
-    "reportTime": "Quedan {{seconds}} segundos para denunciar",
-    "reportConfirmed": "{{reporter}} ha denunciado a {{target}} por no cantar JUNO: +{{amount}}.",
-    "legacyJunoRules": "Con dos cartas, pulsa el botón de JUNO antes de quedarte con una. De lo contrario, robas dos.",
-    "reportRules": "Con dos cartas, pulsa JUNO antes de quedarte con una. Si lo olvidas, otro jugador de la mesa puede denunciarte en un plazo de 10 segundos para que robes dos cartas. Sin denuncia no hay penalización. La partida continúa; recibir cartas, salir o acabar la ronda cierra el plazo. El ordenador nunca denuncia automáticamente.",
-    "rankingTitle": "Clasificación del espacio",
-    "spaceRanking": "Clasificación · {{space}}",
-    "roundResults": "Resultados de la ronda",
-    "victory": "¡Victoria!",
-    "xpEarned": "+{{xp}} XP ganada",
-    "totalXp": "XP total",
-    "rank": "Puesto",
-    "noRank": "Sin clasificar todavía",
-    "yourStats": "Tu progreso",
-    "winsLabel": "Victorias",
-    "roundsLabel": "Rondas",
-    "wins_one": "{{count}} victoria",
-    "wins_many": "{{count}} victorias",
-    "wins_other": "{{count}} victorias",
-    "rounds_one": "{{count}} ronda",
-    "rounds_many": "{{count}} rondas",
-    "rounds_other": "{{count}} rondas",
-    "emptyRanking": "Aún no hay rondas completadas. Juega la primera para iniciar la clasificación de este espacio.",
-    "creditPending": "Guardando la XP de esta ronda. Espera antes de abrir una sala nueva.",
-    "abandoned": "Has salido de la ronda",
-    "unranked": "Sin XP en esta ronda",
-    "rankingUnavailable": "El servidor de este espacio aún no admite la clasificación de Juno.",
-    "backToGame": "Volver a la mesa",
-    "previousPage": "Página anterior",
-    "nextPage": "Página siguiente",
-    "scoreHint": "La XP de Juno pertenece a este espacio y abarca todos sus canales de voz.",
-    "scoreRules": "1.º: 120 XP · 2.º: 80 XP · 3.º: 40 XP · 4.º: 20 XP · 5.º: 10 XP · 6.º: 5 XP de base, más pequeñas bonificaciones. Los empates comparten puesto y XP. Solo cuentan las rondas completadas con un ganador. Salir antes no otorga XP.",
-    "chooseGame": "Elige un juego para jugar con las personas de tu llamada.",
-    "name": "Juno",
-    "games": "Juegos",
-    "open": "Abrir Juno",
-    "tagline": "Un poco de rivalidad amistosa",
-    "invitation": "Tu próxima ronda empieza aquí",
-    "description": "Combina colores, dale la vuelta a la partida y sé la primera persona en quedarse sin cartas. Un juego de cartas original para 2–6 personas de este canal de voz.",
-    "create": "Crear una mesa",
-    "lobbyTitle": "Toma asiento",
-    "lobbyHint": "Cualquiera que esté en la llamada puede entrar. El anfitrión empieza cuando la mesa está lista.",
-    "join": "Sentarse a la mesa",
-    "leave": "Salir del juego",
-    "leaveConfirm": "¿Quieres salir del juego? Se liberarán tu asiento y tus cartas. Seguirás en la llamada.",
-    "start": "Iniciar ronda",
-    "rematch": "Abrir una sala nueva",
-    "waitingHost": "Esperando a que el anfitrión empiece…",
-    "seats": "{{occupied}} / {{max}} asientos",
-    "emptySeat": "Asiento disponible",
-    "full": "Mesa llena",
-    "host": "Anfitrión",
-    "ready": "Listo",
-    "you": "(tú)",
-    "players": "Jugadores",
-    "inProgress": "Ronda en curso",
-    "mosaic": "Volver al mosaico",
-    "reconnecting": "Reconectando con la llamada. Se conserva tu asiento durante el plazo de gracia de reconexión de voz.",
-    "yourTurn": "Tu turno",
-    "theirTurn": "Turno de {{name}}",
-    "yourHand": "Tu mano",
-    "playHint": "Elige una carta resaltada o roba una",
-    "waitHint": "Prepara tu próxima jugada",
-    "drawnHint": "Juega la carta que acabas de robar o pasa",
-    "draw": "Robar una",
-    "pass": "Pasar turno",
-    "drawPile": "Mazo para robar",
-    "discardPile": "Última carta",
-    "playCard": "Jugar {{card}}",
-    "card": "{{face}} {{color}}",
-    "chooseColor": "Elige el siguiente color",
-    "sayJuno": "Canta Juno antes de jugar",
-    "missedJuno": "No has cantado Juno: penalización de dos cartas.",
-    "lastPlay": "{{name}} ha jugado {{card}}.",
-    "activeColor": "Color: {{color}}",
-    "clockwise": "Sentido horario",
-    "counterclockwise": "Sentido antihorario",
-    "spectating": "Estás observando. Entra en la próxima sala para jugar.",
-    "winner": "¡{{name}} gana!",
-    "finished": "Ronda terminada",
-    "results": {
-      "playersLeft": "No hay suficientes jugadores para continuar. Esta ronda no tiene ganador.",
-      "stalemate": "No se puede robar ni jugar ninguna carta. Esta ronda termina en empate.",
-      "expired": "Esta mesa ha alcanzado el límite de dos horas. Abre una sala nueva."
-    },
-    "cardCount_one": "{{count}} carta",
-    "cardCount_many": "{{count}} cartas",
-    "cardCount_other": "{{count}} cartas",
-    "colors": {
-      "coral": "Rojo",
-      "amber": "Amarillo",
-      "mint": "Verde",
-      "sky": "Azul"
-    },
-    "faces": {
-      "skip": "Salto",
-      "reverse": "Cambio de sentido",
-      "draw2": "Roba dos",
-      "wild": "Comodín",
-      "draw4": "Comodín roba cuatro",
-      "memory": "Alzheimer"
-    },
-    "rules": "Cómo jugar",
-    "rulesText": "Cada jugador recibe 7 cartas. Juega una carta del mismo color o símbolo que la última, o juega un comodín y elige un color. Quédate sin cartas para ganar.\nSalto omite el turno del siguiente jugador; Cambio de sentido invierte la dirección (con dos jugadores, salta al rival). +2 y +4 hacen que el siguiente jugador robe cartas de inmediato y pierda su turno. Las penalizaciones no se acumulan. El +4 solo se permite si no tienes ninguna carta del color activo; no se puede desafiar.\nRoba una carta: solo puedes jugar esa carta nueva si encaja o pasar. Si no se puede jugar, el turno pasa automáticamente.\nTienes 45 segundos por turno. Si se agota el tiempo, robas una carta y pasas; si ya has robado, solo pasas. Si alguien sale, sus cartas vuelven al mazo; con menos de dos jugadores, la ronda termina sin ganador. Una reconexión breve de voz conserva tu asiento. Reiniciar el servidor termina las partidas.",
-    "comingSoon": "Próximamente"
   },
   "soundboard": {
     "title": "Panel de sonidos",
@@ -392,8 +141,7 @@
       "microphone": "Micrófono",
       "camera": "Cámara",
       "screen": "Pantalla",
-      "screenAudio": "Audio de pantalla",
-      "unknown": "Desconocido"
+      "screenAudio": "Audio de pantalla"
     },
     "remoteParticipant": "Remoto",
     "acceleration": {
@@ -416,16 +164,6 @@
     }
   },
   "screenPicker": {
-    "borderless": {
-      "deniedUser": "Se ha denegado el permiso para compartir sin el borde de captura de Windows. La pantalla compartida está bloqueada.",
-      "deniedSystem": "Windows o un administrador ha bloqueado la captura sin borde. Concede el acceso antes de volver a intentarlo.",
-      "notDeclared": "Esta instalación de escritorio no puede solicitar la captura sin borde. Actualiza o repara la aplicación de escritorio.",
-      "unsupported": "Esta aplicación de escritorio o versión de Windows no puede garantizar la captura SDR sin borde. Actualiza antes de compartir con Forzar SDR.",
-      "cancelled": "Se ha cancelado la solicitud de captura sin borde. No se ha iniciado ninguna transmisión.",
-      "timeout": "Windows no ha completado a tiempo la solicitud de permiso. No se ha iniciado ninguna transmisión.",
-      "failed": "No se pudo confirmar el permiso de captura sin borde. La pantalla compartida sigue bloqueada.",
-      "requestAgain": "Volver a solicitar permiso"
-    },
     "title": "Compartir pantalla",
     "tabs": {
       "screens": "Pantallas",
@@ -443,13 +181,10 @@
     "choose": "Elegir",
     "chooseAgain": "Elegir otra cosa",
     "preview": "Vista previa",
-    "audioNeedsRepick": "El ajuste de audio del sistema se aplicará cuando vuelvas a elegir.",
     "cancelled": "No se ha elegido nada.",
     "unsupported": "Este navegador no puede compartir tu pantalla.",
     "unsupportedAndroid": "Compartir pantalla en Android requiere Android 10 o superior y una app de Veyvox actualizada mediante HTTPS.",
     "captureFailed": "No se pudo iniciar la captura.",
-    "startFailed": "No se pudo iniciar la transmisión.",
-    "audioCaptureFailed": "No se pudo iniciar la captura con audio del sistema. Desactívalo si tu sistema no lo admite.",
     "start": "Iniciar transmisión",
     "subtitle": "Elige qué compartir y empieza. La calidad se ajusta sola.",
     "stageIdle": "Aún no has seleccionado nada",
@@ -457,8 +192,7 @@
     "permissionHintMac": "macOS bloquea la captura de pantalla hasta que Veyvox tenga permiso de Grabación de pantalla. Concédelo en Ajustes del Sistema → Privacidad y seguridad → Grabación de pantalla y vuelve a intentarlo.",
     "retrySources": "Volver a intentar",
     "kind": {
-      "monitor": "Pantalla",
-      "window": "Ventana"
+      "monitor": "Pantalla"
     }
   },
   "streamSettings": {
@@ -512,7 +246,6 @@
     "softwareH264Fallback": "La codificación H264 por hardware no está disponible. Se está usando OpenH264 por software; VP9 podría rendir mejor."
   },
   "stream": {
-    "sharingYourScreen": "Estás compartiendo tu pantalla",
     "quality": "Calidad de transmisión",
     "qualityValue": "{{height}}p {{fps}} fps",
     "volume": "Volumen de transmisión",
@@ -539,18 +272,15 @@
     "publisherNetwork": "La conexión de quien transmite es inestable",
     "publisherCpu": "El ordenador de quien transmite no puede codificar vídeo lo bastante rápido",
     "viewerNetwork": "Tu conexión es inestable",
-    "reconnecting": "Se ha perdido la conexión. Reconectando…",
-    "unknown": "La conexión es inestable; no se pudo determinar qué lado está afectado"
+    "reconnecting": "Se ha perdido la conexión. Reconectando…"
   },
   "voiceDiagnostics": {
     "selfNetwork": "Tu conexión es inestable",
-    "participantNetwork": "La conexión de {{name}} es inestable",
     "reconnecting": "Se ha interrumpido la conexión con el servidor de voz. Reconectando…"
   },
   "channelDuration": "El canal lleva {{duration}} en llamada",
   "controls": {
     "hideNonVideo": "Ocultar a los participantes sin vídeo",
-    "showNonVideo": "Mostrar a los participantes sin vídeo",
     "spaceMutedSelfMuted": "Micrófono silenciado en el espacio (también por ti)",
     "unmuteShortcut": "Activar micrófono (M)",
     "muteShortcut": "Silenciar micrófono (M)",
@@ -589,11 +319,6 @@
   "camera": {
     "front": "Frontal",
     "rear": "Trasera",
-    "auto": "Automática",
-    "autoSystemDefault": "Automática (predeterminada del sistema)",
-    "selected": "Cámara seleccionada",
-    "fallbackName": "Cámara {{index}}",
-    "select": "Seleccionar cámara",
     "switch": "Cambiar de cámara",
     "turnOn": "Encender cámara",
     "turnOff": "Apagar cámara"
@@ -603,14 +328,12 @@
     "peopleInVoice_many": "{{count}} personas en voz",
     "peopleInVoice_other": "{{count}} personas en voz",
     "switchNotice": "Saldrás de <current>{{current}}</current> y entrarás en <target>{{target}}</target>",
-    "checkingCamera": "Comprobando cámara…",
     "tapToPreview": "Pulsa para ver la cámara",
     "cameraDenied": "Permiso de cámara denegado.",
     "stopPreview": "Detener vista previa",
     "enablePreview": "Activar vista previa de la cámara",
     "previewError": {
       "inUse": "Otra aplicación está usando la cámara.",
-      "unavailable": "La cámara seleccionada no está disponible.",
       "notFound": "No se ha detectado ninguna cámara.",
       "failed": "No se pudo iniciar la vista previa de la cámara."
     },
@@ -644,8 +367,6 @@
     "notFound": "No se ha detectado ningún micrófono. Has entrado solo para escuchar."
   },
   "micRetry": {
-    "stillDenied": "El acceso al micrófono sigue denegado. Permítelo para este sitio en los ajustes del navegador o del dispositivo.",
-    "notFound": "No se ha detectado ningún micrófono.",
     "failed": "No se pudo acceder al micrófono."
   },
   "history": {

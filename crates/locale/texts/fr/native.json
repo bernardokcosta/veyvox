@@ -1,6 +1,5 @@
 {
   "server": {
-    "windowTitle": "Veyvox — Connexion",
     "welcomeTitle": "Bienvenue sur Veyvox",
     "welcomeSubtitle": "Connecte-toi à ton instance",
     "switchTitle": "Changer d’instance",
@@ -10,11 +9,9 @@
     "cancel": "Annuler",
     "connecting": "Connexion…",
     "errorEmpty": "Saisis l’URL d’une instance",
-    "errorTimeout": "La connexion a expiré. Vérifie l’URL et réessaie.",
     "errorUnreachable": "Impossible de se connecter. Vérifie l’URL et réessaie.",
     "errorStatus": "Impossible de se connecter. Le serveur a répondu avec le statut {{status}}.",
     "errorNotVeyvox": "Cette adresse ne correspond pas à une instance de Veyvox.",
-    "errorOther": "Impossible de se connecter : {{message}}",
     "tooDifferentTitle": "Ce serveur et cette application ont des versions trop différentes",
     "tooDifferent": "Mettez l’application à jour ou demandez à un administrateur de mettre le serveur à jour.",
     "insecure": "Cette adresse utilise HTTP : n’importe qui sur le trajet peut tout lire, y compris votre mot de passe. Ne l’utilisez que sur un réseau de confiance.",
@@ -66,11 +63,7 @@
     "cut": "Couper",
     "copy": "Copier",
     "paste": "Coller",
-    "selectAll": "Tout sélectionner",
-    "addToDictionary": "Ajouter au dictionnaire",
-    "noSuggestions": "Aucune suggestion orthographique",
-    "copyLink": "Copier le lien",
-    "copyImage": "Copier l’image"
+    "selectAll": "Tout sélectionner"
   },
   "shortcut": {
     "toggleMute": "Activer/désactiver le micro",
@@ -82,7 +75,6 @@
   },
   "menu": {
     "about": "À propos de {{name}}",
-    "sourceAttribution": "AGPL-3.0-only · Code source : {{url}}",
     "hideApp": "Masquer {{name}}",
     "hideOthers": "Masquer les autres",
     "showAll": "Tout afficher",
@@ -112,8 +104,6 @@
     "notificationRestart": "Clique pour redémarrer et installer la version {{version}}.",
     "notificationAvailable": "Veyvox {{version}} est disponible",
     "notificationDownload": "Clique pour ouvrir la page de téléchargement.",
-    "unavailableBuild": "La mise à jour automatique n’est pas disponible dans cette version.",
-    "restartFailed": "Impossible de redémarrer l’application pour installer la mise à jour.",
     "check": "Rechercher des mises à jour…",
     "checkAfterFailure": "Rechercher des mises à jour… (dernière tentative échouée)",
     "checking": "Recherche de mises à jour…",
@@ -121,8 +111,7 @@
     "ready": "Mise à jour prête",
     "available": "Mise à jour disponible",
     "restartToInstall": "Redémarrer pour installer",
-    "downloadVersion": "Télécharger Veyvox {{version}}…",
-    "download": "Télécharger la mise à jour…"
+    "downloadVersion": "Télécharger Veyvox {{version}}…"
   },
   "tray": {
     "show": "Afficher Veyvox",
@@ -133,10 +122,6 @@
   },
   "badge": {
     "description": "Notifications non lues : {{count}}"
-  },
-  "profile": {
-    "closeOldApp": "{{name}} est encore ouvert. Quittez-le complètement, y compris dans la zone de notification, puis rouvrez Veyvox. Votre compte et vos réglages seront alors transférés.",
-    "removeOldApp": "Veyvox a repris votre compte et vos réglages. Vous pouvez placer l’ancienne application dans la corbeille : {{path}}"
   },
   "emoji": {
     "search": "Rechercher",

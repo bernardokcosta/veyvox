@@ -10,8 +10,7 @@
   },
   "chat": {
     "openCall": "Aramayı aç",
-    "cancelCall": "Aramayı iptal et",
-    "unknownChannel": "kanal"
+    "cancelCall": "Aramayı iptal et"
   },
   "android": {
     "channels": {

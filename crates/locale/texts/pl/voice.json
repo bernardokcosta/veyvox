@@ -1,7 +1,5 @@
 {
   "feedback": {
-    "micDeniedListener": "Odmówiono dostępu do mikrofonu. Dołączyłeś jako słuchacz — kliknij „Zezwól na mikrofon”, aby przyznać dostęp.",
-    "micRestoreFailed": "Nie udało się przywrócić mikrofonu",
     "micPermissionRevoked": "Cofnięto pozwolenie na mikrofon",
     "micDisconnectedDefault": "Odłączono mikrofon — przełączono na domyślny systemowy",
     "micDisconnected": "Odłączono mikrofon",
@@ -11,258 +9,6 @@
     "cameraDisconnected": "Odłączono kamerę",
     "joinedOtherSession": "Rozłączono głos — dołączono z innej sesji",
     "outputDisconnectedDefault": "Odłączono głośnik — przełączono na domyślny systemowy"
-  },
-  "juno": {
-    "pizza": {
-      "title": "Szalona pizza",
-      "rules": "Można zagrać na dowolny kolor lub numer bez zmiany koloru. Dla każdej ręki losuje liczbę od 1 do 5 z równymi szansami i zabiera tyle kart lub mniej, aby została co najmniej jedna. Każda karta trafia losowo do innego gracza z równymi szansami; łącznie możesz otrzymać więcej niż pięć kart. Wymiana trwa 5 sekund; przekazane karty zachowują mąkę także po zagraniu.",
-      "resolving": "Szalona pizza miesza karty w rękach…",
-      "floured": "Pokryta mąką"
-    },
-    "monarch": {
-      "title": "Monarcha",
-      "rules": "Można zagrać na dowolny kolor lub wartość bez zmiany aktywnego koloru. Zmusza do wyboru innego gracza i wymiany całej ręki. Zagrana jako ostatnia karta daje natychmiastową wygraną bez wymiany.",
-      "chooseTarget": "Dekret Monarchy",
-      "chooseSubtitle": "Wybierz gracza, z którym wymienisz całą rękę",
-      "swapWith": "Wymień karty z {{name}}",
-      "swapped": "{{actor}} wymienił(a) karty z {{target}}!",
-      "banner": "Monarchia się zaczyna!"
-    },
-    "zika": {
-      "title": "Zika",
-      "rules": "Można zagrać na dowolny kolor lub liczbę bez zmiany aktywnego koloru. Usuwa wszystkie karty specjalne i akcji z ręki następnego gracza (+2, Zmiana kierunku, Postój, Dzika, +4 oraz rzadkie) i zastępuje każdą losową kartą liczbową ze stosu, zachowując liczbę kart. Zagrana jako ostatnia daje natychmiastową wygraną.",
-      "banner": "ZIKA!",
-      "swappedOne": "{{target}} dostał Zikę! 1 karta specjalna zamieniona na zwykłą.",
-      "swapped": "{{target}} dostał Zikę! {{amount}} kart specjalnych zamieniono na zwykłe.",
-      "escaped": "{{target}} uniknął Ziki! Miał już tylko zwykłe karty.",
-      "showcaseTitle": "Twoja ręka dostała Zikę!",
-      "showcaseSubtitle": "Karty specjalne zamienione na losowe karty liczbowe"
-    },
-    "galinhauves": {
-      "title": "Galinhauves",
-      "rules": "Można zagrać na dowolny kolor lub liczbę bez zmiany aktywnego koloru. Kura przelatuje nad ręką kolejnego gracza i zakrywa od 1 do 4 losowych kart jajkiem. Możesz zagrywać je w ciemno: jeśli karta pasuje, trafia na stos z lekkim śladem; jeśli nie, odkrywa się w ręce z lekkim śladem, a ty dobierasz 2 karty. Zagrana jako ostatnia daje natychmiastową wygraną.",
-      "banner": "GALINHAUVES!",
-      "eggedOne": "{{target}} oberwał jajkiem! 1 karta została zakryta jajkiem.",
-      "egged": "{{target}} oberwał jajkami! {{amount}} karty zostały zakryte jajkiem.",
-      "escaped": "{{target}} miał już wszystkie karty zakryte jajkiem!",
-      "coveredCard": "Karta zakryta jajkiem",
-      "stainedCard": "poplamiona jajkiem",
-      "missBanner": "Rozbite jajko!",
-      "miss": "{{name}} pomylił się w ciemno i dobiera {{amount}} karty!"
-    },
-    "intoxicated": {
-      "title": "Odurzenie",
-      "instruction": "Odurzenie w tej turze: 50% szans na złą kartę lub kolor jokera.",
-      "affected": "{{name}} jest pod wpływem odurzenia.",
-      "miss": "{{name}} pomylił zagranie i dobrał {{amount}}. Karty zostają w ręce.",
-      "colorChanged": "{{name}} pod wpływem odurzenia wybrał inny kolor.",
-      "rules": "Rzadka karta, którą można zagrać na dowolny kolor lub symbol bez zmiany koloru. Następny gracz jest odurzony przez jedną turę: zwykła karta ma 50% szans na niepowodzenie, obie karty zostają w ręce, gracz dobiera dwie i kończy turę. Joker ma zamiast tego 50% szans na wybranie jednego z trzech innych kolorów, bez tej dodatkowej kary. Efekt kończy się po turze."
-    },
-    "guide": {
-      "subtitle": "Poznaj stół, przeczytaj karty, wykonaj ruch.",
-      "contents": "Spis treści przewodnika",
-      "sections": {
-        "start": "Pierwsze kroki",
-        "turn": "Twoja tura",
-        "special": "Karty akcji",
-        "juno": "Okrzyk JUNO",
-        "memory": "Karty specjalne",
-        "score": "Wyniki i XP",
-        "table": "Wokół stołu"
-      },
-      "start": {
-        "goal": "Pozbądź się wszystkich kart jako pierwszy.",
-        "deal": "Każdy zaczyna z siedmioma kartami. Są cztery kolory; klasyczna talia ma 108 kart. Pierwsza odkryta karta to numer, gra toczy się zgodnie z ruchem wskazówek zegara.",
-        "setup": "Juno ma od dwóch do sześciu miejsc w głosowym kanale przestrzeni. Gospodarz tworzy stół i startuje rundę, gdy gracze dołączą."
-      },
-      "turn": {
-        "match": "Dopasuj aktywny kolor albo numer lub symbol ostatniej karty. Dozwolona dzika to inny sposób gry. Te przykłady pasują do niebieskiej 5:",
-        "draw": "Możesz dobrać jedną kartę, nie dobierać aż coś spasuje. Jeśli nowa karta pasuje, zagraj ją albo spasuj; po dobraniu nie możesz zagrać innej karty z ręki. Jeśli nie pasuje, Twoja tura kończy się automatycznie. Nie możesz po prostu spasować przed dobraniem grywalnej karty.",
-        "clock": "Masz {{seconds}} sekund na całą turę, wliczając wybór po dobraniu. Gdy czas minie, dobierz jedną i spasuj; jeśli już dobrałeś, tylko spasuj. Okrzyk JUNO nie restartuje zegara. Klątwa pamięci ma inną karę za timeout."
-      },
-      "examples": {
-        "top": "Niebieska 5 · ostatnia karta",
-        "color": "Niebieska 9 · ten sam kolor",
-        "number": "Czerwona 5 · ten sam numer",
-        "wild": "Dzika · wybierz kolor"
-      },
-      "effects": {
-        "skip": "Następny gracz traci turę. Przy dwóch graczach grasz ponownie.",
-        "reverse": "Odwróć kierunek gry. Przy dwóch graczach pomija przeciwnika, więc grasz ponownie.",
-        "draw2": "Następny gracz dobiera dwie karty i traci turę. Nie może odpowiedzieć kolejną kartą dobierania.",
-        "wild": "Zagraj na dowolny kolor lub symbol i wybierz następny aktywny kolor.",
-        "draw4": "Wybierz kolor; następny gracz dobiera cztery i traci turę. Możesz ją zagrać tylko, gdy nie masz karty aktywnego koloru, nawet jeśli pasowałby numer lub symbol innego koloru.",
-        "limits": "Bez kumulacji i bez wyzwań +4. Jeśli Twoja ostatnia karta to +2 albo +4, kara dobierania obowiązuje przed policzeniem końcowych miejsc."
-      },
-      "announce": "Mając dwie karty, naciśnij logo JUNO, zanim zejdziesz do jednej. To przycisk, nie rozpoznawanie głosu. Spóźniony okrzyk nie naprawia pominiętego ogłoszenia, a dobranie kart kasuje Twój wcześniejszy okrzyk.",
-      "reporting": {
-        "unknown": "Zależy od stołu: nowsi gospodarze używają zgłoszeń graczy, a starsi automatycznej kary opisanej poniżej. Obowiązująca reguła potwierdza się, gdy stół jest dostępny.",
-        "detail": "Pierwsze ważne zgłoszenie każe oskarżonemu dobrać dwie bez zmiany bieżącej tury ani resetu jej zegara. Możesz zgłaszać poza własną turą, ale nie siebie. Widzowie nie mogą zgłaszać. Okno zamyka się po dziesięciu sekundach, gdy oskarżony dobierze karty albo wyjdzie, albo gdy runda się kończy. Wygranej nigdy nie cofa zgłoszenie."
-      },
-      "memory": {
-        "intro": "Rozszerzona talia dodaje dokładnie jedną rzadką kartę Alzheimera do klasycznych 108. Zagraj ją na dowolną kartę: zachowuje aktywny kolor i każe następnemu graczowi w bieżącym kierunku grać w ciemno. Ukryte są tylko ręka tego gracza, środkowa karta i aktywny kolor.",
-        "play": "Wybierz jedną ze swoich ukrytych kart bez podglądu. Prawidłowe dopasowanie albo dozwolona dzika zdejmuje klątwę i stosuje zwykły efekt tej karty. Ślepa dzika zachowuje odziedziczony kolor bez wyboru koloru; ograniczenie +4 wciąż obowiązuje.",
-        "miss": "Błędny wybór zostawia próbowaną kartę ukrytą w Twojej ręce, dobiera dwie, zdejmuje klątwę i pasuje raz. Koniec czasu też dobiera dwie, zdejmuje klątwę i pasuje.",
-        "limits": "Nie możesz dobrać ani spasować, aby uniknąć ślepej próby. Zgłoszenia nie leczą klątwy. Jeśli karta pamięci to Twoja ostatnia karta, wygrywasz bez zostawiania innego gracza pod klątwą.",
-        "inactive": "Nieaktywne w tej rundzie: jej klasyczna talia nie zawiera rzadkiej karty pamięci.",
-        "lobby": "Rzadka karta włącza się tylko, gdy klienci wszystkich ludzi ją obsługują. Stół z mieszanymi wersjami może używać klasycznej talii; jego talia jest stała na tę rundę."
-      },
-      "score": {
-        "ranking": "Pierwsza pusta ręka wygrywa. Pozostali kończący są rankingowani po liczbie kart, wliczając ewentualną karę za dobranie ostatniej karty.",
-        "award": "Przyznano XP",
-        "ties": "Remisy dzielą to samo miejsce i XP: dwóch graczy dzielących drugie miejsce dostaje po 80 XP bazowo, a następne miejsce to czwarte. Liczą się tylko ukończone rundy bez botów ze zwycięzcą; tylko zwycięzca dostaje wygraną. Wczesne wyjście nie daje miejsca ani XP.",
-        "practice": "Runda zaczęta z botem pozostaje treningowa, nawet jeśli bot potem wyjdzie: bez XP, wygranych ani rankingowych rund. XP należy do tej przestrzeni i łączy jej kanały głosowe, nie inne przestrzenie.",
-        "pending": "Gdy wyniki się zapisują, XP jest jeszcze oczekujący, a nie już zdobyty. Nowy stół będzie dostępny, gdy ten wynik zostanie rozliczony."
-      },
-      "table": {
-        "seats": "Trwającą rundę można oglądać, ale nowi gracze nie mogą zająć miejsca w połowie. Po wyniku gospodarz otwiera nowe lobby; wszyscy dołączają do nowego stołu jawnie.",
-        "leave": "Wyjście z gry zwalnia Twoje miejsce i zwraca karty do stosu, ale samo nie rozłącza Cię z głosu. Powrót do mozaiki tylko chowa stół: to nie wyjście z gry. Przy mniej niż dwóch graczach runda kończy się bez zwycięzcy.",
-        "deck": "Gdy stos dobierania się kończy, odrzucone karty tasuje się z powrotem, oprócz wierzchniej. Kara dobiera tylko dostępne karty, jeśli pełnej liczby nie da się dać. Jeśli przez pełny cykl nie ma ani dostępnego dobrania, ani legalnego ruchu, runda kończy się remisem, bez XP.",
-        "connection": "Krótkie ponowne połączenie z głosem trzyma Twoje miejsce tylko w ramach obowiązującego okresu karencji. Stoły na żywo są tymczasowe: restart serwera je kończy.",
-        "expiry": "Runda wygasa też po dwóch godzinach, bez zwycięzcy i XP. Rundy kończące się przez wyjścia graczy albo brak ruchów też nie dają XP."
-      }
-    },
-    "settings": {
-      "title": "Ustawienia Juno",
-      "languageGroup": "Język",
-      "language": "Język gry",
-      "automatic": "Automatycznie (Veyvox)",
-      "automaticDubbing": "Automatycznie (Veyvox)",
-      "dubbing": "Dubbing i tekst kart",
-      "brazilianPortuguese": "portugalski (Brazylia)",
-      "audioGroup": "Dźwięk",
-      "effects": "Efekty dźwiękowe",
-      "music": "Muzyka w tle",
-      "autoplayBlocked": "Przeglądarka wstrzymała muzykę. Naciśnij odtwarzanie, aby ją włączyć.",
-      "musicFailed": "Muzyka nie zagrała. Możesz spróbować ponownie.",
-      "playMusic": "Odtwórz muzykę"
-    },
-    "memory": {
-      "title": "Mglista pamięć",
-      "hiddenCard": "Ukryta karta {{number}}",
-      "hiddenPile": "Ukryta ostatnia karta",
-      "instruction": "Graj w ciemno. Chybienie dobiera dwie i pasuje.",
-      "affected": "{{name}} jest pod klątwą pamięci.",
-      "miss": "{{name}}: nieważna ślepa próba, dobrano {{amount}}.",
-      "rules": "Jedna rzadka karta Alzheimera zachowuje bieżący kolor i zasłania rękę oraz kolor następnego gracza. Zagraj jedną kartę w ciemno: prawidłowy kolor albo legalna dzika zdejmuje klątwę; chybienie zostawia tę kartę w Twojej ręce, dobiera dwie i pasuje. Nie możesz dobrać ani spasować, aby tego uniknąć; koniec czasu też dobiera dwie. Ślepa dzika zachowuje bieżący kolor. Efekt kończy się, gdy kończy się runda albo udział dotkniętego gracza."
-    },
-    "addBot": "Dodaj gracza komputerowego",
-    "removeBot": "Usuń komputerowego gracza {{name}}",
-    "botName": "Bot Juno {{number}}",
-    "practice": "Trening",
-    "practiceHint": "Rundy z graczami komputerowymi są treningowe: bez XP, wygranych ani rund rankingowych.",
-    "nextTurn": "Następny gracz",
-    "turnTime": "Czas do końca tury",
-    "announcedBy": "{{name}} woła JUNO!",
-    "report": "Zgłoś",
-    "reportPlayer": "Zgłoś {{name}} za brak JUNO",
-    "reportTime": "Zostało {{seconds}} sekund na zgłoszenie",
-    "reportConfirmed": "{{reporter}} zgłasza {{target}} za brak JUNO: +{{amount}}.",
-    "legacyJunoRules": "Mając dwie karty, naciśnij przycisk JUNO, zanim zejdziesz do jednej; inaczej dobierasz dwie.",
-    "reportRules": "Mając dwie karty, naciśnij JUNO, zanim zejdziesz do jednej. Jeśli zapomnisz, inny gracz przy stole może Cię zgłosić w 10 sekund, a Ty dobierzesz dwie karty. Bez zgłoszenia nie ma kary. Gra toczy się dalej; dobranie kart, wyjście albo koniec rundy zamyka okno. Komputery nigdy nie zgłaszają automatycznie.",
-    "rankingTitle": "Ranking przestrzeni",
-    "spaceRanking": "Klasyfikacja · {{space}}",
-    "roundResults": "Wyniki rundy",
-    "victory": "Zwycięstwo!",
-    "xpEarned": "Zdobyto +{{xp}} XP",
-    "totalXp": "Razem XP",
-    "rank": "Miejsce",
-    "noRank": "Jeszcze bez rankingu",
-    "yourStats": "Twoje postępy",
-    "winsLabel": "Wygrane",
-    "roundsLabel": "Rundy",
-    "wins_one": "{{count}} wygrana",
-    "wins_few": "{{count}} wygrane",
-    "wins_many": "{{count}} wygranych",
-    "wins_other": "{{count}} wygranej",
-    "rounds_one": "{{count}} runda",
-    "rounds_few": "{{count}} rundy",
-    "rounds_many": "{{count}} rund",
-    "rounds_other": "{{count}} rundy",
-    "emptyRanking": "Brak ukończonych rund. Zagraj pierwszą rundę, aby zacząć ranking tej przestrzeni.",
-    "creditPending": "Zapisywanie XP tej rundy. Poczekaj, zanim otworzysz nowe lobby.",
-    "abandoned": "Opuszczono rundę",
-    "unranked": "Bez XP w tej rundzie",
-    "rankingUnavailable": "Serwer tej przestrzeni nie obsługuje jeszcze rankingu Juno.",
-    "backToGame": "Wróć do stołu",
-    "previousPage": "Poprzednia strona",
-    "nextPage": "Następna strona",
-    "scoreHint": "XP Juno należy do tej przestrzeni, we wszystkich jej kanałach głosowych.",
-    "scoreRules": "1.: 120 XP · 2.: 80 XP · 3.: 40 XP · 4.: 20 XP · 5.: 10 XP · 6.: 5 XP bazowo plus małe bonusy. Remisy dzielą miejsce i XP. Liczą się tylko ukończone rundy ze zwycięzcą; wczesne wyjście nie daje XP.",
-    "chooseGame": "Wybierz grę do grania z ludźmi na Twoim połączeniu.",
-    "name": "Juno",
-    "games": "Gry",
-    "open": "Otwórz Juno",
-    "tagline": "Trochę przyjaznej rywalizacji",
-    "invitation": "Twoja następna runda zaczyna się tutaj",
-    "description": "Dopasowuj kolory, odwracaj stoły i pozbądź się kart jako pierwszy. Oryginalna gra karciana dla 2–6 osób na tym kanale głosowym.",
-    "create": "Utwórz stół",
-    "lobbyTitle": "Zajmij miejsce",
-    "lobbyHint": "Dołączyć może każdy na połączeniu. Gospodarz startuje, gdy stół jest gotowy.",
-    "join": "Dołącz do stołu",
-    "leave": "Wyjdź z gry",
-    "leaveConfirm": "Wyjść z tej gry? Twoje miejsce i ręka zostaną zwolnione. Zostaniesz na połączeniu.",
-    "start": "Zacznij rundę",
-    "rematch": "Otwórz nowe lobby",
-    "waitingHost": "Czekanie na start gospodarza…",
-    "seats": "{{occupied}} / {{max}} miejsc",
-    "emptySeat": "Wolne miejsce",
-    "full": "Stół pełny",
-    "host": "Gospodarz",
-    "ready": "Gotowy",
-    "you": "(ty)",
-    "players": "Gracze",
-    "inProgress": "Runda w toku",
-    "mosaic": "Wróć do mozaiki",
-    "reconnecting": "Ponowne łączenie z połączeniem. Twoje miejsce jest trzymane przez okres karencji głosu.",
-    "yourTurn": "Twoja tura",
-    "theirTurn": "Tura {{name}}",
-    "yourHand": "Twoja ręka",
-    "playHint": "Wybierz podświetloną kartę albo dobierz jedną",
-    "waitHint": "Zaplanuj następny ruch",
-    "drawnHint": "Zagraj dobraną kartę albo spasuj",
-    "draw": "Dobierz jedną",
-    "pass": "Spasuj",
-    "drawPile": "Stos",
-    "discardPile": "Ostatnia karta",
-    "playCard": "Zagraj {{card}}",
-    "card": "{{color}} {{face}}",
-    "chooseColor": "Wybierz następny kolor",
-    "sayJuno": "Powiedz Juno przed zagraniem",
-    "missedJuno": "Brak okrzyku Juno: kara dwóch kart.",
-    "lastPlay": "{{name}} gra {{card}}.",
-    "activeColor": "Kolor: {{color}}",
-    "clockwise": "Zgodnie z ruchem wskazówek",
-    "counterclockwise": "Przeciwnie do ruchu wskazówek",
-    "spectating": "Oglądasz. Dołącz do następnego lobby, aby zagrać.",
-    "winner": "{{name}} wygrywa!",
-    "finished": "Runda zakończona",
-    "results": {
-      "playersLeft": "Za mało graczy, aby kontynuować. Ta runda bez zwycięzcy.",
-      "stalemate": "Brak kart do dobrania ani zagrania. Ta runda to remis.",
-      "expired": "Ten stół osiągnął limit dwóch godzin. Otwórz nowe lobby."
-    },
-    "cardCount_one": "{{count}} karta",
-    "cardCount_few": "{{count}} karty",
-    "cardCount_many": "{{count}} kart",
-    "cardCount_other": "{{count}} karty",
-    "colors": {
-      "coral": "Czerwony",
-      "amber": "Żółty",
-      "mint": "Zielony",
-      "sky": "Niebieski"
-    },
-    "faces": {
-      "skip": "Pomiń",
-      "reverse": "Odwróć",
-      "draw2": "Dobierz dwa",
-      "wild": "Dzika",
-      "draw4": "Dzika +4",
-      "memory": "Alzheimer"
-    },
-    "rules": "Jak grać",
-    "rulesText": "Każdy gracz dostaje 7 kart. Dopasuj kolor lub symbol ostatniej karty albo zagraj dziką i wybierz kolor. Wyrzuć karty z ręki, aby wygrać.\nPomiń pomija następnego gracza; odwrócenie zmienia kierunek (przy dwóch graczach pomija). +2 i +4 każą następnemu graczowi dobrać karty i pomijają jego turę. Bez kumulacji. +4 dozwolone tylko, gdy nie masz karty aktywnego koloru; bez wyzwań.\nDobierz jedną: zagraj tylko tę nową kartę, jeśli pasuje, albo spasuj. Niegrywalne dobranie pasuje automatycznie.\nMasz 45 sekund na turę. Koniec czasu dobiera jedną i pasuje; po dobraniu tylko pasuje. Jeśli ktoś wyjdzie, jego karty wracają do talii; mniej niż dwóch graczy kończy rundę bez zwycięzcy. Krótkie ponowne połączenie z głosem trzyma miejsce. Restart serwera kończy gry.",
-    "comingSoon": "Wkrótce"
   },
   "soundboard": {
     "title": "Tablica dźwięków",
@@ -395,8 +141,7 @@
       "microphone": "Mikrofon",
       "camera": "Kamera",
       "screen": "Ekran",
-      "screenAudio": "Dźwięk ekranu",
-      "unknown": "Nieznane"
+      "screenAudio": "Dźwięk ekranu"
     },
     "remoteParticipant": "Zdalny",
     "acceleration": {
@@ -419,16 +164,6 @@
     }
   },
   "screenPicker": {
-    "borderless": {
-      "deniedUser": "Odmówiono pozwolenia na udostępnianie bez ramki przechwytywania Windows. Udostępnianie zablokowane.",
-      "deniedSystem": "Windows albo administrator zablokował przechwytywanie bez ramki. Zezwól przed ponowieniem.",
-      "notDeclared": "Ta instalacja komputerowa nie może żądać przechwytywania bez ramki. Zaktualizuj albo napraw aplikację.",
-      "unsupported": "Ta aplikacja lub wersja Windows nie może zagwarantować przechwytywania SDR bez ramki. Zaktualizuj ją przed udostępnianiem z opcją „Wymuś SDR”.",
-      "cancelled": "Anulowano prośbę o przechwytywanie bez ramki. Nie rozpoczęto strumienia.",
-      "timeout": "Windows nie zdążył z prośbą o pozwolenie na czas. Nie rozpoczęto strumienia.",
-      "failed": "Nie udało się potwierdzić pozwolenia na przechwytywanie bez ramki. Udostępnianie wciąż zablokowane.",
-      "requestAgain": "Poproś o pozwolenie ponownie"
-    },
     "title": "Udostępnij swój ekran",
     "tabs": {
       "screens": "Ekrany",
@@ -446,13 +181,10 @@
     "choose": "Wybierz",
     "chooseAgain": "Wybierz coś innego",
     "preview": "Podgląd",
-    "audioNeedsRepick": "Ustawienie dźwięku systemowego zadziała po ponownym wyborze.",
     "cancelled": "Nic nie wybrano.",
     "unsupported": "Ta przeglądarka nie umie udostępniać ekranu.",
     "unsupportedAndroid": "Udostępnianie ekranu na Androidzie wymaga systemu Android 10 lub nowszego oraz zaktualizowanej aplikacji Veyvox przez HTTPS.",
     "captureFailed": "Nie udało się rozpocząć przechwytywania.",
-    "startFailed": "Nie udało się rozpocząć strumienia.",
-    "audioCaptureFailed": "Nie udało się rozpocząć przechwytywania z dźwiękiem systemowym. Wyłącz dźwięk systemowy, jeśli Twój system go nie obsługuje.",
     "start": "Zacznij stream",
     "subtitle": "Wybierz, co chcesz udostępnić, i zacznij. Jakość dostosuje się sama.",
     "stageIdle": "Jeszcze nic nie wybrano",
@@ -460,8 +192,7 @@
     "permissionHintMac": "macOS blokuje przechwytywanie ekranu, dopóki Veyvox nie ma pozwolenia „Nagrywanie ekranu”. Przyznaj je w Ustawieniach systemowych → Prywatność i bezpieczeństwo → Nagrywanie ekranu, potem spróbuj ponownie.",
     "retrySources": "Spróbuj ponownie",
     "kind": {
-      "monitor": "Ekran",
-      "window": "Okno"
+      "monitor": "Ekran"
     }
   },
   "streamSettings": {
@@ -515,7 +246,6 @@
     "softwareH264Fallback": "Sprzętowe kodowanie H264 niedostępne. Używany programowy OpenH264; VP9 może działać lepiej."
   },
   "stream": {
-    "sharingYourScreen": "Udostępniasz swój ekran",
     "quality": "Jakość streamu",
     "qualityValue": "{{height}}p {{fps}}fps",
     "volume": "Głośność streamu",
@@ -544,18 +274,15 @@
     "publisherNetwork": "Sieć streamującego jest niestabilna",
     "publisherCpu": "Komputer streamującego nie nadąża kodować wideo",
     "viewerNetwork": "Twoje połączenie jest niestabilne",
-    "reconnecting": "Utracono połączenie — ponawianie…",
-    "unknown": "Połączenie niestabilne; nie dało się ustalić strony"
+    "reconnecting": "Utracono połączenie — ponawianie…"
   },
   "voiceDiagnostics": {
     "selfNetwork": "Twoje połączenie jest niestabilne",
-    "participantNetwork": "{{name}} ma niestabilne połączenie",
     "reconnecting": "Połączenie z serwerem głosowym przerwane — ponawianie…"
   },
   "channelDuration": "Kanał aktywny {{duration}}",
   "controls": {
     "hideNonVideo": "Ukryj uczestników bez obrazu",
-    "showNonVideo": "Pokaż uczestników bez obrazu",
     "spaceMutedSelfMuted": "Wyciszony w przestrzeni (samowyciszenie)",
     "unmuteShortcut": "Wyłącz wyciszenie (M)",
     "muteShortcut": "Wycisz (M)",
@@ -594,11 +321,6 @@
   "camera": {
     "front": "Przednia",
     "rear": "Tylna",
-    "auto": "Auto",
-    "autoSystemDefault": "Auto (domyślna systemowa)",
-    "selected": "Wybrana kamera",
-    "fallbackName": "Kamera {{index}}",
-    "select": "Wybierz kamerę",
     "switch": "Przełącz kamerę",
     "turnOn": "Włącz kamerę",
     "turnOff": "Wyłącz kamerę"
@@ -609,14 +331,12 @@
     "peopleInVoice_many": "{{count}} osób na głosie",
     "peopleInVoice_other": "{{count}} osoby na głosie",
     "switchNotice": "Opuścisz <current>{{current}}</current> i dołączysz do <target>{{target}}</target>",
-    "checkingCamera": "Sprawdzanie kamery…",
     "tapToPreview": "Kliknij, aby podejrzeć kamerę",
     "cameraDenied": "Odmówiono dostępu do kamery.",
     "stopPreview": "Zatrzymaj podgląd",
     "enablePreview": "Włącz podgląd kamery",
     "previewError": {
       "inUse": "Kamera jest używana przez inną aplikację.",
-      "unavailable": "Wybrana kamera jest niedostępna.",
       "notFound": "Nie wykryto kamery.",
       "failed": "Nie udało się uruchomić podglądu kamery."
     },
@@ -651,8 +371,6 @@
     "notFound": "Nie wykryto mikrofonu. Dołączyłeś jako słuchacz."
   },
   "micRetry": {
-    "stillDenied": "Dostęp do mikrofonu wciąż jest odrzucony. Zezwól na niego dla tej strony w ustawieniach przeglądarki albo urządzenia.",
-    "notFound": "Nie wykryto mikrofonu.",
     "failed": "Nie udało się uzyskać dostępu do mikrofonu."
   },
   "history": {

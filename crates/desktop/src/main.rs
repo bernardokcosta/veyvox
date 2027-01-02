@@ -200,7 +200,7 @@ impl Parts {
         let detector = detector();
         #[cfg(feature = "stage")]
         let updater = if is_played {
-            Updater::pretended(stage::update()?)
+            Updater::pretended(stage::update()?, stage::waits_for_update())
         } else {
             Updater::new(files.folder())
         };
