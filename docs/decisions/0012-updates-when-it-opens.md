@@ -17,7 +17,7 @@ the same screen shows how much of it is loaded, installs it, and the app opens a
 has written anything, so this is the only moment in which a new start costs nothing.
 
 **The start never depends on it.** Without an answer the app opens after 4 seconds, and a button opens it while a version
-loads. A version that was installed by a start and is offered again did not work; the next start goes on without it.
+loads. A version that was installed by a start and is offered again did not work; the next start goes on without it. A link that such a start was to open is noted beside it, and the new version opens it.
 
 **There is nothing to choose.** Who has a beta gets every version, also the next one for everybody. Who has one for
 everybody gets those. Installing the one or the other is the choice.

@@ -178,7 +178,8 @@ fn tasks(computer: &Computer, outlet: &Outlet, start: Start) -> JoinSet<()> {
         arguments,
     } = start;
     // Without a link this start is like any other, and may stay hidden.
-    let link = veyvox_platform::links::Link::among(arguments.iter().map(String::as_str));
+    let link = veyvox_platform::links::Link::among(arguments.iter().map(String::as_str))
+        .or_else(|| computer.updater.take_link());
     if let Some(goal) = link.and_then(super::outlet::goal) {
         outlet.open(Some(goal));
     }

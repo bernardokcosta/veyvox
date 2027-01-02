@@ -5815,9 +5815,10 @@ video {
   background-color: rgb(var(--accent-primary));
 }
 
-/* What a finger drags does not move the page along. */
+/* What somebody drags does not move the page along, and selects no text around it. */
 [data-drag] {
   touch-action: none;
+  user-select: none;
 }
 
 /* Somebody is poked: a finger comes, and their picture shakes. */

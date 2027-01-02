@@ -52,6 +52,7 @@ impl App {
             key: Some(shop.key()),
             own: Some(own.parse().unwrap()),
             computer: Some(HERE),
+            link: Some(Link::Join("abc".into())),
         }
     }
 
@@ -124,6 +125,21 @@ async fn a_start_that_finds_a_new_version_installs_it_by_itself_but_only_once() 
     let again = App::with(app.shop, settings, app.folder, true);
     again.wait_for(is_ready).await;
     assert!(!*again.updater.waits().borrow());
+}
+
+#[tokio::test]
+async fn the_link_of_a_start_that_installed_a_version_is_opened_by_that_version() {
+    let mut app = App::of("1.0.0", "2.0.0", true).await;
+    assert_eq!(app.updater.take_link(), None);
+    timeout(Duration::from_secs(20), app.left.recv())
+        .await
+        .unwrap();
+
+    let settings = App::settings(&app.shop, &app.folder, "2.0.0", true);
+    let new = App::with(app.shop, settings, app.folder, true);
+
+    assert_eq!(new.updater.take_link(), Some(Link::Join("abc".into())));
+    assert_eq!(new.updater.take_link(), None);
 }
 
 #[tokio::test]

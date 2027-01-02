@@ -23,6 +23,7 @@ use crate::{link::post, pages};
 pub(crate) const IS_KEPT: bool = cfg!(not(target_os = "macos"));
 /// A screen that is shown sooner than this after the last time is none that can be waited
 /// for, such as one that is switched off. In parts of the time that one picture has.
+#[cfg(windows)]
 const TOO_SOON: u32 = 2;
 
 /// How often, and with which screen.

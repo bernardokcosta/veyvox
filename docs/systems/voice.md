@@ -426,7 +426,8 @@ What H.265 is worth, on Windows with an RX 6700 XT, the same moving pictures in 
 **How many bits a picture may take** is counted beside the encoder (`crates/video/src/steady.rs`), not by the bitrate that
 WebRTC tells. What a screen saved while it stood still is there for the first pictures that move, up to a tenth of a
 second of it. If a picture took too much the next ones are asked to be smaller, and if more than a quarter of a second of
-bits is missing one is left out. Encoders that are kept in hand like this say so (`holds_rate`), and WebRTC leaves out no
+bits is missing one is left out. More than a second of it is forgotten, or a
+connection that suddenly carries a tenth would stop the share for ten seconds. Encoders that are kept in hand like this say so (`holds_rate`), and WebRTC leaves out no
 picture of them. The encoder of Windows is also told how much it may be wrong at once: AMD's driver made single pictures
 many times too large otherwise.
 

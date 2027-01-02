@@ -12,6 +12,9 @@ const MUCH_DEBT: i64 = 6;
 /// For how long the connection may have to send what was too much, in parts of a second. More
 /// of it and a picture is left out.
 const MOST_DEBT: i64 = 4;
+/// What is missing beyond this is forgotten, in seconds. A connection that suddenly carries a
+/// tenth, or a key frame that is far too large, would else stop a share for ten seconds.
+const LONGEST_DEBT: i64 = 1;
 
 /// What an encoder is told before each picture.
 ///
@@ -62,8 +65,13 @@ impl Allowance {
     }
 
     /// There are so many bits per second from now on.
-    pub(crate) const fn set(&mut self, bitrate: u32) {
+    pub(crate) fn set(&mut self, bitrate: u32) {
         self.bitrate = bitrate;
+        self.forget();
+    }
+
+    fn forget(&mut self) {
+        self.left = self.left.max(-i64::from(self.bitrate) * LONGEST_DEBT);
     }
 
     /// Before the encoder gets a picture of this time. A key frame is never left out: somebody
@@ -103,6 +111,7 @@ impl Allowance {
         let expected = self.expected.pop_front().unwrap_or_default();
         let bits = i64::try_from(bytes).unwrap_or(i64::MAX).saturating_mul(8);
         self.left = self.left.saturating_add(expected).saturating_sub(bits);
+        self.forget();
     }
 }
 
@@ -220,6 +229,34 @@ mod tests {
 
         assert_eq!(allowance.before(17, false), Next::LeaveOut);
         assert!(matches!(allowance.before(33, true), Next::Encode(_)));
+    }
+
+    /// How long a picture that moves waits until one is encoded again.
+    fn stands_still_ms(mut allowance: Allowance) -> i64 {
+        let mut times = (1..).map(|count| count * 17);
+        let next = times.find(|now| allowance.before(*now, false) != Next::LeaveOut);
+        next.unwrap()
+    }
+
+    #[test]
+    fn a_connection_that_suddenly_carries_little_does_not_stop_the_share() {
+        let mut allowance = Allowance::new(BITRATE, 60);
+        allowance.before(0, true);
+        allowance.spent(15 * SHARE);
+        allowance.set(BITRATE / 20);
+
+        let ms = stands_still_ms(allowance);
+        assert!(ms < 1000, "{ms}");
+    }
+
+    #[test]
+    fn a_key_frame_that_is_far_too_large_does_not_stop_the_share() {
+        let mut allowance = Allowance::new(BITRATE, 60);
+        allowance.before(0, true);
+        allowance.spent(500 * SHARE);
+
+        let ms = stands_still_ms(allowance);
+        assert!(ms < 1000, "{ms}");
     }
 
     #[test]

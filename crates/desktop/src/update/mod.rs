@@ -28,6 +28,7 @@ use tokio::{
     task::{JoinHandle, spawn_blocking},
     time::{Instant, sleep_until},
 };
+use veyvox_platform::links::Link;
 use veyvox_ui::{UpdateState, UpdateWay};
 use veyvox_update::{Arch, Key, Package, System, Version};
 
@@ -89,6 +90,8 @@ struct Shared {
     next: Option<PathBuf>,
     /// The last thing that went wrong.
     trouble: Option<String>,
+    /// What the start before this one was to open, if it installed this version instead.
+    link: Option<Link>,
 }
 
 impl Updater {
@@ -107,6 +110,7 @@ impl Updater {
             computer: System::here().zip(Arch::here()),
             place,
             key,
+            link: std::env::args_os().find_map(|it| Link::read(it.to_str()?)),
         };
         Self::with(settings, Store::new(folder.join(FOLDER)))
     }
@@ -115,7 +119,10 @@ impl Updater {
         let (wishes, heard) = mpsc::channel(WISHES);
         let state = watch::Sender::default();
         let waits = watch::Sender::default();
-        let shared = Arc::<Mutex<Shared>>::default();
+        let shared = Arc::new(Mutex::new(Shared {
+            link: settings.own.and_then(|own| store.take_link(own)),
+            ..Shared::default()
+        }));
         Self {
             way: Some(settings.way),
             driver: Mutex::new(Some(Driver {
@@ -148,6 +155,11 @@ impl Updater {
             driver: Mutex::default(),
             task: Mutex::default(),
         }
+    }
+
+    /// A link that somebody opened when this version was not installed yet. Only once.
+    pub(crate) fn take_link(&self) -> Option<Link> {
+        self.shared.lock().link.take()
     }
 
     /// Looks for new versions from now on. `leave` ends the app when one is being installed.
@@ -230,6 +242,8 @@ struct Settings {
     /// The version of this app.
     own: Option<Version>,
     computer: Option<(System, Arch)>,
+    /// What this start is to open.
+    link: Option<Link>,
 }
 
 /// Where every release is, those to try out too.
@@ -444,11 +458,12 @@ impl Driver {
             return Box::pin(std::future::ready(News::NotInstalled));
         };
         let (store, shared) = (self.store.clone(), Arc::clone(&self.shared));
+        let link = self.settings.link.clone();
         Box::pin(async move {
             let installed = spawn_blocking(move || {
                 if let Some(version) = by_itself {
                     // Without the note every start could end like this one.
-                    store.note_try(version)?;
+                    store.note_try(version, link.as_ref())?;
                 }
                 install(&place, &store, &package, true)
             });

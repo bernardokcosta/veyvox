@@ -7,6 +7,7 @@ use std::{
 };
 
 use sha2::{Digest as _, Sha256};
+use veyvox_platform::links::Link;
 use veyvox_update::{Digest, Package, Version};
 
 use super::trouble::Trouble;
@@ -54,12 +55,26 @@ impl Store {
     /// Which version was installed last without anybody asking for it.
     pub(super) fn tried(&self) -> Option<Version> {
         let text = fs::read_to_string(self.note()).ok()?;
-        text.trim().parse().ok()
+        text.lines().next()?.trim().parse().ok()
     }
 
-    /// Notes that this one is being installed.
-    pub(super) fn note_try(&self, version: Version) -> io::Result<()> {
-        fs::write(self.note(), version.to_string())
+    /// Notes that this one is being installed, and the link that this start was to open.
+    pub(super) fn note_try(&self, version: Version, link: Option<&Link>) -> io::Result<()> {
+        let link = link.map_or_else(String::new, |link| format!("\n{link}"));
+        fs::write(self.note(), format!("{version}{link}"))
+    }
+
+    /// The link that the start before this one left behind when it installed this version. Only
+    /// the first who asks gets it.
+    pub(super) fn take_link(&self, own: Version) -> Option<Link> {
+        let text = fs::read_to_string(self.note()).ok()?;
+        let link = text.lines().nth(1)?;
+        if let Err(error) = fs::write(self.note(), text.lines().next()?) {
+            // It would come again with every start.
+            tracing::warn!(%error, "a link from before the update is not opened");
+            return None;
+        }
+        Link::read(link).filter(|_| self.tried() == Some(own))
     }
 
     /// Beside the folder: everything in that goes when a package does.
@@ -178,6 +193,29 @@ pub(super) mod tests {
         assert!(matches!(store.take(&package), Err(Trouble::Damaged)));
         fs::remove_file(store.whole(&package)).unwrap();
         assert!(matches!(store.take(&package), Err(Trouble::Disk(_))));
+    }
+
+    #[test]
+    fn a_link_waits_for_the_new_version_and_is_opened_once() {
+        let folder = tempfile::tempdir().unwrap();
+        let store = Store::new(folder.path().join("update"));
+        let (old, new) = ("1.0.0".parse().unwrap(), "2.0.0".parse().unwrap());
+        let link = Link::Join("abc@example.com:3000".into());
+        assert_eq!(store.take_link(new), None);
+
+        store.note_try(new, Some(&link)).unwrap();
+        assert_eq!(store.tried(), Some(new));
+        assert_eq!(store.take_link(new), Some(link.clone()));
+        assert_eq!(store.take_link(new), None);
+        assert_eq!(store.tried(), Some(new));
+
+        // What was not installed has nothing to open later.
+        store.note_try(new, Some(&link)).unwrap();
+        assert_eq!(store.take_link(old), None);
+        assert_eq!(store.take_link(new), None);
+
+        store.note_try(new, None).unwrap();
+        assert_eq!(store.take_link(new), None);
     }
 
     #[cfg(windows)]

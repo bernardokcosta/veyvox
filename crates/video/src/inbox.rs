@@ -156,6 +156,9 @@ impl Inbox {
             {
                 let at = picture.stamp.render_ms;
                 let Next::Encode(bitrate) = state.allowance.before(at, picture.is_key) else {
+                    // Some encoders give a picture only when they get another. One that got none
+                    // has not stopped.
+                    state.busy = state.busy.map(|_| Instant::now());
                     return Task::LeaveOut(picture.stamp);
                 };
                 state.wanted -= 1;
@@ -255,6 +258,25 @@ mod tests {
         // The encoder is still waiting for one.
         inbox.offer(picture(3, true)).unwrap();
         assert!(matches!(inbox.wait(1), Task::Give(..)));
+    }
+
+    #[test]
+    fn an_encoder_that_gets_no_picture_has_not_stopped() {
+        let inbox = inbox();
+        inbox.want();
+        inbox.want();
+        inbox.offer(picture(1, true)).unwrap();
+        assert!(matches!(inbox.wait(2), Task::Give(..)));
+        inbox.spent(1000);
+        inbox.offer(picture(2, false)).unwrap();
+        let long_ago = Instant::now().checked_sub(PATIENCE * 2).unwrap();
+        inbox.state.lock().busy = Some(long_ago);
+
+        assert!(matches!(inbox.wait(2), Task::LeaveOut(_)));
+        assert!(inbox.offer(picture(3, false)).is_ok());
+
+        inbox.state.lock().busy = Some(long_ago);
+        assert!(inbox.offer(picture(4, false)).is_err());
     }
 
     #[test]
